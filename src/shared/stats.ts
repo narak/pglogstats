@@ -1,6 +1,6 @@
 // Aggregations derived from the runtime-classified flights, consumed by the SPA views.
 
-import { hoursFromMinutes } from './domain';
+import { hoursFromMinutes, localDay } from './domain';
 import type { DerivedFlight } from './types';
 
 export interface LifetimeSummary {
@@ -23,35 +23,6 @@ export function lifetimeSummary(flights: DerivedFlight[]): LifetimeSummary {
   };
 }
 
-export function hoursByLiftSignals(
-  flights: DerivedFlight[],
-): {
-  thermalHours: number;
-  soaringHours: number;
-  towingHours: number;
-  sledderHours: number;
-  sledderCount: number;
-} {
-  const out = {
-    thermalHours: 0,
-    soaringHours: 0,
-    towingHours: 0,
-    sledderHours: 0,
-    sledderCount: 0,
-  };
-  for (const f of flights) {
-    const h = hoursFromMinutes(f.flight.durationMinutes);
-    if (f.liftThermal) out.thermalHours += h;
-    if (f.liftSoaring) out.soaringHours += h;
-    if (f.liftTowing) out.towingHours += h;
-    if (f.flight.isSledder) {
-      out.sledderHours += h;
-      out.sledderCount += 1;
-    }
-  }
-  return out;
-}
-
 export interface RecordEntry {
   value: number;
   flight: DerivedFlight;
@@ -62,30 +33,39 @@ export interface PersonalRecords {
   highestAltitude: RecordEntry | null;
   bestClimbRate: RecordEntry | null;
   furthestFromTakeoff: RecordEntry | null;
-  longestXc: RecordEntry | null;
+  strongestSink: RecordEntry | null;
   maxTotalDistance: RecordEntry | null;
 }
 
-function maxBy(
+function extremeBy(
   flights: DerivedFlight[],
-  pick: (f: DerivedFlight) => number,
+  pick: (f: DerivedFlight) => number | null | undefined,
+  direction: 'min' | 'max' = 'max',
 ): RecordEntry | null {
   let best: RecordEntry | null = null;
   for (const f of flights) {
     const value = pick(f);
-    if (best === null || value > best.value) best = { value, flight: f };
+    if (value == null) continue;
+    if (best === null || (direction === 'max' ? value > best.value : value < best.value)) {
+      best = { value, flight: f };
+    }
   }
   return best;
 }
 
-export function personalRecords(flights: DerivedFlight[]): PersonalRecords {
+export function eligibleForRecords(f: DerivedFlight): boolean {
+  return !f.site?.isSiv;
+}
+
+export function personalRecords(allFlights: DerivedFlight[]): PersonalRecords {
+  const flights = allFlights.filter(eligibleForRecords);
   return {
-    longestFlight: maxBy(flights, (f) => f.flight.durationMinutes),
-    highestAltitude: maxBy(flights, (f) => f.flight.maxAltitudeAmsl),
-    bestClimbRate: maxBy(flights, (f) => f.flight.maxClimbRate),
-    furthestFromTakeoff: maxBy(flights, (f) => f.flight.radialDistanceKm),
-    longestXc: maxBy(flights, (f) => f.flight.longestXcKm),
-    maxTotalDistance: maxBy(flights, (f) => f.flight.totalDistanceKm),
+    longestFlight: extremeBy(flights, (f) => f.flight.durationMinutes),
+    highestAltitude: extremeBy(flights, (f) => f.flight.maxAltitudeAmsl),
+    bestClimbRate: extremeBy(flights, (f) => f.rates?.climb),
+    furthestFromTakeoff: extremeBy(flights, (f) => f.flight.radialDistanceKm),
+    strongestSink: extremeBy(flights, (f) => f.rates?.sink, 'min'),
+    maxTotalDistance: extremeBy(flights, (f) => f.flight.totalDistanceKm),
   };
 }
 
@@ -106,7 +86,7 @@ export function recentActivity(
   const m = now.getMonth() + 1; // 1-12
   const inMonth = (year: number) =>
     flights.filter((f) => {
-      const [fy, fm] = f.flight.date.split('-').map(Number);
+      const [fy, fm] = localDay(f.flight.takeoffTime).split('-').map(Number);
       return fy === year && fm === m;
     }).length;
 
@@ -123,10 +103,6 @@ export interface MonthBucket {
   key: string; // "YYYY-MM"
   label: string; // "Mon 'YY"
   total: number; // hours
-  thermal: number;
-  soaring: number;
-  towing: number;
-  sledder: number;
 }
 
 const MONTH_NAMES = [
@@ -148,52 +124,24 @@ export function airtimeByMonth(
       key,
       label: `${MONTH_NAMES[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`,
       total: 0,
-      thermal: 0,
-      soaring: 0,
-      towing: 0,
-      sledder: 0,
     };
     buckets.push(bucket);
     index.set(key, bucket);
   }
   for (const f of flights) {
-    const key = f.flight.date.slice(0, 7);
+    const key = localDay(f.flight.takeoffTime).slice(0, 7);
     const bucket = index.get(key);
     if (!bucket) continue;
     const h = hoursFromMinutes(f.flight.durationMinutes);
     bucket.total += h;
-    if (f.liftThermal) bucket.thermal += h;
-    if (f.liftSoaring) bucket.soaring += h;
-    if (f.liftTowing) bucket.towing += h;
-    if (f.flight.isSledder) bucket.sledder += h;
   }
   return buckets;
 }
 
-export interface YearBucket {
-  year: string;
-  thermal: number;
-  soaring: number;
-  towing: number;
-  sledder: number;
-}
-
-export function classificationByYear(flights: DerivedFlight[]): YearBucket[] {
-  const map = new Map<string, YearBucket>();
-  for (const f of flights) {
-    const year = f.flight.date.slice(0, 4);
-    let b = map.get(year);
-    if (!b) {
-      b = { year, thermal: 0, soaring: 0, towing: 0, sledder: 0 };
-      map.set(year, b);
-    }
-    const h = hoursFromMinutes(f.flight.durationMinutes);
-    if (f.liftThermal) b.thermal += h;
-    if (f.liftSoaring) b.soaring += h;
-    if (f.liftTowing) b.towing += h;
-    if (f.flight.isSledder) b.sledder += h;
-  }
-  return [...map.values()].sort((a, b) => a.year.localeCompare(b.year));
+export function monthRange(key: string) {
+  const [year, month] = key.split('-').map(Number);
+  const last = new Date(year, month, 0).getDate();
+  return { from: `${key}-01`, to: `${key}-${last}` };
 }
 
 export interface SiteStat {
@@ -244,9 +192,5 @@ export function topBy(
   pick: (f: DerivedFlight) => number,
   limit = 10,
 ): DerivedFlight[] {
-  return [...flights].sort((a, b) => pick(b) - pick(a)).slice(0, limit);
-}
-
-export function incompleteCount(flights: DerivedFlight[]): number {
-  return flights.filter((f) => f.missing.length > 0).length;
+  return flights.filter(eligibleForRecords).sort((a, b) => pick(b) - pick(a)).slice(0, limit);
 }

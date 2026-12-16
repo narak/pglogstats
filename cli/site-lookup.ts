@@ -40,6 +40,24 @@ function loadLaunchIndex(): Site[] {
 
 const launchIndex = loadLaunchIndex();
 
+// These launches host SIV courses. Match the site name regardless of whether
+// it came from an IGC header, pgplanner, ParaglidingEarth or a previous import.
+export function isSivSite(site: Pick<Site, 'name' | 'lat' | 'lon'>): boolean {
+  const name = site.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  if (/\b(let ?fly(?: ?hq)?|lake berryessa|berryessa lake)\b/.test(name)) return true;
+  if (/\b(olu ?deniz|baba ?dag)\b/.test(name)) return true;
+  if (/\b(lake garda|lago di garda|gardasee|malcesine)\b/.test(name)) return true;
+  if (/\b(lake idro|lago d idro|lago di idro|idroland)\b/.test(name)) return true;
+  if (/\b(gerlitzen(?:alpe)?|ossiacher see|lake ossiach)\b/.test(name)) return true;
+  if (/\b(lake annecy|lac d annecy)\b/.test(name)) return true;
+
+  // Disambiguate names also used by launches away from the training lakes.
+  return (/\bmonte baldo\b/.test(name) && haversineKm(site.lat, site.lon, 45.775, 10.863) < 3)
+    || (/\bmonte alpo\b/.test(name) && haversineKm(site.lat, site.lon, 45.810, 10.576) < 3)
+    || (/\bforclaz\b/.test(name) && haversineKm(site.lat, site.lon, 45.814, 6.247) < 3);
+}
+
 type Takeoff = Pick<Flight, 'takeoffLat' | 'takeoffLon' | 'siteId'>;
 
 /** Keep historical IDs unless a distant automatic

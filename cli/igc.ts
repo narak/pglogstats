@@ -1,6 +1,7 @@
 // IGC parsing. Ported and adapted from the original igccli analyzer.
 // Produces the per-flight metrics described in requirements §3.2.
 
+import { DEFAULT_WINDOW, RATE_WINDOWS, type RateWindow, type VerticalRates } from '../src/shared/types';
 import { haversineKm } from '../src/shared/domain';
 
 export interface ParsedFix {
@@ -21,12 +22,14 @@ export interface ParsedFlight {
   takeoffLat: number;
   takeoffLon: number;
   maxAltitudeAmsl: number;
-  maxClimbRate: number;
-  maxSinkRate: number;
+  maxClimbRate: number | null;
+  maxSinkRate: number | null;
+  additionalRates: Partial<Record<RateWindow, VerticalRates | null>>;
   radialDistanceKm: number;
   longestXcKm: number;
   totalDistanceKm: number;
   fixCount: number;
+  rejectedFixTimes: string[];
 }
 
 export class IgcParseError extends Error {}
@@ -110,25 +113,50 @@ function isoUtcFromDateSeconds(date: string, secondsFromStart: number): string {
   return new Date(utcMs).toISOString().slice(0, 19) + 'Z';
 }
 
-/** Max positive / max negative vertical speed using a ~10 second averaging window. */
-function climbRates(fixes: ParsedFix[]): { climb: number; sink: number } {
+// Conservative out-and-back test. Compare original neighbours so removing a
+// sample cannot cause a cascade. Never infer a spike from a high rate alone.
+function isIsolatedSpike(before: ParsedFix, point: ParsedFix, after: ParsedFix): boolean {
+  const dtIn = point.seconds - before.seconds;
+  const dtOut = after.seconds - point.seconds;
+  if (dtIn <= 0 || dtOut <= 0 || dtIn > 15 || dtOut > 15) return false;
+
+  const isExcursion = (out: number, back: number, net: number) => {
+    const shorter = Math.min(out, back);
+    return shorter >= 50 && net <= Math.min(20, shorter * 0.2)
+      && Math.max(out / dtIn, back / dtOut) >= 40;
+  };
+  const metres = (a: ParsedFix, b: ParsedFix) => haversineKm(a.lat, a.lon, b.lat, b.lon) * 1000;
+  const out = metres(before, point);
+  if (out >= 50 && isExcursion(out, metres(point, after), metres(before, after))) return true;
+
+  const a = before.altGps ?? before.altBaro;
+  const b = point.altGps ?? point.altBaro;
+  const c = after.altGps ?? after.altBaro;
+  if (a == null || b == null || c == null) return false;
+  return isExcursion(Math.abs(b - a), Math.abs(c - b), Math.abs(c - a));
+}
+
+/** Each start uses the first fix at least windowSeconds later. Both indices
+ * advance monotonically, so each window takes one pass even on dense tracks. */
+export function climbRates(fixes: ParsedFix[], windowSeconds: RateWindow): VerticalRates | null {
   let climb = 0;
   let sink = 0;
-  for (let i = 0; i < fixes.length; i++) {
-    const a0 = fixes[i].altGps ?? fixes[i].altBaro;
+  let found = false;
+  let end = 0;
+  for (const start of fixes) {
+    const a0 = start.altGps ?? start.altBaro;
     if (a0 == null) continue;
-    for (let j = i + 1; j < fixes.length; j++) {
-      const dt = fixes[j].seconds - fixes[i].seconds;
-      if (dt < 10) continue;
-      const a1 = fixes[j].altGps ?? fixes[j].altBaro;
-      if (a1 == null) break;
-      const rate = (a1 - a0) / dt;
-      if (rate > climb) climb = rate;
-      if (rate < sink) sink = rate;
-      break;
-    }
+    while (end < fixes.length && fixes[end].seconds - start.seconds < windowSeconds) end++;
+    if (end === fixes.length) break;
+    const finish = fixes[end];
+    const a1 = finish.altGps ?? finish.altBaro;
+    if (a1 == null) continue;
+    const rate = (a1 - a0) / (finish.seconds - start.seconds);
+    climb = Math.max(climb, rate);
+    sink = Math.min(sink, rate);
+    found = true;
   }
-  return { climb, sink };
+  return found ? { climb: Math.round(climb * 100) / 100, sink: Math.round(sink * 100) / 100 } : null;
 }
 
 export function parseIgc(content: string): ParsedFlight {
@@ -158,14 +186,14 @@ export function parseIgc(content: string): ParsedFlight {
   }
 
   // Build absolute-seconds fixes (handle midnight crossover).
-  const fixes: ParsedFix[] = [];
+  const timed: ParsedFix[] = [];
   let prevSecOfDay = raw[0].hh * 3600 + raw[0].mm * 60 + raw[0].ss;
   let dayOffset = 0;
   for (const r of raw) {
     let secOfDay = r.hh * 3600 + r.mm * 60 + r.ss;
     if (secOfDay < prevSecOfDay) dayOffset += 86400;
     prevSecOfDay = secOfDay;
-    fixes.push({
+    timed.push({
       seconds: secOfDay + dayOffset,
       lat: r.lat,
       lon: r.lon,
@@ -174,6 +202,15 @@ export function parseIgc(content: string): ParsedFlight {
     });
   }
 
+  const rejectedFixTimes: string[] = [];
+  const fixes = timed.filter((point, i) => {
+    if (i === 0 || i === timed.length - 1 || !isIsolatedSpike(timed[i - 1], point, timed[i + 1])) {
+      return true;
+    }
+    const { hh, mm, ss } = raw[i];
+    rejectedFixTimes.push(`${pad(hh)}:${pad(mm)}:${pad(ss)}`);
+    return false;
+  });
   const first = fixes[0];
   const last = fixes[fixes.length - 1];
   const durationMinutes = Math.round(((last.seconds - first.seconds) / 60) * 10) / 10;
@@ -183,7 +220,11 @@ export function parseIgc(content: string): ParsedFlight {
     .filter((a): a is number => a != null && !Number.isNaN(a));
   const maxAltitudeAmsl = alts.length ? Math.max(...alts) : 0;
 
-  const { climb, sink } = climbRates(fixes);
+  const rates = climbRates(fixes, DEFAULT_WINDOW);
+  const additionalRates: ParsedFlight['additionalRates'] = {};
+  for (const seconds of RATE_WINDOWS) {
+    if (seconds !== DEFAULT_WINDOW) additionalRates[seconds] = climbRates(fixes, seconds);
+  }
 
   let radialDistanceKm = 0;
   let totalDistanceKm = 0;
@@ -215,11 +256,13 @@ export function parseIgc(content: string): ParsedFlight {
     takeoffLat: round(first.lat, 6),
     takeoffLon: round(first.lon, 6),
     maxAltitudeAmsl,
-    maxClimbRate: round(climb, 2),
-    maxSinkRate: round(sink, 2),
+    maxClimbRate: rates?.climb ?? null,
+    maxSinkRate: rates?.sink ?? null,
+    additionalRates,
     radialDistanceKm: round(radialDistanceKm, 2),
     longestXcKm: round(longestXcKm, 2),
     totalDistanceKm: round(totalDistanceKm, 2),
     fixCount: fixes.length,
+    rejectedFixTimes,
   };
 }

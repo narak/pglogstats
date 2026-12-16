@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Nav } from './components/Nav';
 import { useData } from './lib/useData';
 import { useHashRoute } from './lib/useHashRoute';
@@ -15,6 +15,15 @@ export default function App() {
   const state = useData();
   const { route, navigate } = useHashRoute();
 
+  const selectedFlight = route.query.get('flight');
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    // Individual records can be well below the initial log viewport.
+    const row = selectedFlight && document.querySelector('.flight-row[aria-expanded="true"]');
+    if (row) row.scrollIntoView({ block: 'center' });
+    else window.scrollTo(0, 0);
+  }, [route.path, selectedFlight, state.status]);
+
   if (state.status === 'loading') {
     return <div className="center-screen">Loading flight data…</div>;
   }
@@ -22,8 +31,9 @@ export default function App() {
     return (
       <div className="center-screen">
         <div>
-          <p>Could not load flight data.</p>
+          <p role="alert">Could not load flight data.</p>
           <p className="muted mono">{state.message}</p>
+          <button onClick={() => window.location.reload()}>Try again</button>
         </div>
       </div>
     );
@@ -38,7 +48,7 @@ export default function App() {
     <div className="app">
       <Nav path={path} />
       <main className="page">
-        {path === '/' && <Dashboard data={data} navigate={navigate} />}
+        {path === '/' && <Dashboard data={data} />}
         {path.startsWith('/flights') && (
           <FlightLog data={data} route={route} navigate={navigate} />
         )}

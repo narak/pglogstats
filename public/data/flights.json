@@ -24,7 +24,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.6,
+        "sink": -3.8
+      },
+      "15": {
+        "climb": 3.47,
+        "sink": -3.13
+      },
+      "30": {
+        "climb": 3,
+        "sink": -2.83
+      },
+      "60": {
+        "climb": 2.5,
+        "sink": -2.37
+      }
+    }
   },
   {
     "id": "2026-12-06T17:46:40Z",
@@ -51,7 +69,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1.4,
+        "sink": -3
+      },
+      "15": {
+        "climb": 0.73,
+        "sink": -2.33
+      },
+      "30": {
+        "climb": 0.37,
+        "sink": -2.1
+      },
+      "60": {
+        "climb": 0.1,
+        "sink": -1.77
+      }
+    }
   },
   {
     "id": "2026-12-05T19:56:23Z",
@@ -78,7 +114,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -3.6
+      },
+      "15": {
+        "climb": 2.8,
+        "sink": -2.67
+      },
+      "30": {
+        "climb": 2.27,
+        "sink": -2.37
+      },
+      "60": {
+        "climb": 1.98,
+        "sink": -2.13
+      }
+    }
   },
   {
     "id": "2026-11-21T21:10:03Z",
@@ -105,7 +159,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1.8,
+        "sink": -2.6
+      },
+      "15": {
+        "climb": 0.67,
+        "sink": -1.87
+      },
+      "30": {
+        "climb": 0.4,
+        "sink": -1.57
+      },
+      "60": {
+        "climb": 0,
+        "sink": -1.25
+      }
+    }
   },
   {
     "id": "2026-11-14T20:10:39Z",
@@ -132,7 +204,25 @@
       "model": "Hiko"
     },
     "isSledder": true,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 0.6,
+        "sink": -2.4
+      },
+      "30": {
+        "climb": 0.27,
+        "sink": -1.93
+      },
+      "60": {
+        "climb": 0.08,
+        "sink": -1.57
+      }
+    }
   },
   {
     "id": "2026-10-25T06:41:09Z",
@@ -159,7 +249,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 6,
+        "sink": -5.2
+      },
+      "15": {
+        "climb": 4.8,
+        "sink": -4.27
+      },
+      "30": {
+        "climb": 4,
+        "sink": -4.03
+      },
+      "60": {
+        "climb": 3.65,
+        "sink": -3.48
+      }
+    }
   },
   {
     "id": "2026-10-24T06:30:56Z",
@@ -186,7 +294,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 6,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 4.33,
+        "sink": -3.4
+      },
+      "30": {
+        "climb": 3.97,
+        "sink": -2.83
+      },
+      "60": {
+        "climb": 3.52,
+        "sink": -2.65
+      }
+    }
   },
   {
     "id": "2026-10-23T07:15:32Z",
@@ -213,7 +339,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.6,
+        "sink": -4.2
+      },
+      "15": {
+        "climb": 4.13,
+        "sink": -3.07
+      },
+      "30": {
+        "climb": 3.27,
+        "sink": -2.77
+      },
+      "60": {
+        "climb": 2.95,
+        "sink": -2.43
+      }
+    }
   },
   {
     "id": "2026-10-22T07:48:40Z",
@@ -240,7 +384,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.4,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 3.53,
+        "sink": -2.87
+      },
+      "30": {
+        "climb": 3.2,
+        "sink": -2.4
+      },
+      "60": {
+        "climb": 3.12,
+        "sink": -1.95
+      }
+    }
   },
   {
     "id": "2026-10-16T08:56:22Z",
@@ -267,7 +429,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 6.6,
+        "sink": -29.8
+      },
+      "15": {
+        "climb": 1.73,
+        "sink": -11.53
+      },
+      "30": {
+        "climb": 1.53,
+        "sink": -6.37
+      },
+      "60": {
+        "climb": 1,
+        "sink": -3.65
+      }
+    }
   },
   {
     "id": "2026-10-16T06:19:43Z",
@@ -294,7 +474,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1.2,
+        "sink": -9.6
+      },
+      "15": {
+        "climb": 0.33,
+        "sink": -6.27
+      },
+      "30": {
+        "climb": 0.07,
+        "sink": -4.8
+      },
+      "60": {
+        "climb": 0,
+        "sink": -4.2
+      }
+    }
   },
   {
     "id": "2026-10-15T14:23:40Z",
@@ -321,7 +519,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1.4,
+        "sink": -8.4
+      },
+      "15": {
+        "climb": 1,
+        "sink": -7.67
+      },
+      "30": {
+        "climb": 0.67,
+        "sink": -5.27
+      },
+      "60": {
+        "climb": 0.15,
+        "sink": -3.92
+      }
+    }
   },
   {
     "id": "2026-10-15T12:41:19Z",
@@ -348,7 +564,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1.4,
+        "sink": -7.6
+      },
+      "15": {
+        "climb": 0,
+        "sink": -5.6
+      },
+      "30": {
+        "climb": 0,
+        "sink": -4.1
+      },
+      "60": {
+        "climb": 0,
+        "sink": -3.55
+      }
+    }
   },
   {
     "id": "2026-10-15T09:54:34Z",
@@ -375,7 +609,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1.4,
+        "sink": -9.2
+      },
+      "15": {
+        "climb": 0.2,
+        "sink": -6.13
+      },
+      "30": {
+        "climb": 0.13,
+        "sink": -4.4
+      },
+      "60": {
+        "climb": 0,
+        "sink": -3.48
+      }
+    }
   },
   {
     "id": "2026-10-15T06:54:20Z",
@@ -402,7 +654,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 6,
+        "sink": -29
+      },
+      "15": {
+        "climb": 0.07,
+        "sink": -10.27
+      },
+      "30": {
+        "climb": 0,
+        "sink": -6.33
+      },
+      "60": {
+        "climb": 0,
+        "sink": -5.2
+      }
+    }
   },
   {
     "id": "2026-10-11T13:13:22Z",
@@ -429,7 +699,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4,
+        "sink": -26.4
+      },
+      "15": {
+        "climb": 2,
+        "sink": -10.6
+      },
+      "30": {
+        "climb": 0.43,
+        "sink": -6.03
+      },
+      "60": {
+        "climb": 0.05,
+        "sink": -3.47
+      }
+    }
   },
   {
     "id": "2026-10-11T08:36:53Z",
@@ -456,7 +744,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3.2,
+        "sink": -9.4
+      },
+      "15": {
+        "climb": 1.07,
+        "sink": -5.27
+      },
+      "30": {
+        "climb": 0.57,
+        "sink": -3.63
+      },
+      "60": {
+        "climb": 0.13,
+        "sink": -3.17
+      }
+    }
   },
   {
     "id": "2026-10-10T12:10:23Z",
@@ -483,7 +789,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 0.8,
+        "sink": -3
+      },
+      "15": {
+        "climb": 0.07,
+        "sink": -2.6
+      },
+      "30": {
+        "climb": 0,
+        "sink": -2.5
+      },
+      "60": {
+        "climb": 0,
+        "sink": -2.18
+      }
+    }
   },
   {
     "id": "2026-10-10T08:18:55Z",
@@ -510,7 +834,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2.4,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 1.6,
+        "sink": -2.6
+      },
+      "30": {
+        "climb": 1.4,
+        "sink": -2.3
+      },
+      "60": {
+        "climb": 0.83,
+        "sink": -1.97
+      }
+    }
   },
   {
     "id": "2026-09-25T18:22:26Z",
@@ -537,7 +879,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 0.93,
+        "sink": -2.33
+      },
+      "30": {
+        "climb": 0.43,
+        "sink": -2.13
+      },
+      "60": {
+        "climb": 0.15,
+        "sink": -1.83
+      }
+    }
   },
   {
     "id": "2026-09-25T16:56:04Z",
@@ -564,7 +924,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1.2,
+        "sink": -2
+      },
+      "15": {
+        "climb": 0.87,
+        "sink": -1.47
+      },
+      "30": {
+        "climb": 0.7,
+        "sink": -1.3
+      },
+      "60": {
+        "climb": 0.42,
+        "sink": -1.17
+      }
+    }
   },
   {
     "id": "2026-09-24T01:57:05Z",
@@ -591,7 +969,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 0.2,
+        "sink": -2.2
+      },
+      "15": {
+        "climb": 0.07,
+        "sink": -1.6
+      },
+      "30": {
+        "climb": 0,
+        "sink": -1.5
+      },
+      "60": {
+        "climb": 0,
+        "sink": -1.18
+      }
+    }
   },
   {
     "id": "2026-09-18T21:48:23Z",
@@ -618,7 +1014,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 7.5,
+        "sink": -17.6
+      },
+      "15": {
+        "climb": 3.47,
+        "sink": -6.53
+      },
+      "30": {
+        "climb": 3.13,
+        "sink": -4.3
+      },
+      "60": {
+        "climb": 3,
+        "sink": -3.9
+      }
+    }
   },
   {
     "id": "2026-09-18T18:45:36Z",
@@ -645,7 +1059,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 12.5,
+        "sink": -74.4
+      },
+      "15": {
+        "climb": 5.13,
+        "sink": -32.27
+      },
+      "30": {
+        "climb": 2.67,
+        "sink": -21.53
+      },
+      "60": {
+        "climb": 2.53,
+        "sink": -13.35
+      }
+    }
   },
   {
     "id": "2026-09-18T16:02:37Z",
@@ -672,7 +1104,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -5
+      },
+      "15": {
+        "climb": 2.93,
+        "sink": -3.33
+      },
+      "30": {
+        "climb": 2.53,
+        "sink": -2.5
+      },
+      "60": {
+        "climb": 2.35,
+        "sink": -2.17
+      }
+    }
   },
   {
     "id": "2026-09-08T21:37:35Z",
@@ -699,7 +1149,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.4,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 4,
+        "sink": -3.8
+      },
+      "30": {
+        "climb": 3.67,
+        "sink": -2.97
+      },
+      "60": {
+        "climb": 3.18,
+        "sink": -2.52
+      }
+    }
   },
   {
     "id": "2026-09-07T21:08:43Z",
@@ -726,7 +1194,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4,
+        "sink": -4.4
+      },
+      "15": {
+        "climb": 2.87,
+        "sink": -3.67
+      },
+      "30": {
+        "climb": 2.23,
+        "sink": -3.03
+      },
+      "60": {
+        "climb": 1.88,
+        "sink": -2.57
+      }
+    }
   },
   {
     "id": "2026-09-04T19:14:35Z",
@@ -753,7 +1239,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3.4,
+        "sink": -4
+      },
+      "15": {
+        "climb": 2.93,
+        "sink": -2.93
+      },
+      "30": {
+        "climb": 2.7,
+        "sink": -2.33
+      },
+      "60": {
+        "climb": 2.1,
+        "sink": -1.78
+      }
+    }
   },
   {
     "id": "2026-08-30T18:35:58Z",
@@ -780,7 +1284,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 5.4,
+        "sink": -4.4
+      },
+      "15": {
+        "climb": 4.67,
+        "sink": -3.73
+      },
+      "30": {
+        "climb": 2.73,
+        "sink": -3.53
+      },
+      "60": {
+        "climb": 2.42,
+        "sink": -2.87
+      }
+    }
   },
   {
     "id": "2026-08-30T00:24:27Z",
@@ -807,7 +1329,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3.8,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 2.93,
+        "sink": -2.27
+      },
+      "30": {
+        "climb": 2.87,
+        "sink": -2.07
+      },
+      "60": {
+        "climb": 2.48,
+        "sink": -1.43
+      }
+    }
   },
   {
     "id": "2026-08-29T18:45:15Z",
@@ -834,7 +1374,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2.4,
+        "sink": -2.53
+      },
+      "30": {
+        "climb": 2.17,
+        "sink": -2.3
+      },
+      "60": {
+        "climb": 1.92,
+        "sink": -2.07
+      }
+    }
   },
   {
     "id": "2026-08-29T00:37:48Z",
@@ -861,7 +1419,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2.2,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.67,
+        "sink": -1.87
+      },
+      "30": {
+        "climb": 1.27,
+        "sink": -1.5
+      },
+      "60": {
+        "climb": 0.82,
+        "sink": -1.37
+      }
+    }
   },
   {
     "id": "2026-08-28T19:09:18Z",
@@ -888,7 +1464,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -3.4
+      },
+      "15": {
+        "climb": 2.87,
+        "sink": -2.6
+      },
+      "30": {
+        "climb": 2.13,
+        "sink": -2.13
+      },
+      "60": {
+        "climb": 1.22,
+        "sink": -1.88
+      }
+    }
   },
   {
     "id": "2026-08-27T23:57:53Z",
@@ -915,7 +1509,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2.4,
+        "sink": -3.6
+      },
+      "15": {
+        "climb": 2.2,
+        "sink": -2.53
+      },
+      "30": {
+        "climb": 1.87,
+        "sink": -2.4
+      },
+      "60": {
+        "climb": 1.63,
+        "sink": -1.95
+      }
+    }
   },
   {
     "id": "2026-08-25T02:04:18Z",
@@ -942,7 +1554,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 0.2,
+        "sink": -1.8
+      },
+      "15": {
+        "climb": 0.07,
+        "sink": -1.6
+      },
+      "30": {
+        "climb": 0,
+        "sink": -1.43
+      },
+      "60": {
+        "climb": 0,
+        "sink": -1.27
+      }
+    }
   },
   {
     "id": "2026-08-23T19:55:17Z",
@@ -969,7 +1599,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 7.2,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 3.87,
+        "sink": -4.27
+      },
+      "30": {
+        "climb": 3.5,
+        "sink": -3.87
+      },
+      "60": {
+        "climb": 3.03,
+        "sink": -3
+      }
+    }
   },
   {
     "id": "2026-08-22T19:28:12Z",
@@ -996,7 +1644,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 6.2,
+        "sink": -5
+      },
+      "15": {
+        "climb": 3.87,
+        "sink": -4.2
+      },
+      "30": {
+        "climb": 3.6,
+        "sink": -3.13
+      },
+      "60": {
+        "climb": 3.27,
+        "sink": -2.78
+      }
+    }
   },
   {
     "id": "2026-08-20T01:48:58Z",
@@ -1023,7 +1689,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 1,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 0,
+        "sink": -1.73
+      },
+      "30": {
+        "climb": 0,
+        "sink": -1.4
+      },
+      "60": {
+        "climb": 0,
+        "sink": -1.27
+      }
+    }
   },
   {
     "id": "2026-08-16T19:28:25Z",
@@ -1050,7 +1734,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2.8,
+        "sink": -6.2
+      },
+      "15": {
+        "climb": 1.53,
+        "sink": -2.8
+      },
+      "30": {
+        "climb": 1.33,
+        "sink": -2.07
+      },
+      "60": {
+        "climb": 1,
+        "sink": -1.6
+      }
+    }
   },
   {
     "id": "2026-08-15T22:24:34Z",
@@ -1077,7 +1779,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -4
+      },
+      "15": {
+        "climb": 2.6,
+        "sink": -2.93
+      },
+      "30": {
+        "climb": 2.47,
+        "sink": -2.67
+      },
+      "60": {
+        "climb": 2.3,
+        "sink": -2.28
+      }
+    }
   },
   {
     "id": "2026-08-15T17:40:43Z",
@@ -1104,7 +1824,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2,
+        "sink": -3.8
+      },
+      "15": {
+        "climb": 1.33,
+        "sink": -2.27
+      },
+      "30": {
+        "climb": 1.07,
+        "sink": -1.67
+      },
+      "60": {
+        "climb": 0.97,
+        "sink": -1.52
+      }
+    }
   },
   {
     "id": "2026-08-12T20:38:51Z",
@@ -1131,7 +1869,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2.2,
+        "sink": -3
+      },
+      "15": {
+        "climb": 1.6,
+        "sink": -2.47
+      },
+      "30": {
+        "climb": 1.3,
+        "sink": -2.23
+      },
+      "60": {
+        "climb": 0.77,
+        "sink": -1.8
+      }
+    }
   },
   {
     "id": "2026-08-08T21:37:46Z",
@@ -1158,7 +1914,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2,
+        "sink": -2.2
+      },
+      "15": {
+        "climb": 1.67,
+        "sink": -1.67
+      },
+      "30": {
+        "climb": 1.47,
+        "sink": -1.1
+      },
+      "60": {
+        "climb": 1.2,
+        "sink": -0.95
+      }
+    }
   },
   {
     "id": "2026-08-02T20:26:05Z",
@@ -1185,7 +1959,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3.2,
+        "sink": -3.4
+      },
+      "15": {
+        "climb": 2.93,
+        "sink": -2.6
+      },
+      "30": {
+        "climb": 2.53,
+        "sink": -2.33
+      },
+      "60": {
+        "climb": 1.98,
+        "sink": -2.18
+      }
+    }
   },
   {
     "id": "2026-07-31T22:32:51Z",
@@ -1212,7 +2004,25 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2.6,
+        "sink": -2.6
+      },
+      "15": {
+        "climb": 1.6,
+        "sink": -1.67
+      },
+      "30": {
+        "climb": 1.1,
+        "sink": -1.47
+      },
+      "60": {
+        "climb": 0.85,
+        "sink": -1.3
+      }
+    }
   },
   {
     "id": "2026-07-29T00:01:56Z",
@@ -1239,7 +2049,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2,
+        "sink": -3
+      },
+      "15": {
+        "climb": 1.13,
+        "sink": -2.4
+      },
+      "30": {
+        "climb": 1,
+        "sink": -1.87
+      },
+      "60": {
+        "climb": 0.82,
+        "sink": -1.28
+      }
+    }
   },
   {
     "id": "2026-07-26T19:36:03Z",
@@ -1266,7 +2094,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 5,
+        "sink": -4.4
+      },
+      "15": {
+        "climb": 3.73,
+        "sink": -4.27
+      },
+      "30": {
+        "climb": 3.63,
+        "sink": -3.97
+      },
+      "60": {
+        "climb": 3.13,
+        "sink": -3.35
+      }
+    }
   },
   {
     "id": "2026-07-26T01:32:20Z",
@@ -1293,7 +2139,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -3
+      },
+      "15": {
+        "climb": 2.27,
+        "sink": -2.6
+      },
+      "30": {
+        "climb": 2.17,
+        "sink": -1.93
+      },
+      "60": {
+        "climb": 1.78,
+        "sink": -1.75
+      }
+    }
   },
   {
     "id": "2026-07-25T19:09:54Z",
@@ -1320,7 +2184,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -3.8
+      },
+      "15": {
+        "climb": 3.27,
+        "sink": -3.13
+      },
+      "30": {
+        "climb": 2.63,
+        "sink": -2.63
+      },
+      "60": {
+        "climb": 2.25,
+        "sink": -2.05
+      }
+    }
   },
   {
     "id": "2026-07-25T01:30:23Z",
@@ -1347,7 +2229,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 2.8,
+        "sink": -3.8
+      },
+      "15": {
+        "climb": 2,
+        "sink": -2.73
+      },
+      "30": {
+        "climb": 1.7,
+        "sink": -2.3
+      },
+      "60": {
+        "climb": 1.22,
+        "sink": -1.83
+      }
+    }
   },
   {
     "id": "2026-07-21T22:39:56Z",
@@ -1374,7 +2274,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -3.4
+      },
+      "15": {
+        "climb": 3.13,
+        "sink": -2.73
+      },
+      "30": {
+        "climb": 2.53,
+        "sink": -2.23
+      },
+      "60": {
+        "climb": 2.18,
+        "sink": -1.53
+      }
+    }
   },
   {
     "id": "2026-07-19T19:57:30Z",
@@ -1401,7 +2319,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.4,
+        "sink": -5
+      },
+      "15": {
+        "climb": 3.33,
+        "sink": -4.47
+      },
+      "30": {
+        "climb": 2.67,
+        "sink": -4.33
+      },
+      "60": {
+        "climb": 2.45,
+        "sink": -4.05
+      }
+    }
   },
   {
     "id": "2026-07-18T20:29:42Z",
@@ -1428,7 +2364,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 4.6,
+        "sink": -5
+      },
+      "15": {
+        "climb": 4.2,
+        "sink": -4.4
+      },
+      "30": {
+        "climb": 3.8,
+        "sink": -3.7
+      },
+      "60": {
+        "climb": 3.58,
+        "sink": -3.15
+      }
+    }
   },
   {
     "id": "2026-07-15T22:57:20Z",
@@ -1455,7 +2409,25 @@
       "model": "Symphonia 2"
     },
     "isSledder": false,
-    "metadataComplete": true
+    "metadataComplete": true,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.87,
+        "sink": -2
+      },
+      "30": {
+        "climb": 1.47,
+        "sink": -1.6
+      },
+      "60": {
+        "climb": 1.02,
+        "sink": -1.3
+      }
+    }
   },
   {
     "id": "2026-07-13T00:48:16Z",
@@ -1466,9 +2438,9 @@
     "durationMinutes": 9.6,
     "takeoffLat": 37.670817,
     "takeoffLon": -122.4914,
-    "maxAltitudeAmsl": 188,
-    "maxClimbRate": 14.9,
-    "maxSinkRate": -14.8,
+    "maxAltitudeAmsl": 130,
+    "maxClimbRate": 1.1,
+    "maxSinkRate": -1.2,
     "radialDistanceKm": 0.46,
     "longestXcKm": 0.27,
     "gliderHint": "Niviuk Ikuma 3P",
@@ -1482,7 +2454,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 3.63
+    "totalDistanceKm": 3.37,
+    "additionalRates": {
+      "5": {
+        "climb": 1.6,
+        "sink": -1.6
+      },
+      "15": {
+        "climb": 0.87,
+        "sink": -1.13
+      },
+      "30": {
+        "climb": 0.43,
+        "sink": -0.83
+      },
+      "60": {
+        "climb": 0.22,
+        "sink": -0.67
+      }
+    }
   },
   {
     "id": "2026-07-12T19:45:12Z",
@@ -1509,7 +2499,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 9.17
+    "totalDistanceKm": 9.17,
+    "additionalRates": {
+      "5": {
+        "climb": 2.2,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 1.13,
+        "sink": -1.93
+      },
+      "30": {
+        "climb": 0.83,
+        "sink": -1.73
+      },
+      "60": {
+        "climb": 0.57,
+        "sink": -1.65
+      }
+    }
   },
   {
     "id": "2026-07-11T23:04:41Z",
@@ -1536,7 +2544,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 20.78
+    "totalDistanceKm": 20.78,
+    "additionalRates": {
+      "5": {
+        "climb": 2.4,
+        "sink": -1.6
+      },
+      "15": {
+        "climb": 1.47,
+        "sink": -1.2
+      },
+      "30": {
+        "climb": 1.4,
+        "sink": -1
+      },
+      "60": {
+        "climb": 1.2,
+        "sink": -0.78
+      }
+    }
   },
   {
     "id": "2026-07-08T23:39:35Z",
@@ -1563,7 +2589,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 11.12
+    "totalDistanceKm": 11.12,
+    "additionalRates": {
+      "5": {
+        "climb": 3.4,
+        "sink": -3
+      },
+      "15": {
+        "climb": 2.13,
+        "sink": -2.13
+      },
+      "30": {
+        "climb": 1.53,
+        "sink": -1.93
+      },
+      "60": {
+        "climb": 0.92,
+        "sink": -1.6
+      }
+    }
   },
   {
     "id": "2026-07-05T21:40:34Z",
@@ -1590,7 +2634,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 28.84
+    "totalDistanceKm": 28.84,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2.6,
+        "sink": -2.4
+      },
+      "30": {
+        "climb": 1.93,
+        "sink": -2.07
+      },
+      "60": {
+        "climb": 1.47,
+        "sink": -1.88
+      }
+    }
   },
   {
     "id": "2026-07-03T21:00:30Z",
@@ -1617,7 +2679,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 6.19
+    "totalDistanceKm": 6.19,
+    "additionalRates": {
+      "5": {
+        "climb": 2.8,
+        "sink": -3
+      },
+      "15": {
+        "climb": 1.87,
+        "sink": -2.53
+      },
+      "30": {
+        "climb": 1.5,
+        "sink": -2.13
+      },
+      "60": {
+        "climb": 0.57,
+        "sink": -1.57
+      }
+    }
   },
   {
     "id": "2026-07-03T19:28:05Z",
@@ -1631,7 +2711,7 @@
     "maxAltitudeAmsl": 699,
     "maxClimbRate": 1.7,
     "maxSinkRate": -2.4,
-    "radialDistanceKm": 2.11,
+    "radialDistanceKm": 2.02,
     "longestXcKm": 2.02,
     "gliderHint": "Phi Symphonia 2",
     "siteId": "lookup-ed-levin-37-4756-121-861",
@@ -1644,7 +2724,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 9.34
+    "totalDistanceKm": 8.08,
+    "additionalRates": {
+      "5": {
+        "climb": 2.4,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 1.33,
+        "sink": -2
+      },
+      "30": {
+        "climb": 1.03,
+        "sink": -1.37
+      },
+      "60": {
+        "climb": 0.62,
+        "sink": -1.15
+      }
+    }
   },
   {
     "id": "2026-07-02T23:01:05Z",
@@ -1671,7 +2769,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 40.17
+    "totalDistanceKm": 40.17,
+    "additionalRates": {
+      "5": {
+        "climb": 4.4,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2.6,
+        "sink": -2.27
+      },
+      "30": {
+        "climb": 1.9,
+        "sink": -1.87
+      },
+      "60": {
+        "climb": 1.63,
+        "sink": -1.73
+      }
+    }
   },
   {
     "id": "2026-07-01T21:21:12Z",
@@ -1698,7 +2814,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 3.05
+    "totalDistanceKm": 3.05,
+    "additionalRates": {
+      "5": {
+        "climb": 2,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.2,
+        "sink": -1.6
+      },
+      "30": {
+        "climb": 0.73,
+        "sink": -1.2
+      },
+      "60": {
+        "climb": 0.47,
+        "sink": -0.97
+      }
+    }
   },
   {
     "id": "2026-06-29T23:00:13Z",
@@ -1725,7 +2859,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 20.56
+    "totalDistanceKm": 20.56,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 2.33,
+        "sink": -2.13
+      },
+      "30": {
+        "climb": 2.13,
+        "sink": -1.77
+      },
+      "60": {
+        "climb": 1.67,
+        "sink": -1.42
+      }
+    }
   },
   {
     "id": "2026-06-27T00:27:30Z",
@@ -1752,7 +2904,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 9.55
+    "totalDistanceKm": 9.55,
+    "additionalRates": {
+      "5": {
+        "climb": 2.6,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.8,
+        "sink": -1.8
+      },
+      "30": {
+        "climb": 1.53,
+        "sink": -1.63
+      },
+      "60": {
+        "climb": 1.32,
+        "sink": -1.37
+      }
+    }
   },
   {
     "id": "2026-06-20T20:01:45Z",
@@ -1779,7 +2949,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 16.94
+    "totalDistanceKm": 16.94,
+    "additionalRates": {
+      "5": {
+        "climb": 4.4,
+        "sink": -4.4
+      },
+      "15": {
+        "climb": 3.13,
+        "sink": -3.47
+      },
+      "30": {
+        "climb": 2.77,
+        "sink": -2.87
+      },
+      "60": {
+        "climb": 2.27,
+        "sink": -1.97
+      }
+    }
   },
   {
     "id": "2026-06-20T18:52:15Z",
@@ -1806,7 +2994,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 4.16
+    "totalDistanceKm": 4.16,
+    "additionalRates": {
+      "5": {
+        "climb": 2.4,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.2,
+        "sink": -1.6
+      },
+      "30": {
+        "climb": 0.73,
+        "sink": -1.1
+      },
+      "60": {
+        "climb": 0.35,
+        "sink": -0.83
+      }
+    }
   },
   {
     "id": "2026-06-19T20:02:07Z",
@@ -1833,7 +3039,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 24.22
+    "totalDistanceKm": 24.22,
+    "additionalRates": {
+      "5": {
+        "climb": 6.2,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 4.73,
+        "sink": -3.2
+      },
+      "30": {
+        "climb": 3.67,
+        "sink": -2.47
+      },
+      "60": {
+        "climb": 3.05,
+        "sink": -2.2
+      }
+    }
   },
   {
     "id": "2026-06-13T20:39:30Z",
@@ -1860,7 +3084,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 11.1
+    "totalDistanceKm": 11.1,
+    "additionalRates": {
+      "5": {
+        "climb": 4,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 2.6,
+        "sink": -4.2
+      },
+      "30": {
+        "climb": 1.8,
+        "sink": -3.77
+      },
+      "60": {
+        "climb": 1.15,
+        "sink": -3.33
+      }
+    }
   },
   {
     "id": "2026-06-13T01:33:10Z",
@@ -1887,7 +3129,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 44.3
+    "totalDistanceKm": 44.3,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2.07,
+        "sink": -2.73
+      },
+      "30": {
+        "climb": 2,
+        "sink": -2.4
+      },
+      "60": {
+        "climb": 1.65,
+        "sink": -2.08
+      }
+    }
   },
   {
     "id": "2026-06-12T18:50:41Z",
@@ -1914,7 +3174,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 25.29
+    "totalDistanceKm": 25.29,
+    "additionalRates": {
+      "5": {
+        "climb": 4.4,
+        "sink": -5.4
+      },
+      "15": {
+        "climb": 3.53,
+        "sink": -3.53
+      },
+      "30": {
+        "climb": 2.9,
+        "sink": -2.9
+      },
+      "60": {
+        "climb": 2.52,
+        "sink": -2.52
+      }
+    }
   },
   {
     "id": "2026-06-12T00:58:00Z",
@@ -1941,7 +3219,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 29.05
+    "totalDistanceKm": 29.05,
+    "additionalRates": {
+      "5": {
+        "climb": 3.2,
+        "sink": -3.6
+      },
+      "15": {
+        "climb": 2.4,
+        "sink": -2.6
+      },
+      "30": {
+        "climb": 2.1,
+        "sink": -2.53
+      },
+      "60": {
+        "climb": 1.88,
+        "sink": -2.33
+      }
+    }
   },
   {
     "id": "2026-06-11T19:11:41Z",
@@ -1968,7 +3264,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 36.63
+    "totalDistanceKm": 36.63,
+    "additionalRates": {
+      "5": {
+        "climb": 4.4,
+        "sink": -5
+      },
+      "15": {
+        "climb": 2.93,
+        "sink": -3.8
+      },
+      "30": {
+        "climb": 2.33,
+        "sink": -2.7
+      },
+      "60": {
+        "climb": 2.05,
+        "sink": -2.3
+      }
+    }
   },
   {
     "id": "2026-06-11T01:06:42Z",
@@ -1995,7 +3309,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 33.37
+    "totalDistanceKm": 33.37,
+    "additionalRates": {
+      "5": {
+        "climb": 3.2,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 2.53,
+        "sink": -2.07
+      },
+      "30": {
+        "climb": 2.13,
+        "sink": -1.67
+      },
+      "60": {
+        "climb": 1.73,
+        "sink": -1.4
+      }
+    }
   },
   {
     "id": "2026-06-10T18:59:30Z",
@@ -2022,7 +3354,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 24.96
+    "totalDistanceKm": 24.96,
+    "additionalRates": {
+      "5": {
+        "climb": 4.8,
+        "sink": -6
+      },
+      "15": {
+        "climb": 3.4,
+        "sink": -4.4
+      },
+      "30": {
+        "climb": 2.7,
+        "sink": -3.8
+      },
+      "60": {
+        "climb": 2.22,
+        "sink": -3.52
+      }
+    }
   },
   {
     "id": "2026-06-10T00:47:04Z",
@@ -2049,7 +3399,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 24.52
+    "totalDistanceKm": 24.52,
+    "additionalRates": {
+      "5": {
+        "climb": 5.2,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 4.4,
+        "sink": -4.27
+      },
+      "30": {
+        "climb": 3.6,
+        "sink": -3.8
+      },
+      "60": {
+        "climb": 3.2,
+        "sink": -3.17
+      }
+    }
   },
   {
     "id": "2026-06-09T18:38:10Z",
@@ -2076,7 +3444,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 22.26
+    "totalDistanceKm": 22.26,
+    "additionalRates": {
+      "5": {
+        "climb": 4.8,
+        "sink": -4.4
+      },
+      "15": {
+        "climb": 3.8,
+        "sink": -3.53
+      },
+      "30": {
+        "climb": 3.57,
+        "sink": -3.07
+      },
+      "60": {
+        "climb": 3.2,
+        "sink": -2.83
+      }
+    }
   },
   {
     "id": "2026-06-08T01:42:14Z",
@@ -2103,7 +3489,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 15.55
+    "totalDistanceKm": 15.55,
+    "additionalRates": {
+      "5": {
+        "climb": 1.6,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 0.87,
+        "sink": -1.93
+      },
+      "30": {
+        "climb": 0.77,
+        "sink": -1.77
+      },
+      "60": {
+        "climb": 0.5,
+        "sink": -1.67
+      }
+    }
   },
   {
     "id": "2026-06-05T21:26:08Z",
@@ -2130,7 +3534,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 20.71
+    "totalDistanceKm": 20.71,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -4
+      },
+      "15": {
+        "climb": 2.4,
+        "sink": -3.2
+      },
+      "30": {
+        "climb": 1.8,
+        "sink": -2.4
+      },
+      "60": {
+        "climb": 1.57,
+        "sink": -1.77
+      }
+    }
   },
   {
     "id": "2026-05-31T19:40:13Z",
@@ -2157,7 +3579,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 14.91
+    "totalDistanceKm": 14.91,
+    "additionalRates": {
+      "5": {
+        "climb": 2.8,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.93,
+        "sink": -1.6
+      },
+      "30": {
+        "climb": 1.47,
+        "sink": -1.43
+      },
+      "60": {
+        "climb": 0.88,
+        "sink": -1.2
+      }
+    }
   },
   {
     "id": "2026-05-30T19:39:16Z",
@@ -2184,7 +3624,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 7.08
+    "totalDistanceKm": 7.08,
+    "additionalRates": {
+      "5": {
+        "climb": 2.6,
+        "sink": -3.6
+      },
+      "15": {
+        "climb": 1.53,
+        "sink": -2.27
+      },
+      "30": {
+        "climb": 0.9,
+        "sink": -1.93
+      },
+      "60": {
+        "climb": 0.77,
+        "sink": -1.55
+      }
+    }
   },
   {
     "id": "2026-05-27T19:02:44Z",
@@ -2211,7 +3669,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 25.84
+    "totalDistanceKm": 25.84,
+    "additionalRates": {
+      "5": {
+        "climb": 4.8,
+        "sink": -4.6
+      },
+      "15": {
+        "climb": 3.93,
+        "sink": -4
+      },
+      "30": {
+        "climb": 3.73,
+        "sink": -3.7
+      },
+      "60": {
+        "climb": 3.6,
+        "sink": -2.93
+      }
+    }
   },
   {
     "id": "2026-05-24T19:18:55Z",
@@ -2238,7 +3714,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 15.18
+    "totalDistanceKm": 15.18,
+    "additionalRates": {
+      "5": {
+        "climb": 3.4,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2,
+        "sink": -2.27
+      },
+      "30": {
+        "climb": 1.67,
+        "sink": -2
+      },
+      "60": {
+        "climb": 1.22,
+        "sink": -1.62
+      }
+    }
   },
   {
     "id": "2026-05-10T19:32:26Z",
@@ -2265,7 +3759,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 7.4
+    "totalDistanceKm": 7.4,
+    "additionalRates": {
+      "5": {
+        "climb": 2,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.33,
+        "sink": -1.87
+      },
+      "30": {
+        "climb": 1.13,
+        "sink": -1.53
+      },
+      "60": {
+        "climb": 0.68,
+        "sink": -1.2
+      }
+    }
   },
   {
     "id": "2026-05-10T18:11:38Z",
@@ -2292,7 +3804,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 5.77
+    "totalDistanceKm": 5.77,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 2.07,
+        "sink": -2.13
+      },
+      "30": {
+        "climb": 1.3,
+        "sink": -1.6
+      },
+      "60": {
+        "climb": 0.73,
+        "sink": -1.42
+      }
+    }
   },
   {
     "id": "2026-04-25T17:28:11Z",
@@ -2319,7 +3849,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 48.06
+    "totalDistanceKm": 48.06,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -3.4
+      },
+      "15": {
+        "climb": 2.6,
+        "sink": -3.13
+      },
+      "30": {
+        "climb": 2.17,
+        "sink": -2.83
+      },
+      "60": {
+        "climb": 1.88,
+        "sink": -2.18
+      }
+    }
   },
   {
     "id": "2026-04-24T23:54:20Z",
@@ -2346,7 +3894,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 45.61
+    "totalDistanceKm": 45.61,
+    "additionalRates": {
+      "5": {
+        "climb": 3.8,
+        "sink": -3.6
+      },
+      "15": {
+        "climb": 2.87,
+        "sink": -2.53
+      },
+      "30": {
+        "climb": 2.33,
+        "sink": -2.37
+      },
+      "60": {
+        "climb": 2.15,
+        "sink": -1.58
+      }
+    }
   },
   {
     "id": "2026-04-24T19:30:27Z",
@@ -2373,7 +3939,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 21.42
+    "totalDistanceKm": 21.42,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2.2,
+        "sink": -2.33
+      },
+      "30": {
+        "climb": 1.87,
+        "sink": -2.2
+      },
+      "60": {
+        "climb": 1.67,
+        "sink": -2.2
+      }
+    }
   },
   {
     "id": "2026-04-24T17:46:56Z",
@@ -2400,7 +3984,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 10.29
+    "totalDistanceKm": 10.29,
+    "additionalRates": {
+      "5": {
+        "climb": 2.2,
+        "sink": -2.6
+      },
+      "15": {
+        "climb": 1.6,
+        "sink": -2.2
+      },
+      "30": {
+        "climb": 1.03,
+        "sink": -2.13
+      },
+      "60": {
+        "climb": 0.67,
+        "sink": -1.83
+      }
+    }
   },
   {
     "id": "2026-04-24T01:23:37Z",
@@ -2427,7 +4029,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 9.37
+    "totalDistanceKm": 9.37,
+    "additionalRates": {
+      "5": {
+        "climb": 1.8,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1,
+        "sink": -1.87
+      },
+      "30": {
+        "climb": 0.5,
+        "sink": -1.7
+      },
+      "60": {
+        "climb": 0.18,
+        "sink": -1.45
+      }
+    }
   },
   {
     "id": "2026-03-23T01:11:16Z",
@@ -2454,7 +4074,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 39.4
+    "totalDistanceKm": 39.4,
+    "additionalRates": {
+      "5": {
+        "climb": 2.2,
+        "sink": -2.2
+      },
+      "15": {
+        "climb": 1.87,
+        "sink": -1.87
+      },
+      "30": {
+        "climb": 1.73,
+        "sink": -1.8
+      },
+      "60": {
+        "climb": 1.53,
+        "sink": -1.65
+      }
+    }
   },
   {
     "id": "2026-03-23T00:02:02Z",
@@ -2481,7 +4119,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 13.04
+    "totalDistanceKm": 13.04,
+    "additionalRates": {
+      "5": {
+        "climb": 1.4,
+        "sink": -1.2
+      },
+      "15": {
+        "climb": 1.2,
+        "sink": -1.13
+      },
+      "30": {
+        "climb": 1.1,
+        "sink": -0.97
+      },
+      "60": {
+        "climb": 0.93,
+        "sink": -0.83
+      }
+    }
   },
   {
     "id": "2026-03-22T22:30:08Z",
@@ -2508,7 +4164,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 8.67
+    "totalDistanceKm": 8.67,
+    "additionalRates": {
+      "5": {
+        "climb": 1.4,
+        "sink": -1.4
+      },
+      "15": {
+        "climb": 1.07,
+        "sink": -1
+      },
+      "30": {
+        "climb": 0.97,
+        "sink": -0.83
+      },
+      "60": {
+        "climb": 0.6,
+        "sink": -0.65
+      }
+    }
   },
   {
     "id": "2026-02-20T18:12:01Z",
@@ -2535,7 +4209,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 47.31
+    "totalDistanceKm": 47.31,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -3.8
+      },
+      "15": {
+        "climb": 2.87,
+        "sink": -3.2
+      },
+      "30": {
+        "climb": 2.67,
+        "sink": -2.87
+      },
+      "60": {
+        "climb": 2.2,
+        "sink": -2.67
+      }
+    }
   },
   {
     "id": "2026-02-20T18:11:30Z",
@@ -2556,7 +4248,7 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 0
+    "totalDistanceKm": null
   },
   {
     "id": "2026-02-20T16:23:29Z",
@@ -2583,7 +4275,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 7.55
+    "totalDistanceKm": 7.55,
+    "additionalRates": {
+      "5": {
+        "climb": 0.8,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 0.2,
+        "sink": -1.93
+      },
+      "30": {
+        "climb": 0.1,
+        "sink": -1.7
+      },
+      "60": {
+        "climb": 0,
+        "sink": -1.58
+      }
+    }
   },
   {
     "id": "2026-02-19T19:33:38Z",
@@ -2610,7 +4320,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 20.47
+    "totalDistanceKm": 20.47,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -4.2
+      },
+      "15": {
+        "climb": 2.87,
+        "sink": -3.47
+      },
+      "30": {
+        "climb": 2.3,
+        "sink": -2.9
+      },
+      "60": {
+        "climb": 2.15,
+        "sink": -2.58
+      }
+    }
   },
   {
     "id": "2026-02-19T18:16:38Z",
@@ -2637,7 +4365,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 32.8
+    "totalDistanceKm": 32.8,
+    "additionalRates": {
+      "5": {
+        "climb": 4,
+        "sink": -4
+      },
+      "15": {
+        "climb": 2.87,
+        "sink": -3.2
+      },
+      "30": {
+        "climb": 2.07,
+        "sink": -2.6
+      },
+      "60": {
+        "climb": 1.63,
+        "sink": -2.28
+      }
+    }
   },
   {
     "id": "2026-02-19T16:24:20Z",
@@ -2664,7 +4410,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 8.39
+    "totalDistanceKm": 8.39,
+    "additionalRates": {
+      "5": {
+        "climb": 2.4,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 0.87,
+        "sink": -2.07
+      },
+      "30": {
+        "climb": 0.5,
+        "sink": -1.97
+      },
+      "60": {
+        "climb": 0.33,
+        "sink": -1.7
+      }
+    }
   },
   {
     "id": "2026-02-18T18:11:17Z",
@@ -2691,7 +4455,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 19.7
+    "totalDistanceKm": 19.7,
+    "additionalRates": {
+      "5": {
+        "climb": 4,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2.4,
+        "sink": -2.53
+      },
+      "30": {
+        "climb": 1.67,
+        "sink": -2.2
+      },
+      "60": {
+        "climb": 0.95,
+        "sink": -2.07
+      }
+    }
   },
   {
     "id": "2026-02-18T15:56:32Z",
@@ -2718,7 +4500,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 6.61
+    "totalDistanceKm": 6.61,
+    "additionalRates": {
+      "5": {
+        "climb": 0.2,
+        "sink": -2.2
+      },
+      "15": {
+        "climb": 0.13,
+        "sink": -1.93
+      },
+      "30": {
+        "climb": 0.07,
+        "sink": -1.7
+      },
+      "60": {
+        "climb": 0.03,
+        "sink": -1.5
+      }
+    }
   },
   {
     "id": "2026-02-17T18:02:34Z",
@@ -2745,7 +4545,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 33.57
+    "totalDistanceKm": 33.57,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -4
+      },
+      "15": {
+        "climb": 3.07,
+        "sink": -3.2
+      },
+      "30": {
+        "climb": 2.9,
+        "sink": -2.7
+      },
+      "60": {
+        "climb": 2.67,
+        "sink": -2.17
+      }
+    }
   },
   {
     "id": "2026-02-17T16:02:20Z",
@@ -2772,7 +4590,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 7.02
+    "totalDistanceKm": 7.02,
+    "additionalRates": {
+      "5": {
+        "climb": 0.8,
+        "sink": -3.4
+      },
+      "15": {
+        "climb": 0.07,
+        "sink": -2.13
+      },
+      "30": {
+        "climb": 0,
+        "sink": -1.93
+      },
+      "60": {
+        "climb": 0,
+        "sink": -1.63
+      }
+    }
   },
   {
     "id": "2026-02-16T17:57:46Z",
@@ -2799,7 +4635,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 12
+    "totalDistanceKm": 12,
+    "additionalRates": {
+      "5": {
+        "climb": 4,
+        "sink": -4
+      },
+      "15": {
+        "climb": 3.27,
+        "sink": -2.87
+      },
+      "30": {
+        "climb": 1.8,
+        "sink": -2.67
+      },
+      "60": {
+        "climb": 1.3,
+        "sink": -2.45
+      }
+    }
   },
   {
     "id": "2026-02-16T16:00:39Z",
@@ -2826,7 +4680,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 9.49
+    "totalDistanceKm": 9.49,
+    "additionalRates": {
+      "5": {
+        "climb": 2.8,
+        "sink": -3.4
+      },
+      "15": {
+        "climb": 1.73,
+        "sink": -2.67
+      },
+      "30": {
+        "climb": 1.5,
+        "sink": -2.5
+      },
+      "60": {
+        "climb": 1.23,
+        "sink": -2
+      }
+    }
   },
   {
     "id": "2026-02-15T18:01:47Z",
@@ -2853,7 +4725,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 7.01
+    "totalDistanceKm": 7.01,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 1.6,
+        "sink": -3
+      },
+      "30": {
+        "climb": 1.2,
+        "sink": -2.6
+      },
+      "60": {
+        "climb": 0.93,
+        "sink": -2.23
+      }
+    }
   },
   {
     "id": "2026-02-15T16:09:38Z",
@@ -2880,7 +4770,25 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 6.74
+    "totalDistanceKm": 6.74,
+    "additionalRates": {
+      "5": {
+        "climb": 1.6,
+        "sink": -2.6
+      },
+      "15": {
+        "climb": 0.4,
+        "sink": -1.87
+      },
+      "30": {
+        "climb": 0.1,
+        "sink": -1.67
+      },
+      "60": {
+        "climb": 0.03,
+        "sink": -1.5
+      }
+    }
   },
   {
     "id": "2025-11-14T20:49:15Z",
@@ -2901,7 +4809,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 20.2
+    "totalDistanceKm": 20.2,
+    "additionalRates": {
+      "5": {
+        "climb": 4.2,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 3.13,
+        "sink": -1.93
+      },
+      "30": {
+        "climb": 2.17,
+        "sink": -1.57
+      },
+      "60": {
+        "climb": 1.45,
+        "sink": -1.3
+      }
+    }
   },
   {
     "id": "2025-11-14T14:18:04Z",
@@ -2922,7 +4848,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 15.53
+    "totalDistanceKm": 15.53,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -3.6
+      },
+      "15": {
+        "climb": 2.93,
+        "sink": -1.93
+      },
+      "30": {
+        "climb": 2.77,
+        "sink": -1.67
+      },
+      "60": {
+        "climb": 2.68,
+        "sink": -1.42
+      }
+    }
   },
   {
     "id": "2025-11-14T13:01:25Z",
@@ -2943,7 +4887,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 5.92
+    "totalDistanceKm": 5.92,
+    "additionalRates": {
+      "5": {
+        "climb": 2.4,
+        "sink": -2.2
+      },
+      "15": {
+        "climb": 1.47,
+        "sink": -1.93
+      },
+      "30": {
+        "climb": 0.6,
+        "sink": -1.67
+      },
+      "60": {
+        "climb": 0.42,
+        "sink": -1.25
+      }
+    }
   },
   {
     "id": "2025-11-13T20:43:12Z",
@@ -2964,7 +4926,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 13.23
+    "totalDistanceKm": 13.23,
+    "additionalRates": {
+      "5": {
+        "climb": 2,
+        "sink": -2.4
+      },
+      "15": {
+        "climb": 1.13,
+        "sink": -1.8
+      },
+      "30": {
+        "climb": 0.83,
+        "sink": -1.37
+      },
+      "60": {
+        "climb": 0.52,
+        "sink": -1.33
+      }
+    }
   },
   {
     "id": "2025-11-13T13:41:34Z",
@@ -2985,7 +4965,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 27.86
+    "totalDistanceKm": 27.86,
+    "additionalRates": {
+      "5": {
+        "climb": 3.8,
+        "sink": -4.4
+      },
+      "15": {
+        "climb": 3.47,
+        "sink": -3.53
+      },
+      "30": {
+        "climb": 2.83,
+        "sink": -3
+      },
+      "60": {
+        "climb": 1.7,
+        "sink": -2.3
+      }
+    }
   },
   {
     "id": "2025-11-12T13:28:22Z",
@@ -3006,7 +5004,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 30.53
+    "totalDistanceKm": 30.53,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 2.67,
+        "sink": -2.2
+      },
+      "30": {
+        "climb": 2.4,
+        "sink": -1.87
+      },
+      "60": {
+        "climb": 1.95,
+        "sink": -1.45
+      }
+    }
   },
   {
     "id": "2025-11-11T13:22:05Z",
@@ -3027,7 +5043,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 33.84
+    "totalDistanceKm": 33.84,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -3.8
+      },
+      "15": {
+        "climb": 2.73,
+        "sink": -2.2
+      },
+      "30": {
+        "climb": 2.03,
+        "sink": -1.67
+      },
+      "60": {
+        "climb": 1.58,
+        "sink": -1.53
+      }
+    }
   },
   {
     "id": "2025-11-10T13:59:21Z",
@@ -3048,7 +5082,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 21.05
+    "totalDistanceKm": 21.05,
+    "additionalRates": {
+      "5": {
+        "climb": 3.6,
+        "sink": -3.2
+      },
+      "15": {
+        "climb": 3,
+        "sink": -2.2
+      },
+      "30": {
+        "climb": 2.67,
+        "sink": -1.87
+      },
+      "60": {
+        "climb": 2.07,
+        "sink": -1.5
+      }
+    }
   },
   {
     "id": "2025-11-09T13:42:35Z",
@@ -3069,7 +5121,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 5.74
+    "totalDistanceKm": 5.74,
+    "additionalRates": {
+      "5": {
+        "climb": 3,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 2.2,
+        "sink": -2.4
+      },
+      "30": {
+        "climb": 1.03,
+        "sink": -2.17
+      },
+      "60": {
+        "climb": 0.48,
+        "sink": -1.87
+      }
+    }
   },
   {
     "id": "2025-10-24T22:28:38Z",
@@ -3090,7 +5160,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 12.52
+    "totalDistanceKm": 12.52,
+    "additionalRates": {
+      "5": {
+        "climb": 1.6,
+        "sink": -1.6
+      },
+      "15": {
+        "climb": 1.2,
+        "sink": -1.2
+      },
+      "30": {
+        "climb": 1,
+        "sink": -1.1
+      },
+      "60": {
+        "climb": 0.78,
+        "sink": -0.87
+      }
+    }
   },
   {
     "id": "2025-10-18T20:20:31Z",
@@ -3111,7 +5199,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 29.22
+    "totalDistanceKm": 29.22,
+    "additionalRates": {
+      "5": {
+        "climb": 1,
+        "sink": -2.2
+      },
+      "15": {
+        "climb": 0.8,
+        "sink": -1.73
+      },
+      "30": {
+        "climb": 0.57,
+        "sink": -1.2
+      },
+      "60": {
+        "climb": 0.37,
+        "sink": -1.05
+      }
+    }
   },
   {
     "id": "2025-10-18T19:41:25Z",
@@ -3132,7 +5238,25 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 5.62
+    "totalDistanceKm": 5.62,
+    "additionalRates": {
+      "5": {
+        "climb": 1.4,
+        "sink": -2.6
+      },
+      "15": {
+        "climb": 0.8,
+        "sink": -2.13
+      },
+      "30": {
+        "climb": 0.53,
+        "sink": -1.83
+      },
+      "60": {
+        "climb": 0.23,
+        "sink": -1.75
+      }
+    }
   },
   {
     "id": "2025-10-18T18:24:16Z",
@@ -3153,6 +5277,24 @@
     "gear": null,
     "isSledder": false,
     "metadataComplete": false,
-    "totalDistanceKm": 4.16
+    "totalDistanceKm": 4.16,
+    "additionalRates": {
+      "5": {
+        "climb": 0.4,
+        "sink": -2.8
+      },
+      "15": {
+        "climb": 0.13,
+        "sink": -1.87
+      },
+      "30": {
+        "climb": 0.07,
+        "sink": -1.4
+      },
+      "60": {
+        "climb": 0.03,
+        "sink": -1.32
+      }
+    }
   }
 ]

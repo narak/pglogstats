@@ -2,8 +2,8 @@
 
 A personal paragliding flight-statistics report. Flight logs are captured by
 sending the `.igc` to a Telegram bot; a TypeScript CLI parses committed IGC
-files into JSON, and a React + Vite SPA renders the report. Site and lift
-signals are resolved at parse time and stored in `sites.json` + `flights.json`
+files into JSON, and a React + Vite SPA renders the report. Site metadata and vertical speeds
+are resolved at parse time and stored in `sites.json` + `flights.json`
 (`siteId` references), so the frontend has no runtime lookup/config dependency.
 
 See [`requirements.md`](./requirements.md) and [`DESIGN.md`](./DESIGN.md) for the spec.
@@ -34,6 +34,53 @@ npm run data:local -- /absolute/path/to/your-real-igc-logs
 # Run the SPA
 npm run dev
 ```
+
+## Comparing flights
+
+Use **Flights → Sort by** to compare peak altitude above mean sea level, duration,
+track length, max lift or max sink. Track length adds up the distances between
+consecutive fixes. The expanded row also shows the straight line from takeoff
+to landing and the farthest point from takeoff.
+
+**Lift window** offers 5, 10, 15, 30 and 60 seconds. The default is 10 seconds.
+For each valid fix the parser finds the first fix at least that many seconds
+later. It divides the altitude change by the actual elapsed time. A gain of
+24 m in 12 s gives +2 m/s even if the selected window is 10 s. Each endpoint
+uses GPS altitude, falling back to barometric altitude. Pairs missing either
+altitude are skipped.
+
+Max lift is the largest positive rate. Max sink is the most negative rate.
+Zero means no movement in that direction across the available windows.
+A dash means the reading is unavailable. The measurements describe the glider’s
+vertical speed and can include GPS spikes. A longer window smooths short spikes.
+
+**SIV sites** are excluded from personal records and both Top 10 lists. This
+applies to every flight at a flagged launch, including ordinary flights there.
+The log retains the measured rates, and totals and airtime charts include these
+flights. Select the SIV link under Personal records to review the excluded flights.
+
+The importer updates `isSiv` in `sites.json` for saved and new launches.
+The [site matching rules](cli/site-lookup.ts) cover Let Fly HQ / Lake Berryessa,
+Ölüdeniz / Babadağ, Lake Garda / Malcesine, Lake Idro, Gerlitzen and
+Lake Annecy / Col de la Forclaz. Update `isSivSite` to add launch aliases.
+
+### Isolated GPS spikes
+
+Each import screens the original track before computing distances, altitude
+and all five rate windows. It checks horizontal position and altitude separately.
+A point is skipped only when all of the following hold for the same measurement.
+
+- Both neighbouring fixes are between 1 and 15 seconds away in time.
+- The point is at least 50 m from each neighbour, and at least one leg
+  implies a speed of 40 m/s or more.
+- The neighbours are within 20 m of each other and no farther apart than
+  20% of the shorter leg.
+
+The importer logs the filename and UTC time of each skipped fix. It keeps the
+endpoints and original IGC files intact. A sensor disconnect alone does not
+discard data. Multi-point drift or sustained offsets can still affect records.
+
+Run `npm test` for the ingestion, calculation, sorting and record tests.
 
 ## Capture (Telegram)
 
@@ -119,6 +166,12 @@ and commit the replacement. Imports use that version until the next refresh.
 
 Keep the generated JSON files when importing. They preserve historical site
 names, groupings, API metadata and older flights whose IGC file is unavailable.
+
+### Exploring the charts
+
+Select a month, site or glider bar to open the corresponding flights. Month
+filters use the same local takeoff dates as the log. Remove the active filter
+chips to widen the selection.
 
 ## Deploy
 

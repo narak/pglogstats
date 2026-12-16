@@ -1,7 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { EmptyState, Measure } from '../components/primitives';
-import { fmtDate, fmtDuration, fmtFeet, fmtFtPerMin, fmtNum, fmtTime } from '../lib/format';
-import { liftLabel } from '../shared/domain';
+import { fmtDate, fmtDuration, fmtFeet, fmtFtPerMin, fmtHours, fmtNum, fmtTime } from '../lib/format';
+import { LiftWindow } from '../components/LiftWindow';
+import { SORT_LABELS, defaultDirection, sortFlights, type SortCol } from '../lib/flightSort';
+import { localDay, siteCapabilities } from '../shared/domain';
 import type { AppData } from '../lib/useData';
 import type { HashRoute } from '../lib/useHashRoute';
 import type { DerivedFlight } from '../shared/types';
@@ -12,17 +14,16 @@ interface Props {
   navigate: (path: string, query?: URLSearchParams) => void;
 }
 
-type SortCol = 'date' | 'site' | 'dur' | 'lift' | 'alt' | 'glider';
 type MultiOption = { value: string; label: string };
 
-const SORT_VALUE: Record<SortCol, (f: DerivedFlight) => string | number> = {
-  date: (f) => f.flight.id,
-  site: (f) => f.site?.name ?? 'zzz',
-  dur: (f) => f.flight.durationMinutes,
-  lift: (f) => liftLabel(f),
-  alt: (f) => f.flight.maxAltitudeAmsl,
-  glider: (f) => f.gear?.name ?? 'zzz',
-};
+const sortCols = Object.keys(SORT_LABELS) as SortCol[];
+const capabilityOptions = [
+  { value: 'Thermal', label: 'Thermal' },
+  { value: 'Soaring', label: 'Soaring' },
+  { value: 'Towing', label: 'Winch' },
+  { value: 'SIV', label: 'SIV' },
+  { value: 'Unknown', label: 'None listed' },
+];
 
 export function FlightLog({ data, route, navigate }: Props) {
   const { derived } = data;
@@ -45,10 +46,11 @@ export function FlightLog({ data, route, navigate }: Props) {
     return [...map.entries()].sort((a, b) => a[1].localeCompare(b[1]));
   }, [derived]);
 
-  const [sort, setSort] = useState<{ col: SortCol; dir: 1 | -1 }>({
-    col: 'date',
-    dir: -1,
-  });
+  const col = sortCols.find((key) => key === q.get('sort')) ?? 'date';
+  const order = q.get('dir');
+  const dir = order === 'asc' || order === 'desc' ? order : defaultDirection(col);
+  const mobileMetric = col === 'alt' || col === 'track' || col === 'sink' ? col : 'lift';
+  const metricClass = (key: SortCol) => key === mobileMetric ? 'col-num' : 'col-num hide-mobile';
   const [expanded, setExpanded] = useState<string | null>(q.get('flight'));
 
   const setFilter = (key: string, value: string | null) => {
@@ -78,14 +80,23 @@ export function FlightLog({ data, route, navigate }: Props) {
     const metadata = q.get('metadata');
 
     return derived.filter((f) => {
-      if (lifts.length > 0 && !lifts.includes(liftLabel(f))) return false;
+      if (lifts.length > 0) {
+        const capabilities = siteCapabilities(f.site);
+        if (!lifts.some((value) => {
+          if (value === 'Sledder') return f.flight.isSledder; // Legacy links
+          if (value === 'Unknown') return capabilities.length === 0;
+          return capabilities.includes(value === 'Towing' ? 'Winch' : value);
+        })) return false;
+      }
       if (sites.length > 0) {
         const id = f.site?.id ?? '__unmatched__';
         if (!sites.includes(id)) return false;
       }
       if (gliders.length > 0 && !gliders.includes(f.gear?.id ?? '__none__')) return false;
-      if (from && f.flight.date < from) return false;
-      if (to && f.flight.date > to) return false;
+      if (from || to) {
+        const day = localDay(f.flight.takeoffTime);
+        if ((from && day < from) || (to && day > to)) return false;
+      }
       if (durMin && f.flight.durationMinutes < Number(durMin)) return false;
       if (durMax && f.flight.durationMinutes > Number(durMax)) return false;
       if (metadata === 'complete' && f.missing.length > 0) return false;
@@ -94,23 +105,17 @@ export function FlightLog({ data, route, navigate }: Props) {
     });
   }, [derived, q]);
 
-  const sorted = useMemo(() => {
-    const pick = SORT_VALUE[sort.col];
-    return [...filtered].sort((a, b) => {
-      const va = pick(a);
-      const vb = pick(b);
-      if (va < vb) return -1 * sort.dir;
-      if (va > vb) return 1 * sort.dir;
-      return 0;
-    });
-  }, [filtered, sort]);
-
-  const toggleSort = (col: SortCol) =>
-    setSort((s) => (s.col === col ? { col, dir: (s.dir * -1) as 1 | -1 } : { col, dir: 1 }));
+  const sorted = useMemo(() => sortFlights(filtered, col, dir), [filtered, col, dir]);
+  const changeSort = (key: SortCol) => {
+    const next = new URLSearchParams(q);
+    next.set('sort', key);
+    next.set('dir', col === key ? (dir === 'asc' ? 'desc' : 'asc') : defaultDirection(key));
+    navigate('/flights', next);
+  };
 
   const activeChips: { key: string; value: string; label: string }[] = [];
   for (const [key, value] of q.entries()) {
-    if (key === 'flight') continue;
+    if (key === 'flight' || key === 'sort' || key === 'dir') continue;
     let label = `${key}: ${value}`;
     if (key === 'site') {
       const s = knownSites.find(([id]) => id === value)?.[1];
@@ -118,8 +123,10 @@ export function FlightLog({ data, route, navigate }: Props) {
     } else if (key === 'glider') {
       const g = knownGear.find(([id]) => id === value)?.[1];
       label = `Glider: ${g || value}`;
-    } else if (key === 'lift') label = `Lift: ${value}`;
-    else if (key === 'metadata') label = `Metadata: ${value}`;
+    } else if (key === 'lift') {
+      const capability = capabilityOptions.find((option) => option.value === value);
+      label = value === 'Sledder' ? 'Under 8 min' : `Site capability · ${capability?.label ?? value}`;
+    } else if (key === 'metadata') label = value === 'incomplete' ? 'Missing site or glider' : 'Site and glider known';
     else if (key === 'from') label = `From ${value}`;
     else if (key === 'to') label = `To ${value}`;
     else if (key === 'durMin') label = `≥ ${value} min`;
@@ -136,97 +143,102 @@ export function FlightLog({ data, route, navigate }: Props) {
     setFilter(key, null);
   };
 
-  const sortHead = (col: SortCol, label: string, extraClass = '') => (
+  const sortHead = (key: SortCol, label: string, className = '') => (
     <th
-      className={`${extraClass} ${sort.col === col ? 'sorted' : ''}`}
-      onClick={() => toggleSort(col)}
+      scope="col"
+      className={className}
+      aria-sort={col === key ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}
     >
-      {label}
-      {sort.col === col ? (sort.dir === 1 ? ' ↑' : ' ↓') : ''}
+      <button onClick={() => changeSort(key)}>
+        {label}{col === key && (dir === 'asc' ? ' ↑' : ' ↓')}
+      </button>
     </th>
   );
 
   return (
     <>
-      <div>
-        <div className="page-kicker">
-          {sorted.length} of {derived.length} flights
+      <div className="mast">
+        <div>
+          <div className="page-kicker">{sorted.length} of {derived.length} flights</div>
+          <h1 className="page-title">Flight log</h1>
         </div>
-        <h1 className="page-title">Flight log</h1>
+        {sorted.length > 0 && <FilterStats flights={sorted} />}
       </div>
 
-      <div className="filter-bar">
-        <MultiSelectFilter
-          label="Lift"
-          selected={selectedLifts}
-          onChange={(values) => setMultiFilter('lift', values)}
-          options={[
-            { value: 'Thermal', label: 'Thermal' },
-            { value: 'Soaring', label: 'Soaring' },
-            { value: 'Towing', label: 'Towing' },
-            { value: 'Sledder', label: 'Sledder' },
-            { value: 'Unknown', label: 'Unknown' },
-          ]}
-        />
+      <details className="log-filters">
+        <summary>Filters{activeChips.length > 0 && ` (${activeChips.length})`}</summary>
+        <div className="filter-bar">
+          <MultiSelectFilter
+            label="Site capabilities"
+            selected={selectedLifts}
+            onChange={(values) => setMultiFilter('lift', values)}
+            options={capabilityOptions}
+          />
+          <MultiSelectFilter
+            label="Site"
+            selected={selectedSites}
+            onChange={(values) => setMultiFilter('site', values)}
+            options={[
+              ...knownSites.map(([id, name]) => ({ value: id, label: name })),
+              ...(derived.some((f) => !f.site) ? [{ value: '__unmatched__', label: 'Unknown site' }] : []),
+            ]}
+          />
 
-        <MultiSelectFilter
-          label="Site"
-          selected={selectedSites}
-          onChange={(values) => setMultiFilter('site', values)}
-          options={[
-            ...knownSites.map(([id, name]) => ({ value: id, label: name })),
-            { value: '__unmatched__', label: 'Unknown site' },
-          ]}
-        />
+          <MultiSelectFilter
+            label="Glider"
+            selected={selectedGliders}
+            onChange={(values) => setMultiFilter('glider', values)}
+            options={knownGear.map(([id, name]) => ({ value: id, label: name }))}
+          />
 
-        <MultiSelectFilter
-          label="Glider"
-          selected={selectedGliders}
-          onChange={(values) => setMultiFilter('glider', values)}
-          options={knownGear.map(([id, name]) => ({ value: id, label: name }))}
-        />
+          <label>Details
+            <select
+              value={q.get('metadata') ?? ''}
+              onChange={(e) => setFilter('metadata', e.target.value || null)}
+              aria-label="Site and glider details"
+            >
+              <option value="">All flights</option>
+              <option value="complete">Site and glider known</option>
+              <option value="incomplete">Missing site or glider</option>
+            </select>
+          </label>
 
-        <select
-          value={q.get('metadata') ?? ''}
-          onChange={(e) => setFilter('metadata', e.target.value || null)}
-          aria-label="Metadata completeness"
-        >
-          <option value="">All metadata</option>
-          <option value="complete">Complete</option>
-          <option value="incomplete">Incomplete</option>
-        </select>
-
-        <input
-          type="date"
-          value={q.get('from') ?? ''}
-          onChange={(e) => setFilter('from', e.target.value || null)}
-          aria-label="From date"
-        />
-        <input
-          type="date"
-          value={q.get('to') ?? ''}
-          onChange={(e) => setFilter('to', e.target.value || null)}
-          aria-label="To date"
-        />
-        <input
-          type="number"
-          min="0"
-          placeholder="min ≥"
-          value={q.get('durMin') ?? ''}
-          onChange={(e) => setFilter('durMin', e.target.value || null)}
-          aria-label="Minimum duration minutes"
-          style={{ width: 90 }}
-        />
-        <input
-          type="number"
-          min="0"
-          placeholder="min ≤"
-          value={q.get('durMax') ?? ''}
-          onChange={(e) => setFilter('durMax', e.target.value || null)}
-          aria-label="Maximum duration minutes"
-          style={{ width: 90 }}
-        />
-      </div>
+          <label>From
+            <input
+              type="date"
+              value={q.get('from') ?? ''}
+              onChange={(e) => setFilter('from', e.target.value || null)}
+              aria-label="From date"
+            />
+          </label>
+          <label>To
+            <input
+              type="date"
+              value={q.get('to') ?? ''}
+              onChange={(e) => setFilter('to', e.target.value || null)}
+              aria-label="To date"
+            />
+          </label>
+          <label>Minimum (min)
+            <input
+              type="number"
+              min="0"
+              value={q.get('durMin') ?? ''}
+              onChange={(e) => setFilter('durMin', e.target.value || null)}
+              aria-label="Minimum duration minutes"
+            />
+          </label>
+          <label>Maximum (min)
+            <input
+              type="number"
+              min="0"
+              value={q.get('durMax') ?? ''}
+              onChange={(e) => setFilter('durMax', e.target.value || null)}
+              aria-label="Maximum duration minutes"
+            />
+          </label>
+        </div>
+      </details>
 
       {activeChips.length > 0 && (
         <div className="chips">
@@ -242,27 +254,36 @@ export function FlightLog({ data, route, navigate }: Props) {
         </div>
       )}
 
-      <span className="result-count">{sorted.length} flights</span>
-      <FilterStats flights={sorted} />
+      <div className="log-tools card">
+        <div className="sort-controls">
+          <label>
+            Sort by
+            <select aria-label="Sort by" value={col} onChange={(e) => changeSort(e.target.value as SortCol)}>
+              {sortCols.map((key) => <option key={key} value={key}>{SORT_LABELS[key]}</option>)}
+            </select>
+          </label>
+          <button onClick={() => changeSort(col)} aria-label="Reverse sort order">
+            {dir === 'asc' ? '↑' : '↓'}
+            <span>{dir === 'asc' ? ' Ascending' : ' Descending'}</span>
+          </button>
+        </div>
+        <LiftWindow data={data} />
+      </div>
 
       {sorted.length === 0 ? (
         <EmptyState message="No flights match these filters." />
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="flight-table">
             <thead>
               <tr>
                 {sortHead('date', 'Date')}
-                <th className="hide-mobile">Takeoff</th>
-                <th className="hide-mobile">Landing</th>
-                {sortHead('site', 'Site')}
+                {col === 'glider' ? sortHead('glider', 'Glider', 'hide-mobile') : sortHead('site', 'Site', 'hide-mobile')}
                 {sortHead('dur', 'Duration', 'col-num')}
-                {sortHead('lift', 'Lift', 'hide-mobile')}
-                {sortHead('alt', 'Max Alt', 'hide-mobile col-num')}
-                {sortHead('glider', 'Glider', 'hide-mobile')}
-                <th className="hide-mobile" aria-label="Metadata complete">
-                  ⚠
-                </th>
+                {sortHead('alt', 'Max alt', metricClass('alt'))}
+                {sortHead('track', 'Track', metricClass('track'))}
+                {sortHead('lift', 'Max lift', metricClass('lift'))}
+                {sortHead('sink', 'Max sink', metricClass('sink'))}
               </tr>
             </thead>
             <tbody>
@@ -273,6 +294,9 @@ export function FlightLog({ data, route, navigate }: Props) {
                     key={f.flight.id}
                     f={f}
                     open={open}
+                    seconds={data.windowSeconds}
+                    metricClass={metricClass}
+                    showGlider={col === 'glider'}
                     onToggle={() => setExpanded(open ? null : f.flight.id)}
                   />
                 );
@@ -288,64 +312,77 @@ export function FlightLog({ data, route, navigate }: Props) {
 function FlightRow({
   f,
   open,
+  seconds,
+  metricClass,
+  showGlider,
   onToggle,
 }: {
   f: DerivedFlight;
   open: boolean;
+  seconds: number;
+  metricClass: (key: SortCol) => string;
+  showGlider: boolean;
   onToggle: () => void;
 }) {
   const fl = f.flight;
+  const site = (
+    <>
+      {f.site?.name || 'Unknown site'}
+      {f.site?.isSiv && <span className="siv-label">SIV</span>}
+    </>
+  );
+  const glider = f.gear?.name || 'Unknown glider';
+  const track = fl.totalDistanceKm == null ? '—' : `${fmtNum(fl.totalDistanceKm, 2)} km`;
   return (
     <>
-      <tr className="flight-row" onClick={onToggle}>
+      <tr className="flight-row" aria-expanded={open} onClick={onToggle}>
         <td>
-          {fmtDate(fl.takeoffTime)}
+          <button aria-expanded={open} className="flight-date">
+            {fmtDate(fl.takeoffTime)}
+            {f.missing.length > 0 && (
+              <span className="warn-flag" title={`Missing ${f.missing.join(', ')}`}> ⚠</span>
+            )}
+          </button>
+          <span className="muted mobile-site">{showGlider ? glider : site}</span>
+          <span className="muted flight-times">{fmtTime(fl.takeoffTime)} – {fmtTime(fl.landingTime)}</span>
         </td>
-        <td className="hide-mobile mono">{fmtTime(fl.takeoffTime)}</td>
-        <td className="hide-mobile mono">{fmtTime(fl.landingTime)}</td>
-        <td>{f.site?.name || 'Unknown'}</td>
+        <td className="hide-mobile">
+          {showGlider ? glider : site}
+          <div className="muted">{showGlider ? site : glider}</div>
+        </td>
         <td className="col-num">{fmtDuration(fl.durationMinutes)}</td>
-        <td className="hide-mobile">{liftLabel(f)}</td>
-        <td className="hide-mobile col-num">
+        <td className={metricClass('alt')}>
           <Measure primary={`${fmtNum(fl.maxAltitudeAmsl, 0)} m`} alt={fmtFeet(fl.maxAltitudeAmsl)} />
         </td>
-        <td className="hide-mobile">{f.gear?.name || '—'}</td>
-        <td className="hide-mobile">
-          {f.missing.length > 0 && (
-            <span
-              className="warn-flag"
-              title={`Missing: ${f.missing.join(', ')}`}
-            >
-              ⚠
-            </span>
-          )}
-        </td>
+        <td className={metricClass('track')}>{track}</td>
+        <td className={metricClass('lift')}><Rate value={f.rates?.climb} /></td>
+        <td className={metricClass('sink')}><Rate value={f.rates?.sink} /></td>
       </tr>
       {open && (
         <tr className="detail-row">
-          <td colSpan={9}>
+          <td colSpan={7}>
             <div className="detail-grid">
               <Detail label="Takeoff Time" value={fmtTime(fl.takeoffTime)} />
               <Detail label="Landing Time" value={fmtTime(fl.landingTime)} />
               <Detail label="Duration" value={fmtDuration(fl.durationMinutes)} />
               <Detail
-                label="Max Altitude"
+                label="Max altitude (AMSL)"
                 value={<Measure primary={`${fmtNum(fl.maxAltitudeAmsl, 0)} m`} alt={fmtFeet(fl.maxAltitudeAmsl)} />}
               />
-              <Detail
-                label="Max Climb Rate"
-                value={<Measure primary={`${fmtNum(fl.maxClimbRate, 1)} m/s`} alt={fmtFtPerMin(fl.maxClimbRate)} />}
-              />
-              <Detail
-                label="Max Sink Rate"
-                value={<Measure primary={`${fmtNum(fl.maxSinkRate, 1)} m/s`} alt={fmtFtPerMin(fl.maxSinkRate)} />}
-              />
-              <Detail label="Radial Distance" value={`${fmtNum(fl.radialDistanceKm, 1)} km`} />
-              <Detail label="XC Distance" value={`${fmtNum(fl.longestXcKm, 1)} km`} />
-              <Detail label="Total Distance" value={`${fmtNum(fl.totalDistanceKm, 1)} km`} />
+              <Detail label={`Max lift · ${seconds} s`} value={<Rate value={f.rates?.climb} />} />
+              <Detail label={`Max sink · ${seconds} s`} value={<Rate value={f.rates?.sink} />} />
+              <Detail label="Farthest from takeoff" value={`${fmtNum(fl.radialDistanceKm, 1)} km`} />
+              <Detail label="Takeoff to landing (straight line)" value={`${fmtNum(fl.longestXcKm, 1)} km`} />
+              <Detail label="Track length" value={track} />
             </div>
             <div className="detail-meta">
-              <span className="muted">Lift profile: {liftLabel(f)}</span>
+              {f.site?.isSiv && <span>Flights at this SIV site count toward airtime but are excluded from records and rankings.</span>}
+              {!f.rates && (
+                <span>
+                  No rates available for this window.
+                  {!fl.additionalRates && fl.maxClimbRate != null && ' This flight only has 10-second rates.'}
+                </span>
+              )}
               <span className="muted">Site: {f.site?.name || 'Unmatched'}</span>
               <span className="muted">Gear: {f.gear?.name || 'Not matched'}</span>
               <span className="muted">
@@ -362,39 +399,18 @@ function FlightRow({
   );
 }
 
+function Rate({ value }: { value?: number }) {
+  return value == null ? <>—</> : (
+    <Measure primary={`${fmtNum(value, 2)} m/s`} alt={fmtFtPerMin(value)} />
+  );
+}
+
 function FilterStats({ flights }: { flights: DerivedFlight[] }) {
   const totalMinutes = flights.reduce((a, f) => a + f.flight.durationMinutes, 0);
-  const thermalMinutes = flights
-    .filter((f) => f.liftThermal)
-    .reduce((a, f) => a + f.flight.durationMinutes, 0);
-  const soaringMinutes = flights
-    .filter((f) => f.liftSoaring)
-    .reduce((a, f) => a + f.flight.durationMinutes, 0);
-  const avgMinutes = flights.length ? totalMinutes / flights.length : 0;
   return (
-    <div className="card flight-stats-card">
-      <div className="flight-stats-grid">
-        <div className="flight-stats-item">
-          <span className="flight-stats-label">Filtered flights</span>
-          <span className="flight-stats-value mono">{flights.length}</span>
-        </div>
-        <div className="flight-stats-item">
-          <span className="flight-stats-label">Total hours</span>
-          <span className="flight-stats-value mono">{fmtNum(totalMinutes / 60, 1)} h</span>
-        </div>
-        <div className="flight-stats-item">
-          <span className="flight-stats-label">Avg duration</span>
-          <span className="flight-stats-value mono">{fmtDuration(avgMinutes)}</span>
-        </div>
-        <div className="flight-stats-item">
-          <span className="flight-stats-label">Thermal hours</span>
-          <span className="flight-stats-value mono">{fmtNum(thermalMinutes / 60, 1)} h</span>
-        </div>
-        <div className="flight-stats-item">
-          <span className="flight-stats-label">Soaring hours</span>
-          <span className="flight-stats-value mono">{fmtNum(soaringMinutes / 60, 1)} h</span>
-        </div>
-      </div>
+    <div className="log-summary">
+      <span>Airtime <strong className="mono">{fmtHours(totalMinutes)}</strong></span>
+      <span>Average flight <strong className="mono">{fmtHours(totalMinutes / flights.length)}</strong></span>
     </div>
   );
 }

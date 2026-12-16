@@ -67,7 +67,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "isSiv": true
   },
   {
     "id": "igc-billing-bir-32.0581-76.7440",
@@ -365,7 +366,8 @@
       "soaring": "0",
       "winch": "1"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "isSiv": true
   },
   {
     "id": "lookup-mission-ridge-fremont-san-jose-37-5174-121-892",

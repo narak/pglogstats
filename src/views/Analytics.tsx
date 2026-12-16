@@ -1,24 +1,23 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   ResponsiveContainer,
   Scatter,
   ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
-  ZAxis,
 } from 'recharts';
-import { Card, EmptyState, Measure, Section } from '../components/primitives';
+import { EmptyState, Measure, Section } from '../components/primitives';
 import { fmtDate, fmtDuration, fmtFeet, fmtFtPerMin, fmtNum } from '../lib/format';
-import { liftLabel } from '../shared/domain';
+import { LiftWindow } from '../components/LiftWindow';
+import { SivNotice } from '../components/SivNotice';
 import type { AppData } from '../lib/useData';
 import {
   airtimeByMonth,
-  classificationByYear,
+  monthRange,
   perGlider,
   perSite,
   topBy,
@@ -30,43 +29,61 @@ interface Props {
   navigate: (path: string, query?: URLSearchParams) => void;
 }
 
-const AXIS_COLOR = '#766f64';
-const GRID_COLOR = '#e2daca';
+const tick = { fill: 'var(--text-secondary)', fontSize: 11 };
+const grid = 'var(--border-grid)';
 
-const tooltipStyle = {
-  background: '#fffdfb',
-  border: '1px solid #d9cfbe',
-  borderRadius: 8,
-  fontSize: 12,
-} as const;
+interface BarDatum {
+  label: string;
+  hours: number;
+  filter: Record<string, string>;
+}
 
-const LIFT_COLORS = {
-  thermal: '#6f9edc',
-  soaring: '#75bd99',
-  towing: '#ea9c72',
-  sledder: '#cbbba2',
-  unknown: '#b2a794',
-};
+// Recharts supplies each shape with the original row and its scaled geometry.
+// A native SVG link keeps keyboard activation and opening in a new tab available.
+function FlightBar({
+  x = 0, y = 0, width = 0, height = 0, payload, background, ranked,
+}: {
+  x?: number; y?: number; width?: number; height?: number;
+  payload?: BarDatum;
+  background?: { width: number; height: number; y: number };
+  ranked?: boolean;
+}) {
+  if (!payload || !background) return null;
+  const { label, hours, filter } = payload;
+  const value = `${fmtNum(hours)} h`;
+  const link = `#/flights?${new URLSearchParams(filter)}`;
+  const center = x + width / 2;
+  const narrow = width < 30;
+  return (
+    <a className="chart-link" href={link} aria-label={`View flights for ${label}, ${value}`}>
+      {ranked ? (
+        <>
+          <rect x={x} y={y - 20} width={background.width} height={44} fill="transparent" />
+          <text x={x} y={y - 2}>{label}</text>
+          <text className="chart-value" x={x + background.width} y={y - 2} textAnchor="end">{value}</text>
+          <rect x={x} y={y + 7} width={background.width} height={height} fill="var(--chart-track)" />
+          <rect className="chart-fill" x={x} y={y + 7} width={width} height={height} />
+        </>
+      ) : (
+        <>
+          <rect x={x} y={background.y} width={width} height={background.height} fill="transparent" />
+          <rect className="chart-fill" x={x} y={y} width={width} height={height} />
+          <text className="chart-value" textAnchor={narrow ? 'start' : 'middle'}
+            x={center} y={y - 8} transform={narrow ? `rotate(-90 ${center} ${y - 8})` : undefined}>
+            {fmtNum(hours)}
+          </text>
+        </>
+      )}
+    </a>
+  );
+}
 
 export function Analytics({ data, navigate }: Props) {
   const { derived } = data;
-  const [breakdown, setBreakdown] = useState(true);
-
   const months = airtimeByMonth(derived).map((m) => ({
     label: m.label,
-    total: Number(m.total.toFixed(2)),
-    thermal: Number(m.thermal.toFixed(2)),
-    soaring: Number(m.soaring.toFixed(2)),
-    towing: Number(m.towing.toFixed(2)),
-    sledder: Number(m.sledder.toFixed(2)),
-  }));
-
-  const years = classificationByYear(derived).map((y) => ({
-    label: y.year,
-    thermal: Number(y.thermal.toFixed(2)),
-    soaring: Number(y.soaring.toFixed(2)),
-    towing: Number(y.towing.toFixed(2)),
-    sledder: Number(y.sledder.toFixed(2)),
+    hours: m.total,
+    filter: monthRange(m.key),
   }));
 
   const sites = perSite(derived);
@@ -77,14 +94,10 @@ export function Analytics({ data, navigate }: Props) {
     id: f.flight.id,
     x: Number(f.flight.durationMinutes.toFixed(1)),
     y: Number(f.flight.maxAltitudeAmsl.toFixed(0)),
-    z: Number((f.flight.radialDistanceKm + 0.1).toFixed(2)),
     date: f.flight.takeoffTime,
     site: f.site?.name || 'Unknown',
-    lift: liftLabel(f),
-    climb: Number(f.flight.maxClimbRate.toFixed(1)),
-    sink: Number(f.flight.maxSinkRate.toFixed(1)),
-    radialKm: Number(f.flight.radialDistanceKm.toFixed(1)),
-    xcKm: Number(f.flight.longestXcKm.toFixed(1)),
+    rates: f.rates,
+    trackKm: f.flight.totalDistanceKm,
     glider: f.gear?.name || '—',
     sourceFileName: f.flight.sourceFileName || '—',
   }));
@@ -94,199 +107,124 @@ export function Analytics({ data, navigate }: Props) {
 
   return (
     <>
-      <div>
-        <div className="page-kicker">{derived.length} flights analysed</div>
-        <h1 className="page-title">Analytics</h1>
+      <div className="mast">
+        <div>
+          <div className="page-kicker">{derived.length} flights analysed</div>
+          <h1 className="page-title">Analytics</h1>
+        </div>
+        <p className="muted">Select a bar to see the matching flights.</p>
       </div>
 
-      <Section
-        title="Airtime by month"
-        action={
-          <label className="analytics-toggle">
-            <input
-              className="analytics-toggle-input"
-              type="checkbox"
-              checked={breakdown}
-              onChange={(e) => setBreakdown(e.target.checked)}
-            />
-            <span className="analytics-toggle-track" aria-hidden="true">
-              <span className="analytics-toggle-thumb" />
-            </span>
-            <span className="analytics-toggle-text">{breakdown ? 'By lift' : 'Total'}</span>
-          </label>
-        }
-      >
-        <Card className="analytics-card">
-          <div className="chart-box analytics-chart-box">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={months} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-                <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-                <XAxis dataKey="label" tick={{ fill: AXIS_COLOR, fontSize: 11 }} interval={0} angle={-30} textAnchor="end" height={50} />
-                <YAxis tick={{ fill: AXIS_COLOR, fontSize: 11 }} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f3ece0' }} />
-                {breakdown ? (
-                  <>
-                    <Bar dataKey="thermal" stackId="a" fill={LIFT_COLORS.thermal} />
-                    <Bar dataKey="soaring" stackId="a" fill={LIFT_COLORS.soaring} />
-                    <Bar dataKey="towing" stackId="a" fill={LIFT_COLORS.towing} />
-                    <Bar dataKey="sledder" stackId="a" fill={LIFT_COLORS.sledder} />
-                  </>
-                ) : (
-                  <Bar dataKey="total" fill={LIFT_COLORS.thermal} />
-                )}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
+      <Section title="Monthly airtime" action={<span className="unit-label">Hours · {months[0].label} – {months[months.length - 1].label}</span>}>
+        <div className="chart-box monthly-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={months} margin={{ top: 40, right: 4, bottom: 0, left: 0 }}>
+              <CartesianGrid stroke={grid} vertical={false} />
+              <XAxis dataKey="label" tick={tick} interval={0} tickLine={false} stroke={grid}
+                tickFormatter={(label: string) => label.slice(0, 3)} />
+              <YAxis tick={tick} width={28} axisLine={false} tickLine={false} />
+              <Bar dataKey="hours" maxBarSize={54} shape={<FlightBar />} isAnimationActive={false} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </Section>
 
-      <Section title="Lift breakdown over time">
-        <Card className="analytics-card">
-          {years.length === 0 ? (
-            <EmptyState message="No data yet." />
-          ) : (
-            <>
+      <div className="analytics-grid">
+        <Section title="Sites" action={<span className="unit-label">Flights · Airtime</span>}>
+          <RankedBars rows={sites.map((s) => ({
+            label: `${s.name} (${s.count})`,
+            hours: s.hours,
+            filter: { site: s.siteId },
+          }))} />
+        </Section>
+        <div className="analytics-secondary">
+          <Section title="Gliders" action={<span className="unit-label">Airtime</span>}>
+            {gliders.length === 0 ? (
+              <EmptyState message="No matched gear yet." />
+            ) : (
+              <RankedBars rows={gliders.map((g) => ({
+                label: g.name,
+                hours: g.hours,
+                filter: { glider: g.gearId },
+              }))} />
+            )}
+          </Section>
+          <Section title="Duration vs peak altitude">
+            <p className="muted">Duration in minutes · Altitude in metres above sea level</p>
+            <LiftWindow data={data} />
+            {durationScatter.length === 0 ? (
+              <EmptyState message="No data yet." />
+            ) : (
               <div className="chart-box analytics-chart-box">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={years} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-                    <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-                    <XAxis dataKey="label" tick={{ fill: AXIS_COLOR, fontSize: 11 }} />
-                    <YAxis tick={{ fill: AXIS_COLOR, fontSize: 11 }} />
-                    <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f3ece0' }} />
-                    <Bar dataKey="thermal" stackId="a" fill={LIFT_COLORS.thermal} />
-                    <Bar dataKey="soaring" stackId="a" fill={LIFT_COLORS.soaring} />
-                    <Bar dataKey="towing" stackId="a" fill={LIFT_COLORS.towing} />
-                    <Bar dataKey="sledder" stackId="a" fill={LIFT_COLORS.sledder} />
-                  </BarChart>
+                  <ScatterChart margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
+                    <CartesianGrid stroke={grid} />
+                    <XAxis
+                      type="number"
+                      dataKey="x"
+                      name="Duration (min)"
+                      tick={tick}
+                    />
+                    <YAxis
+                      type="number"
+                      dataKey="y"
+                      name="Max altitude (m)"
+                      tick={tick}
+                    />
+                    <Tooltip
+                      cursor={{ stroke: 'var(--border-control)', strokeDasharray: '3 3' }}
+                      content={<ScatterTooltip seconds={data.windowSeconds} />}
+                    />
+                    <Scatter name="Flights" data={durationScatter} fill="var(--accent-secondary)" fillOpacity={0.8} isAnimationActive={false} />
+                  </ScatterChart>
                 </ResponsiveContainer>
               </div>
-            </>
-          )}
-        </Card>
-      </Section>
+            )}
+          </Section>
+        </div>
+      </div>
 
-      <Section title="Flights and hours per site">
-        <Card className="analytics-card">
-          <RankedBars
-            rows={sites.map((s) => ({
-              label: s.name,
-              hours: Number(s.hours.toFixed(2)),
-              meta: `${s.count}×`,
-            }))}
+      <SivNotice flights={derived} />
+      <div className="analytics-grid">
+        <Section title="Top 10 by duration">
+          <TopTable
+            rows={topDuration}
+            value={(f) => fmtDuration(f.flight.durationMinutes)}
+            onPick={gotoFlight}
           />
-        </Card>
-      </Section>
+        </Section>
 
-      <Section title="Hours per glider">
-        <Card className="analytics-card">
-          {gliders.length === 0 ? (
-            <EmptyState message="No matched gear yet." />
-          ) : (
-            <RankedBars
-              rows={gliders.map((g) => ({
-                label: g.name,
-                hours: Number(g.hours.toFixed(2)),
-              }))}
-            />
-          )}
-        </Card>
-      </Section>
-
-      <Section title="Duration vs altitude (scatter)">
-        <Card className="analytics-card">
-          {durationScatter.length === 0 ? (
-            <EmptyState message="No data yet." />
-          ) : (
-            <div className="chart-box analytics-chart-box">
-              <ResponsiveContainer width="100%" height="100%">
-                <ScatterChart margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
-                  <CartesianGrid stroke={GRID_COLOR} />
-                  <XAxis
-                    type="number"
-                    dataKey="x"
-                    name="Duration (min)"
-                    tick={{ fill: AXIS_COLOR, fontSize: 11 }}
-                  />
-                  <YAxis
-                    type="number"
-                    dataKey="y"
-                    name="Max altitude (m)"
-                    tick={{ fill: AXIS_COLOR, fontSize: 11 }}
-                  />
-                  <ZAxis type="number" dataKey="z" range={[30, 180]} />
-                  <Tooltip
-                    cursor={{ stroke: '#d1c7b7', strokeDasharray: '3 3' }}
-                    contentStyle={tooltipStyle}
-                    content={<ScatterTooltip />}
-                  />
-                  <Scatter
-                    name="Flights"
-                    data={durationScatter}
-                    fill={LIFT_COLORS.thermal}
-                    line={false}
-                  >
-                    {durationScatter.map((entry) => (
-                      <Cell
-                        key={entry.id}
-                        fill={liftColor(entry.lift)}
-                        fillOpacity={0.8}
-                      />
-                    ))}
-                  </Scatter>
-                </ScatterChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </Card>
-      </Section>
-
-      <Section title="Top 10 by duration">
-        <TopTable
-          rows={topDuration}
-          value={(f) => fmtDuration(f.flight.durationMinutes)}
-          onPick={gotoFlight}
-        />
-      </Section>
-
-      <Section title="Top 10 by max altitude">
-        <TopTable
-          rows={topAltitude}
-          value={(f) => (
-            <Measure
-              primary={`${fmtNum(f.flight.maxAltitudeAmsl, 0)} m`}
-              alt={fmtFeet(f.flight.maxAltitudeAmsl)}
-            />
-          )}
-          onPick={gotoFlight}
-        />
-      </Section>
+        <Section title="Top 10 by max altitude">
+          <TopTable
+            rows={topAltitude}
+            value={(f) => (
+              <Measure
+                primary={`${fmtNum(f.flight.maxAltitudeAmsl, 0)} m`}
+                alt={fmtFeet(f.flight.maxAltitudeAmsl)}
+              />
+            )}
+            onPick={gotoFlight}
+          />
+        </Section>
+      </div>
     </>
   );
 }
 
-function liftColor(lift: string): string {
-  if (lift === 'Thermal') return LIFT_COLORS.thermal;
-  if (lift === 'Soaring') return LIFT_COLORS.soaring;
-  if (lift === 'Towing') return LIFT_COLORS.towing;
-  if (lift === 'Sledder') return LIFT_COLORS.sledder;
-  return LIFT_COLORS.unknown;
-}
-
 function ScatterTooltip({
+  seconds,
   active,
   payload,
 }: {
+  seconds: number;
   active?: boolean;
   payload?: Array<{ payload?: {
     date?: string;
     site?: string;
-    lift?: string;
     x?: number;
     y?: number;
-    climb?: number;
-    sink?: number;
-    radialKm?: number;
-    xcKm?: number;
+    rates: DerivedFlight['rates'];
+    trackKm: number | null;
     glider?: string;
     sourceFileName?: string;
   } }>;
@@ -296,62 +234,37 @@ function ScatterTooltip({
   return (
     <div className="scatter-tooltip">
       <div className="mono">{fmtDate(p.date || '')}</div>
-      <div>{p.site || 'Unknown site'} · {p.lift || 'Unknown'}</div>
+      <div>{p.site || 'Unknown site'}</div>
       <div className="muted">Duration: <span className="mono">{fmtNum(p.x ?? 0, 1)} min</span></div>
       <div className="muted">
         Max altitude: <span className="mono">{fmtNum(p.y ?? 0, 0)} m</span>{' '}
         <span className="unit-alt mono">{fmtFeet(p.y ?? 0)}</span>
       </div>
       <div className="muted">
-        Climb/Sink: <span className="mono">{fmtNum(p.climb ?? 0, 1)} / {fmtNum(p.sink ?? 0, 1)} m/s</span>{' '}
-        <span className="unit-alt mono">{fmtFtPerMin(p.climb ?? 0)} / {fmtFtPerMin(p.sink ?? 0)}</span>
+        Max lift / sink · {seconds} s{' '}
+        {p.rates ? (
+          <Measure
+            primary={`${fmtNum(p.rates.climb, 2)} / ${fmtNum(p.rates.sink, 2)} m/s`}
+            alt={`${fmtFtPerMin(p.rates.climb)} / ${fmtFtPerMin(p.rates.sink)}`}
+          />
+        ) : '—'}
       </div>
-      <div className="muted">Radial/XC: <span className="mono">{fmtNum(p.radialKm ?? 0, 1)} / {fmtNum(p.xcKm ?? 0, 1)} km</span></div>
+      <div className="muted">Track length <span className="mono">{p.trackKm == null ? '—' : `${fmtNum(p.trackKm)} km`}</span></div>
       <div className="muted">Glider: <span className="mono">{p.glider || '—'}</span></div>
       <div className="muted">Log: <span className="mono">{p.sourceFileName || '—'}</span></div>
     </div>
   );
 }
 
-function RankedBars({
-  rows,
-}: {
-  rows: { label: string; hours: number; meta?: string }[];
-}) {
-  const data = rows.map((r) => ({ ...r }));
-  if (data.length === 0) return <EmptyState message="No data yet." />;
+function RankedBars({ rows }: { rows: BarDatum[] }) {
+  if (!rows.length) return <EmptyState message="No data yet." />;
   return (
-    <div
-      className="analytics-ranked-wrap"
-      style={{ width: '100%', height: Math.max(120, data.length * 44) }}
-    >
+    <div className="ranked-bars" style={{ height: rows.length * 48 }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 8 }}>
-          <CartesianGrid stroke={GRID_COLOR} horizontal={false} />
-          <XAxis type="number" tick={{ fill: AXIS_COLOR, fontSize: 11 }} />
-          <YAxis
-            type="category"
-            dataKey="label"
-            tick={{ fill: AXIS_COLOR, fontSize: 12 }}
-            width={110}
-          />
-          <Tooltip contentStyle={tooltipStyle} cursor={{ fill: '#f3ece0' }} />
-          <Bar dataKey="hours" fill="#6f9edc" radius={[0, 3, 3, 0]}>
-            {data.map((_, i) => (
-              <Cell
-                key={i}
-                fill={
-                  i % 4 === 0
-                    ? '#6f9edc'
-                    : i % 4 === 1
-                    ? '#75bd99'
-                    : i % 4 === 2
-                    ? '#ea9c72'
-                    : '#b2a794'
-                }
-              />
-            ))}
-          </Bar>
+        <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 4, bottom: 0, left: 4 }}>
+          <XAxis type="number" hide domain={[0, 'dataMax']} />
+          <YAxis type="category" dataKey="label" hide />
+          <Bar dataKey="hours" barSize={7} shape={<FlightBar ranked />} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -367,7 +280,7 @@ function TopTable({
   value: (f: DerivedFlight) => ReactNode;
   onPick: (f: DerivedFlight) => void;
 }) {
-  if (rows.length === 0) return <EmptyState message="No data yet." />;
+  if (rows.length === 0) return <EmptyState message="No eligible flights yet." />;
   return (
     <div className="table-wrap analytics-top-table">
       <table>
@@ -381,7 +294,7 @@ function TopTable({
         <tbody>
           {rows.map((f) => (
             <tr key={f.flight.id} className="flight-row" onClick={() => onPick(f)}>
-              <td>{fmtDate(f.flight.takeoffTime)}</td>
+              <td><button>{fmtDate(f.flight.takeoffTime)}</button></td>
               <td>{f.site?.name || 'Unknown'}</td>
               <td className="col-num">{value(f)}</td>
             </tr>

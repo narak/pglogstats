@@ -18,5 +18,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node"]
   },
-  "include": ["cli", "vite.config.ts", "src/shared"]
+  "include": ["cli", "vite.config.ts", "src/shared", "src/lib/flightSort.ts", "tests"]
 }

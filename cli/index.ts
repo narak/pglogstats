@@ -13,7 +13,7 @@ import path from 'node:path';
 import dotenv from 'dotenv';
 import type { IgcSource } from './drive';
 import { IgcParseError, parseIgc, type ParsedFlight } from './igc';
-import { localSite, lookupNearestParaglidingSite } from './site-lookup';
+import { isSivSite, localSite, lookupNearestParaglidingSite } from './site-lookup';
 import { isIgnoredGearHint, matchGearCatalog } from './gear-catalog';
 import type { Flight, Gear, Site } from '../src/shared/types';
 
@@ -199,7 +199,8 @@ async function main(): Promise<void> {
 
   const siteHints = new Map<string, ParsedFlight['siteHint']>();
   const newFlights: Flight[] = [];
-  let skipped = 0;
+  let reprocessed = 0;
+  let duplicates = 0;
   let failed = 0;
 
   for (const source of sources) {
@@ -222,33 +223,40 @@ async function main(): Promise<void> {
       const previous = byTakeoff.get(id);
       // Prefer the original filename when a flight has multiple recordings.
       if (previous && previous.sourceFileName !== source.name && siteHints.has(id)) {
-        skipped += 1;
+        duplicates += 1;
         continue;
       }
       siteHints.set(id, parsed.siteHint);
+      if (parsed.rejectedFixTimes.length) {
+        console.log(`  ${source.name}: filtered isolated GPS spikes at ${parsed.rejectedFixTimes.join(', ')} UTC`);
+      }
+      // Recompute the same track metrics for new and previously saved flights.
+      const track = {
+        sourceFileName: source.name,
+        maxAltitudeAmsl: parsed.maxAltitudeAmsl,
+        maxClimbRate: parsed.maxClimbRate,
+        maxSinkRate: parsed.maxSinkRate,
+        additionalRates: parsed.additionalRates,
+        radialDistanceKm: parsed.radialDistanceKm,
+        longestXcKm: parsed.longestXcKm,
+        totalDistanceKm: parsed.totalDistanceKm,
+      };
       if (previous) {
-        previous.sourceFileName = source.name;
-        previous.totalDistanceKm = parsed.totalDistanceKm;
-        skipped += 1;
+        Object.assign(previous, track);
+        reprocessed += 1;
         continue;
       }
       const gear = parseGearFromHint(parsed.gliderHint);
       const isSledder = parsed.durationMinutes < 8;
       const flight: Flight = {
         id,
-        sourceFileName: source.name,
         date: parsed.takeoffTime.slice(0, 10),
         takeoffTime: parsed.takeoffTime,
         landingTime: parsed.landingTime,
         durationMinutes: parsed.durationMinutes,
         takeoffLat: parsed.takeoffLat,
         takeoffLon: parsed.takeoffLon,
-        maxAltitudeAmsl: parsed.maxAltitudeAmsl,
-        maxClimbRate: parsed.maxClimbRate,
-        maxSinkRate: parsed.maxSinkRate,
-        radialDistanceKm: parsed.radialDistanceKm,
-        longestXcKm: parsed.longestXcKm,
-        totalDistanceKm: parsed.totalDistanceKm,
+        ...track,
         gliderHint: parsed.gliderHint,
         siteId: null,
         gear,
@@ -275,7 +283,8 @@ async function main(): Promise<void> {
   for (const f of allFlights) {
     const legacy = f as LegacyFlight;
     if (legacy.site) siteById.set(legacy.site.id, legacy.site);
-    if (f.totalDistanceKm == null) f.totalDistanceKm = 0;
+    // Older builds used zero when the source track was missing.
+    if (!f.additionalRates && !f.totalDistanceKm) f.totalDistanceKm = null;
     delete (f as unknown as Record<string, unknown>).classification;
     delete (f as unknown as Record<string, unknown>).matchedWindow;
     if ((f as { sourceFileName?: string | null }).sourceFileName == null) {
@@ -313,15 +322,15 @@ async function main(): Promise<void> {
     delete (f as unknown as Record<string, unknown>).site;
   }
 
-  const allSites = Array.from(siteById.values()).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
+  const allSites = Array.from(siteById.values())
+    .map((site) => ({ ...site, isSiv: isSivSite(site) || undefined }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   fs.mkdirSync(args.outDir, { recursive: true });
   fs.writeFileSync(flightsFile, JSON.stringify(allFlights, null, 2));
   fs.writeFileSync(sitesFile, JSON.stringify(allSites, null, 2));
 
   console.log(
-    `Wrote ${allFlights.length} flight(s) (${newFlights.length} new, ${skipped} already present, ${failed} failed).`,
+    `Wrote ${allFlights.length} flight(s) (${newFlights.length} new, ${reprocessed} reprocessed, ${duplicates} duplicates, ${failed} failed).`,
   );
   console.log(`  ${flightsFile}`);
   console.log(`  ${sitesFile}`);

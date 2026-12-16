@@ -2,10 +2,12 @@
 // Site matching, classification, gear matching and stats all live here so the
 // CLI snapshot and the runtime SPA derivation never drift.
 
-import type {
-  DerivedFlight,
-  Flight,
-  Site,
+import {
+  DEFAULT_WINDOW,
+  type RateWindow,
+  type DerivedFlight,
+  type Flight,
+  type Site,
 } from './types';
 
 export const SITE_MATCH_RADIUS_M = 500;
@@ -49,12 +51,15 @@ export function matchSite(
 export function deriveFlight(
   flight: Flight,
   siteById: Map<string, Site>,
+  seconds: RateWindow = DEFAULT_WINDOW,
 ): DerivedFlight {
   const site = flight.siteId ? siteById.get(flight.siteId) ?? null : null;
   const gear = flight.gear ?? null;
-  const liftThermal = Boolean(site?.supportsThermals);
-  const liftSoaring = Boolean(site?.supportsSoaring);
-  const liftTowing = Boolean(site?.supportsWinch);
+  const rates = seconds === DEFAULT_WINDOW
+    ? flight.maxClimbRate != null && flight.maxSinkRate != null
+      ? { climb: flight.maxClimbRate, sink: flight.maxSinkRate }
+      : null
+    : flight.additionalRates?.[seconds] ?? null;
   const missing: ('site' | 'gear')[] = [];
   if (!site) missing.push('site');
   if (!gear) missing.push('gear');
@@ -63,9 +68,7 @@ export function deriveFlight(
     flight,
     site,
     gear,
-    liftThermal,
-    liftSoaring,
-    liftTowing,
+    rates,
     missing,
   };
 }
@@ -73,34 +76,43 @@ export function deriveFlight(
 export function deriveAll(
   flights: Flight[],
   sites: Site[],
+  seconds: RateWindow = DEFAULT_WINDOW,
 ): DerivedFlight[] {
   const siteById = new Map(sites.map((s) => [s.id, s] as const));
-  return flights.map((f) => deriveFlight(f, siteById));
+  return flights.map((f) => deriveFlight(f, siteById, seconds));
 }
 
-/** Single-word lift category for a flight, used by the log and analytics views. */
-export function liftLabel(f: DerivedFlight): string {
-  if (f.flight.isSledder) return 'Sledder';
-  if (f.liftTowing) return 'Towing';
-  if (f.liftThermal) return 'Thermal';
-  if (f.liftSoaring) return 'Soaring';
-  return 'Unknown';
+export function siteCapabilities(site: Site | null): string[] {
+  const labels: string[] = [];
+  if (site?.supportsThermals) labels.push('Thermal');
+  if (site?.supportsSoaring) labels.push('Soaring');
+  if (site?.supportsWinch) labels.push('Winch');
+  if (site?.isSiv) labels.push('SIV');
+  return labels;
 }
 
 // ── Formatting helpers ────────────────────────────────────────────────────────
+
+/** Calendar day shown in the log. Grouping and filtering must use that same day. */
+export function localDay(utc: string): string {
+  const date = new Date(utc);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
 
 export function hoursFromMinutes(min: number): number {
   return min / 60;
 }
 
 export function fmtHours(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = Math.round(min % 60);
+  const h = Math.floor(Math.round(min) / 60);
+  const m = Math.round(min) % 60;
   return `${h}h ${String(m).padStart(2, '0')}m`;
 }
 
 export function fmtDuration(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = Math.round(min % 60);
+  const h = Math.floor(Math.round(min) / 60);
+  const m = Math.round(min) % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }

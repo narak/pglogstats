@@ -46,6 +46,11 @@ The pipeline produces static JSON artifacts consumed by a read-only SPA.
 
 ### 3.2 Parsing
 
+Before computing track metrics, filter isolated position or altitude jumps
+that return close to the preceding fix. Log each rejected point by filename
+and UTC time. Preserve the raw files and track endpoints. Refresh distances,
+altitude and all rate windows on reimport, including for existing flights.
+
 For each accepted IGC file, extract:
 
 - date
@@ -53,9 +58,9 @@ For each accepted IGC file, extract:
 - duration
 - takeoff coordinates
 - max altitude AMSL
-- max climb and sink rates
+- max climb and sink rates for 5, 10, 15, 30 and 60 seconds
 - radial distance
-- straight-line XC distance
+- straight-line takeoff-to-landing distance and cumulative track length
 - glider hint from IGC header fields
 
 ### 3.3 Time handling
@@ -80,7 +85,9 @@ Resolved sites are stored in `sites.json`; flights store only `siteId`.
 
 ### 3.5 Lift semantics
 
-- Lift semantics are derived from site capabilities (`supportsThermals`, `supportsSoaring`, `supportsWinch`) in `sites.json`.
+- Compute glider vertical speed from altitude change over the actual time between fixes. Each start uses the first fix at least the selected window later. Prefer GPS altitude and fall back to barometric altitude at either endpoint.
+- Show the maximum positive rate as max lift and the most negative rate as max sink. Use zero for an absent direction and null if no valid pair exists.
+- Use site capabilities (`supportsThermals`, `supportsSoaring`, `supportsWinch`) only as site information and filters. They cannot identify the lift used during a flight or the time spent in a type of lift.
 - Lift flags must not be stored in `flights.json`.
 
 ### 3.6 Gear resolution
@@ -96,7 +103,9 @@ Resolved sites are stored in `sites.json`; flights store only `siteId`.
 Array of flight rows containing:
 
 - identity and source info (`id`, `sourceFileName`)
-- parsed metrics
+- parsed metrics including 10-second `maxClimbRate` and `maxSinkRate`
+- `additionalRates` keyed by window in seconds when the source log is available
+- nullable `totalDistanceKm` for track length
 - UTC timestamps (`takeoffTime`, `landingTime`)
 - `siteId` reference (nullable)
 - gear snapshot (nullable)
@@ -112,6 +121,7 @@ Array of unique site objects containing:
 - location identity
 - descriptive metadata
 - site capability flags (`supportsThermals`, `supportsSoaring`, `supportsWinch`)
+- optional `isSiv` flag for launches used for SIV training
 - optional raw API details
 
 ---
@@ -126,27 +136,30 @@ Array of unique site objects containing:
 
 No Gear route.
 
+All views share a lift window selector with an explanation of the calculation. Default to 10 seconds and remember the selection in the browser when storage is available. Missing readings display as a dash, sort last and are excluded from records.
+
+Exclude flights at SIV sites from personal records and Top 10 rankings for every window. Keep all flights in the log, totals and activity charts. Show the SIV label and link to the filtered log from the record and ranking views.
+
 ### 5.2 Dashboard
 
 - lifetime summaries (flights, airtime, unique sites),
-- lift summary derived from site capability flags,
 - recent activity,
-- personal records,
+- personal records including max lift and max sink for the selected window,
 - site list with expandable details and external API reference link,
 - metadata-incomplete notice linking to filtered log view.
 
 ### 5.3 Flight Log
 
-- sortable/filterable table,
-- multi-select filters for site, glider, and lift type,
-- filter chips and URL query persistence,
+- a table sortable in both directions by date, site, glider, duration, max altitude AMSL, track length, max lift and max sink on desktop and mobile,
+- multi-select filters for site, glider, and site capabilities,
+- filter chips and URL query persistence for filters and sort order,
 - expandable row details including source filename and key metrics,
 - local-time display for UTC timestamps.
 
 ### 5.4 Analytics
 
-- airtime by month (with breakdown toggle),
-- lift breakdown over time,
+- total airtime by month with each flight counted once,
+- links from month, site and glider bars to the corresponding filtered flight log,
 - per-site and per-glider rankings,
 - duration vs altitude scatter plot with rich tooltip context,
 - top-10 duration and altitude tables.

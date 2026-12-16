@@ -13,9 +13,11 @@ export function Nav({ path }: NavProps) {
     <header className="nav">
       <div className="nav-inner">
         <a href="#/" className="brand" aria-label="PgLogStats home">
-          <span className="brand-mark" aria-hidden="true">
-            <span className="brand-chevron" />
-          </span>
+          <svg className="brand-mark" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M2 19C5 2 31 2 34 19Q18 9 2 19Z" strokeWidth="1.8" />
+            <path d="M3 18L18 30L33 18M11 15L18 30L25 15M11 15L13 7M25 15L23 7M18 14V6" />
+            <path d="M18 26L21 29L18 32L15 29Z" fill="currentColor" />
+          </svg>
           <span className="wordmark">PgLogStats</span>
         </a>
         <nav className="nav-links">
@@ -24,6 +26,7 @@ export function Nav({ path }: NavProps) {
             return (
               <a
                 key={l.path}
+                aria-current={active ? 'page' : undefined}
                 href={`#${l.path}`}
                 className={active ? 'nav-link active' : 'nav-link'}
               >

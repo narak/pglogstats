@@ -8,7 +8,7 @@ and engineering conventions). Product scope and feature requirements live in
 
 ## 1. Design Principles
 
-- Data-first and legible outdoors (warm, low-glare surfaces; restrained styling).
+- Prioritize legible data, strong contrast and restrained styling.
 - Mobile-first layouts with touch-safe controls.
 - Read-only interaction model.
 - Predictable navigation and filter state persistence.
@@ -17,44 +17,18 @@ and engineering conventions). Product scope and feature requirements live in
 
 ## 2. Visual System
 
-### 2.1 Theme
+### 2.1 Forma theme
 
-- Single light/warm theme only; no theme toggle. (Palette defined as CSS custom
-  properties in `src/styles.css` — that file is the source of truth for exact values.)
-- Core palette:
-  - background `#efe9dd`
-  - surface `#fffdf8`
-  - ink (text) `#1a1814`
-  - muted `#78736b`
-  - border `#e6dfd0`
-  - accent `#1d6fe0` (blue), with green `#2f9e6b` and orange `#e0683a` accents
-- Dark "ink" panels (e.g. the lifetime stat grid) are used as deliberate contrast
-  blocks against the light background.
+Use the Forma architectural dark theme. The semantic tokens in `src/styles.css`
+define the palette, type and gradients for every route, including Recharts.
 
-### 2.2 Typography
-
-- Display/headings: Bricolage Grotesque (page titles, section titles, wordmark).
-- UI text: DM Sans.
-- Numeric/stat values: DM Mono.
-- Fonts are loaded via a single preconnected `<link>` in `index.html`.
-- Target scale:
-  - page title ~40px (display)
-  - section title ~17px (display)
-  - body/table ~13–14px
-  - labels/muted ~10–12px
-
-### 2.3 Layout and interaction sizing
-
-- Mobile target width: ~390px.
-- Content max width: 760px centered.
-- Page padding: 14px mobile, 18px tablet+.
-- Minimum tap target: ~40–44px.
-
-### 2.4 Motion and decoration constraints
-
-- Restrained decoration: subtle gradients and soft shadows are allowed on cards
-  and notices; avoid glass effects and decorative/looping animation.
-- Keep state transitions simple and functional (short hover/toggle transitions only).
+- The sticky navigation uses near-black chrome, a 2 px amber active rule and a graphite canvas.
+- Surfaces use thin dividers, 2 px control corners and up to 4 px panel corners.
+- Use ivory primary text and muted secondary text. Amber marks interactions, selected rows and the main series. Amethyst marks keyboard focus and secondary charts.
+- Use the local system sans stack with tabular figures, plus a system monospace stack for labels, dates and measurements.
+- Use a 36 px standard title, a responsive 36–56 px overview title, 22 px section headings and 13–14 px body text.
+- Center the workspace at up to 1260 px with 16–34 px gutters. Collapse columns below 800 px and wrap the navigation below 560 px.
+- Avoid decorative motion. Chart links include a larger transparent hit area for small values and have visible focus and hover states.
 
 ---
 
@@ -73,7 +47,7 @@ and engineering conventions). Product scope and feature requirements live in
 
 ### 4.1 Dashboard
 
-- Card-based summary sections.
+- Inline lifetime metrics, a recent flight strip, a site index and a recessed personal records rail.
 - Expandable site detail rows for dense metadata.
 - Actionable notices link into filtered Flight Log state.
 
@@ -82,21 +56,22 @@ and engineering conventions). Product scope and feature requirements live in
 - Sortable table with expandable row details.
 - Multi-select filters (checkbox dropdown pattern) for mobile usability.
 - Active filters shown as removable chips.
-- URL query string is the single source of truth for filter state.
+- The URL query stores filters and sort order. A sort selector and direction button are available on every screen size. Mobile rows show the selected metric alongside date, site and duration.
 
 ### 4.3 Analytics
 
 - Recharts-only visualizations.
 - Tooltips carry detailed per-flight context.
-- Consistent color semantics for lift categories and muted UI chrome.
+- Month, site and glider bars link to the matching filter query in the flight log. Monthly totals count each flight once. The scatter plot shows duration and peak altitude.
 
 ---
 
 ## 5. Data Display Rules
 
 - Canonical timestamps are stored in UTC in data artifacts.
-- UI renders date/time in browser local timezone.
-- Lift semantics in UI are derived from site capabilities in `sites.json`, not per-flight flags.
+- UI timestamps, date filters and calendar month buckets use the browser’s local timezone.
+- The CLI computes peak vertical speeds for each supported window from the IGC fixes. The SPA selects the matching rates once per flight for use in all views. A shared window selector saves the preference in local storage.
+- Site capability flags describe launch sites only. Keep them separate from recorded climb and sink rates.
 
 ---
 

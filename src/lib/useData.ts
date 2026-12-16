@@ -1,17 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { deriveAll } from '../shared/domain';
-import type { DerivedFlight, Flight, Site } from '../shared/types';
+import { DEFAULT_WINDOW, RATE_WINDOWS, type RateWindow, type DerivedFlight, type Flight, type Site } from '../shared/types';
 
-export interface AppData {
+interface RawData {
   flights: Flight[];
   sites: Site[];
-  derived: DerivedFlight[];
 }
 
-type State =
+export interface AppData extends RawData {
+  derived: DerivedFlight[];
+  windowSeconds: RateWindow;
+  setWindowSeconds: (seconds: RateWindow) => void;
+}
+
+type State<T> =
   | { status: 'loading' }
   | { status: 'error'; message: string }
-  | { status: 'ready'; data: AppData };
+  | { status: 'ready'; data: T };
 
 async function fetchJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { cache: 'no-cache' });
@@ -19,8 +24,20 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export function useData(): State {
-  const [state, setState] = useState<State>({ status: 'loading' });
+const WINDOW_KEY = 'pglogstats.rateWindow';
+
+function savedWindow(): RateWindow {
+  try {
+    const seconds = Number(localStorage.getItem(WINDOW_KEY));
+    return RATE_WINDOWS.find((w) => w === seconds) ?? DEFAULT_WINDOW;
+  } catch {
+    return DEFAULT_WINDOW;
+  }
+}
+
+export function useData(): State<AppData> {
+  const [windowSeconds, setWindowSeconds] = useState(savedWindow);
+  const [state, setState] = useState<State<RawData>>({ status: 'loading' });
 
   useEffect(() => {
     const base = import.meta.env.BASE_URL;
@@ -29,8 +46,7 @@ export function useData(): State {
       fetchJson<Site[]>(`${base}data/sites.json`),
     ])
       .then(([flights, sites]) => {
-        const derived = deriveAll(flights, sites);
-        setState({ status: 'ready', data: { flights, sites, derived } });
+        setState({ status: 'ready', data: { flights, sites } });
       })
       .catch((err: unknown) =>
         setState({
@@ -40,5 +56,17 @@ export function useData(): State {
       );
   }, []);
 
-  return state;
+  useEffect(() => {
+    try {
+      localStorage.setItem(WINDOW_KEY, String(windowSeconds));
+    } catch {
+      // The setting still works in memory when storage is unavailable.
+    }
+  }, [windowSeconds]);
+
+  return useMemo(() => {
+    if (state.status !== 'ready') return state;
+    const derived = deriveAll(state.data.flights, state.data.sites, windowSeconds);
+    return { status: 'ready', data: { ...state.data, derived, windowSeconds, setWindowSeconds } };
+  }, [state, windowSeconds]);
 }

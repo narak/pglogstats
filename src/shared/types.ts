@@ -19,6 +19,7 @@ export interface Site {
   supportsThermals?: boolean;
   supportsSoaring?: boolean;
   supportsWinch?: boolean;
+  isSiv?: boolean;
   apiDetails?: Record<string, unknown>;
   timeWindows: TimeWindow[];
 }
@@ -36,6 +37,14 @@ export interface Gear {
   retired?: boolean;
 }
 
+export const DEFAULT_WINDOW = 10;
+export const RATE_WINDOWS = [5, DEFAULT_WINDOW, 15, 30, 60] as const;
+export type RateWindow = (typeof RATE_WINDOWS)[number];
+export interface VerticalRates {
+  climb: number;
+  sink: number;
+}
+
 export interface Flight {
   id: string; // stable key, based on takeoff UTC timestamp
   sourceFileName: string | null; // source IGC file name used for parsing
@@ -46,11 +55,13 @@ export interface Flight {
   takeoffLat: number;
   takeoffLon: number;
   maxAltitudeAmsl: number;
-  maxClimbRate: number;
-  maxSinkRate: number;
+  // Original 10-second fields remain available for logs without a source file.
+  maxClimbRate: number | null;
+  maxSinkRate: number | null;
+  additionalRates?: Partial<Record<RateWindow, VerticalRates | null>>;
   radialDistanceKm: number;
   longestXcKm: number;
-  totalDistanceKm: number;
+  totalDistanceKm: number | null;
   gliderHint: string | null; // raw HFGTY/HFGID hint
   siteId: string | null; // reference into public/data/sites.json
   gear: Gear | null; // fully resolved gear snapshot from IGC headers
@@ -64,8 +75,6 @@ export interface DerivedFlight {
   flight: Flight;
   site: Site | null;
   gear: Gear | null;
-  liftThermal: boolean;
-  liftSoaring: boolean;
-  liftTowing: boolean;
+  rates: VerticalRates | null;
   missing: ('site' | 'gear')[];
 }

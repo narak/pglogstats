@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { parseIgc } from '../cli/igc';
-import { localSite, lookupNearestParaglidingSite } from '../cli/site-lookup';
+import { isSivSite, localSite, lookupNearestParaglidingSite } from '../cli/site-lookup';
 import type { Site } from '../src/shared/types';
 
 const fix = { takeoffLat: 34.49435, takeoffLon: -119.702867, siteId: null };
@@ -16,6 +16,30 @@ function siteHeader(header: string) {
     'B1202003700000N12200000WA0000000120',
   ].join('\n')).siteHint;
 }
+
+test('SIV site aliases cover logger spellings and grouped launch names', () => {
+  for (const name of [
+    'Let Fly HQ', 'LetFlyHq', 'Lake Berryessa', 'Babadag (Oludeniz): 1200',
+    'Babadağ', 'Ölüdeniz', 'Lake Garda', 'Lago di Garda', 'Malcesine',
+    'Gerlitzen Alpe', 'Lago d’Idro', 'Lac d’Annecy',
+  ]) {
+    assert.equal(isSivSite({ ...launch, name }), true, name);
+  }
+  assert.equal(isSivSite({ ...launch, supportsWinch: true } as Site), false);
+  assert.equal(isSivSite({ ...launch, name: 'Liagardane' }), false);
+});
+
+test('pgplanner SIV launches are distinct from similarly named sites elsewhere', () => {
+  for (const [takeoffLat, takeoffLon] of [
+    [45.774833, 10.8629], [45.759417, 10.86735], [45.809872, 10.57597],
+    [45.814167, 6.246867], [36.53895, 29.169832], [46.69303, 13.914],
+  ]) {
+    const site = localSite({ takeoffLat, takeoffLon, siteId: null }, null, new Map());
+    assert.ok(site && isSivSite(site), site?.name);
+  }
+  assert.equal(isSivSite({ name: 'Gas Monte Baldo', lat: 45.612633, lon: 10.747557 }), false);
+  assert.equal(isSivSite({ ...launch, name: 'Col de la Forclaz' }), false);
+});
 
 test('SIT headers preserve names, launch variants and optional country codes', () => {
   assert.deepEqual(siteHeader('HFSITSITE:EJ Bowl,US'), { name: 'EJ Bowl', country: 'US' });
