@@ -66,11 +66,15 @@ For each accepted IGC file, extract:
 
 ### 3.4 Site resolution
 
-Site must be resolved at parse time in this order:
+Resolve sites at build time using saved assignments, IGC site headers,
+unambiguous repeat takeoffs within 100 m and the committed pgplanner
+`cli/destinations.json`. Match individual launch points for grouped destinations.
+Keep existing site IDs unless a recorded name contradicts a distant
+ParaglidingEarth match.
 
-1. known site match from `config.yaml` within a match radius,
-2. ParaglidingEarth around-lat/lng lookup,
-3. unknown (`siteId: null`) when unresolved.
+Use the ParaglidingEarth GeoJSON API as a fallback. Limit automatic proximity
+matches to 500 m. Preserve `siteId: null` when unresolved and retry on the next
+import. An API outage must leave locally matched flights intact.
 
 Resolved sites are stored in `sites.json`; flights store only `siteId`.
 

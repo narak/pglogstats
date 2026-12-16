@@ -12,7 +12,8 @@
     "data:local": "tsx cli/index.ts --local",
     "sync:drive": "tsx cli/sync-drive.ts",
     "telegram:poll": "tsx cli/telegram.ts",
-    "wefly:dry-run": "tsx cli/wefly-dry-run.ts"
+    "wefly:dry-run": "tsx cli/wefly-dry-run.ts",
+    "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -26,7 +27,6 @@
     "@vitejs/plugin-react": "^4.3.1",
     "dotenv": "^16.4.5",
     "googleapis": "^144.0.0",
-    "js-yaml": "^4.1.0",
     "tsx": "^4.19.0",
     "typescript": "^5.5.4",
     "vite": "^5.4.2"

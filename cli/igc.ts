@@ -14,6 +14,7 @@ export interface ParsedFix {
 export interface ParsedFlight {
   date: string | null;
   gliderHint: string | null;
+  siteHint: { name: string; country?: string } | null;
   takeoffTime: string;
   landingTime: string;
   durationMinutes: number;
@@ -35,6 +36,15 @@ function parseHeaderValue(line: string): string | null {
   if (idx === -1) return null;
   const v = line.slice(idx + 1).trim();
   return v || null;
+}
+
+function parseSite(line: string): ParsedFlight['siteHint'] {
+  const value = parseHeaderValue(line);
+  if (!value) return null;
+  const suffix = value.match(/,\s*([a-z]{2})$/i);
+  const name = value.slice(0, suffix?.index).trim();
+  if (!name || /^(unknown( site)?|n\/a|none|-)$/i.test(name)) return null;
+  return { name, country: suffix?.[1].toUpperCase() };
 }
 
 function parseDate(line: string): string | null {
@@ -124,6 +134,7 @@ function climbRates(fixes: ParsedFix[]): { climb: number; sink: number } {
 export function parseIgc(content: string): ParsedFlight {
   const lines = content.split(/\r?\n/);
   let date: string | null = null;
+  let siteHint: ParsedFlight['siteHint'] = null;
   let gliderType: string | null = null;
   let gliderId: string | null = null;
   const raw: RawFix[] = [];
@@ -133,6 +144,7 @@ export function parseIgc(content: string): ParsedFlight {
     const u = line.toUpperCase();
     if (line[0] === 'H') {
       if (u.startsWith('HFDTE') || u.startsWith('HPDTE')) date = parseDate(line);
+      else if (u.startsWith('HFSIT') || u.startsWith('HPSIT')) siteHint = parseSite(line) ?? siteHint;
       else if (u.startsWith('HFGTY') || u.startsWith('HPGTY')) gliderType = parseHeaderValue(line);
       else if (u.startsWith('HFGID') || u.startsWith('HPGID')) gliderId = parseHeaderValue(line);
     } else if (line[0] === 'B') {
@@ -196,6 +208,7 @@ export function parseIgc(content: string): ParsedFlight {
   return {
     date,
     gliderHint,
+    siteHint,
     takeoffTime,
     landingTime,
     durationMinutes,

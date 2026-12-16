@@ -36,11 +36,6 @@ export interface Gear {
   retired?: boolean;
 }
 
-export interface Config {
-  sites: Site[];
-  gear: Gear[];
-}
-
 export interface Flight {
   id: string; // stable key, based on takeoff UTC timestamp
   sourceFileName: string | null; // source IGC file name used for parsing

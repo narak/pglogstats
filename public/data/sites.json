@@ -70,6 +70,15 @@
     "timeWindows": []
   },
   {
+    "id": "igc-billing-bir-32.0581-76.7440",
+    "name": "Billing - Bir",
+    "country": "IN",
+    "lat": 32.0581,
+    "lon": 76.744033,
+    "notes": "IGC site header and first valid fix",
+    "timeWindows": []
+  },
+  {
     "id": "lookup-dunlap-36-7642-119-098",
     "name": "Dunlap",
     "lat": 36.7642,
@@ -207,6 +216,15 @@
       "soaring": "1",
       "winch": "0"
     },
+    "timeWindows": []
+  },
+  {
+    "id": "igc-ej-bowl-34.4943--119.7029",
+    "name": "EJ Bowl",
+    "country": "US",
+    "lat": 34.49435,
+    "lon": -119.702867,
+    "notes": "IGC site header and first valid fix",
     "timeWindows": []
   },
   {
@@ -382,6 +400,15 @@
       "soaring": "1",
       "winch": "0"
     },
+    "timeWindows": []
+  },
+  {
+    "id": "igc-mount-vaca-38.4003--122.1061",
+    "name": "Mount Vaca",
+    "country": "US",
+    "lat": 38.400283,
+    "lon": -122.106083,
+    "notes": "IGC site header and first valid fix",
     "timeWindows": []
   },
   {

@@ -6,25 +6,21 @@
 // Drive into igc/, use `npm run sync:drive`.
 //
 // Options:
-//   --config <path>   config.yaml path        (default: ./config.yaml)
 //   --out <dir>       output data dir         (default: ./public/data)
 
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { loadConfig } from './config';
 import type { IgcSource } from './drive';
-import { IgcParseError, parseIgc } from './igc';
-import { lookupNearestParaglidingSite } from './site-lookup';
+import { IgcParseError, parseIgc, type ParsedFlight } from './igc';
+import { localSite, lookupNearestParaglidingSite } from './site-lookup';
 import { isIgnoredGearHint, matchGearCatalog } from './gear-catalog';
-import { matchSite } from '../src/shared/domain';
-import type { Config, Flight, Gear, Site } from '../src/shared/types';
+import type { Flight, Gear, Site } from '../src/shared/types';
 
 dotenv.config();
 
 interface Args {
   localDir: string;
-  configPath: string;
   outDir: string;
 }
 
@@ -42,15 +38,12 @@ function isBlockedFixturePath(dirPath: string): boolean {
 function parseArgs(argv: string[]): Args {
   const args: Args = {
     localDir: 'igc',
-    configPath: path.resolve('config.yaml'),
     outDir: path.resolve('public/data'),
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--local') {
       args.localDir = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : 'igc';
-    } else if (a === '--config') {
-      args.configPath = path.resolve(argv[++i]);
     } else if (a === '--out') {
       args.outDir = path.resolve(argv[++i]);
     }
@@ -163,39 +156,10 @@ function parseGearFromHint(gliderHint: string | null): Gear | null {
   };
 }
 
-function liftSignalsFromLookup(
-  lookedUp: Awaited<ReturnType<typeof lookupNearestParaglidingSite>>,
-): { thermal: boolean; soaring: boolean; towing: boolean } {
-  if (!lookedUp) return { thermal: false, soaring: false, towing: false };
-  return {
-    thermal: Boolean(lookedUp.supportsThermals),
-    soaring: Boolean(lookedUp.supportsSoaring),
-    towing: Boolean(lookedUp.supportsWinch),
-  };
-}
-
-async function resolveSite(
-  takeoffLat: number,
-  takeoffLon: number,
-  config: Config,
-): Promise<{ site: Site | null }> {
-  const knownSite = matchSite(takeoffLat, takeoffLon, config.sites);
+async function lookupSite(takeoffLat: number, takeoffLon: number): Promise<Site | null> {
   const lookedUp = await lookupNearestParaglidingSite(takeoffLat, takeoffLon);
-  const lift = liftSignalsFromLookup(lookedUp);
-  if (knownSite) {
-    return {
-      site: {
-        ...knownSite,
-        supportsThermals: lift.thermal,
-        supportsSoaring: lift.soaring,
-        supportsWinch: lift.towing,
-      },
-    };
-  }
-  if (!lookedUp) {
-    return { site: null };
-  }
-  const site: Site = {
+  if (!lookedUp) return null;
+  return {
     id: `lookup-${slug(lookedUp.name)}-${slug(`${lookedUp.lat ?? takeoffLat}-${lookedUp.lon ?? takeoffLon}`)}`.slice(0, 80),
     name: lookedUp.name,
     lat: lookedUp.lat ?? takeoffLat,
@@ -204,25 +168,23 @@ async function resolveSite(
     country: lookedUp.countryCode ?? '',
     region: '',
     notes: `Lookup source=${lookedUp.source ?? 'unknown'}${lookedUp.distanceKm != null ? ` distanceKm=${lookedUp.distanceKm.toFixed(1)}` : ''}${lookedUp.sourceUrl ? ` url=${lookedUp.sourceUrl}` : ''}`,
-    supportsThermals: lift.thermal,
-    supportsSoaring: lift.soaring,
-    supportsWinch: lift.towing,
+    supportsThermals: lookedUp.supportsThermals,
+    supportsSoaring: lookedUp.supportsSoaring,
+    supportsWinch: lookedUp.supportsWinch,
     apiDetails: lookedUp.apiDetails,
     timeWindows: [],
   };
-  return { site };
 }
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
-  const config: Config = loadConfig(args.configPath);
 
   const flightsFile = path.join(args.outDir, 'flights.json');
   const sitesFile = path.join(args.outDir, 'sites.json');
   const existing = loadExistingFlights(flightsFile);
   const existingSites = loadExistingSites(sitesFile);
-  const existingIds = new Set(
-    existing.map((f) => flightId(normalizeUtcTimestamp(f.takeoffTime, f.date))),
+  const byTakeoff = new Map<string, Flight>(
+    existing.map((f) => [flightId(normalizeUtcTimestamp(f.takeoffTime, f.date)), f]),
   );
 
   const dir = args.localDir;
@@ -235,6 +197,7 @@ async function main(): Promise<void> {
   const sources: IgcSource[] = localSources(dir);
   console.log(`Found ${sources.length} IGC file(s).`);
 
+  const siteHints = new Map<string, ParsedFlight['siteHint']>();
   const newFlights: Flight[] = [];
   let skipped = 0;
   let failed = 0;
@@ -256,19 +219,22 @@ async function main(): Promise<void> {
         continue;
       }
       const id = flightId(parsed.takeoffTime);
-      if (existingIds.has(id)) {
+      const previous = byTakeoff.get(id);
+      // Prefer the original filename when a flight has multiple recordings.
+      if (previous && previous.sourceFileName !== source.name && siteHints.has(id)) {
         skipped += 1;
         continue;
       }
-      existingIds.add(id);
-      const resolved = await resolveSite(
-        parsed.takeoffLat,
-        parsed.takeoffLon,
-        config,
-      );
+      siteHints.set(id, parsed.siteHint);
+      if (previous) {
+        previous.sourceFileName = source.name;
+        previous.totalDistanceKm = parsed.totalDistanceKm;
+        skipped += 1;
+        continue;
+      }
       const gear = parseGearFromHint(parsed.gliderHint);
       const isSledder = parsed.durationMinutes < 8;
-      newFlights.push({
+      const flight: Flight = {
         id,
         sourceFileName: source.name,
         date: parsed.takeoffTime.slice(0, 10),
@@ -284,11 +250,13 @@ async function main(): Promise<void> {
         longestXcKm: parsed.longestXcKm,
         totalDistanceKm: parsed.totalDistanceKm,
         gliderHint: parsed.gliderHint,
-        siteId: resolved.site?.id ?? null,
+        siteId: null,
         gear,
         isSledder,
-        metadataComplete: Boolean(resolved.site) && Boolean(gear),
-      });
+        metadataComplete: false, // Resolved below for new and existing flights.
+      };
+      newFlights.push(flight);
+      byTakeoff.set(id, flight);
     } catch (err) {
       const reason = err instanceof IgcParseError ? err.message : (err as Error).message;
       console.warn(`  skip ${source.name}: ${reason}`);
@@ -301,29 +269,13 @@ async function main(): Promise<void> {
   );
   const allFlights = [...existing, ...newFlights]
     .filter((f) => f.durationMinutes >= 1)
-    .sort((a, b) =>
-    b.id.localeCompare(a.id),
-    );
-
-  const sourceByName = new Map<string, IgcSource>(sources.map((s) => [s.name, s]));
+    .sort((a, b) => b.id.localeCompare(a.id));
 
   // Backfill legacy rows and normalize into flight.siteId + sites.json.
   for (const f of allFlights) {
     const legacy = f as LegacyFlight;
     if (legacy.site) siteById.set(legacy.site.id, legacy.site);
-    if ((f as Partial<Flight>).totalDistanceKm == null) {
-      const source = f.sourceFileName ? sourceByName.get(f.sourceFileName) : undefined;
-      if (source) {
-        try {
-          const reparsed = parseIgc(await source.read());
-          f.totalDistanceKm = reparsed.totalDistanceKm;
-        } catch {
-          f.totalDistanceKm = 0;
-        }
-      } else {
-        f.totalDistanceKm = 0;
-      }
-    }
+    if (f.totalDistanceKm == null) f.totalDistanceKm = 0;
     delete (f as unknown as Record<string, unknown>).classification;
     delete (f as unknown as Record<string, unknown>).matchedWindow;
     if ((f as { sourceFileName?: string | null }).sourceFileName == null) {
@@ -344,26 +296,15 @@ async function main(): Promise<void> {
     if (f.siteId == null && legacy.site?.id) {
       f.siteId = legacy.site.id;
     }
-    const knownSite = f.siteId ? siteById.get(f.siteId) ?? null : null;
-    if (!knownSite) {
-      const resolved = await resolveSite(f.takeoffLat, f.takeoffLon, config);
-      if (resolved.site) {
-        siteById.set(resolved.site.id, resolved.site);
-      }
-      f.siteId = resolved.site?.id ?? null;
-    } else if (!knownSite.apiDetails || Object.keys(knownSite.apiDetails).length === 0) {
-      const lookedUp = await lookupNearestParaglidingSite(knownSite.lat, knownSite.lon);
-      if (lookedUp) {
-        siteById.set(knownSite.id, {
-          ...knownSite,
-          supportsThermals: lookedUp.supportsThermals ?? knownSite.supportsThermals,
-          supportsSoaring: lookedUp.supportsSoaring ?? knownSite.supportsSoaring,
-          supportsWinch: lookedUp.supportsWinch ?? knownSite.supportsWinch,
-          apiDetails: lookedUp.apiDetails ?? knownSite.apiDetails,
-          country: lookedUp.countryCode ?? knownSite.country,
-        });
-      }
+    const site = localSite(f, siteHints.get(f.id) ?? null, siteById, existing)
+      ?? await lookupSite(f.takeoffLat, f.takeoffLon);
+    if (site) {
+      siteById.set(site.id, site);
+      if (f.siteId !== site.id) console.log(`  ${f.sourceFileName} → ${site.name} (${site.id})`);
+    } else {
+      console.warn(`  Unknown site for ${f.sourceFileName} at ${f.takeoffLat}, ${f.takeoffLon}. Will retry on the next import.`);
     }
+    f.siteId = site?.id ?? null;
     // Re-derive gear from the raw hint every run so catalog/alias changes apply
     // to the whole dataset (gear is a pure function of gliderHint).
     f.gear = parseGearFromHint(f.gliderHint);

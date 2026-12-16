@@ -15,7 +15,7 @@
     "longestXcKm": 7,
     "totalDistanceKm": 74.07,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "igc-ej-bowl-34.4943--119.7029",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -24,7 +24,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-12-06T17:46:40Z",
@@ -42,7 +42,7 @@
     "longestXcKm": 4.05,
     "totalDistanceKm": 7.9,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "igc-ej-bowl-34.4943--119.7029",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -51,7 +51,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-12-05T19:56:23Z",
@@ -69,7 +69,7 @@
     "longestXcKm": 5.38,
     "totalDistanceKm": 62.45,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "igc-ej-bowl-34.4943--119.7029",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -78,7 +78,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-11-21T21:10:03Z",
@@ -96,7 +96,7 @@
     "longestXcKm": 1.91,
     "totalDistanceKm": 7.67,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "lookup-ed-levin-37-4756-121-861",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -105,7 +105,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-11-14T20:10:39Z",
@@ -123,7 +123,7 @@
     "longestXcKm": 0.64,
     "totalDistanceKm": 1.46,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "lookup-ed-levin-600ft-37-4613-121-86",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -132,7 +132,7 @@
       "model": "Hiko"
     },
     "isSledder": true,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-10-25T06:41:09Z",
@@ -150,7 +150,7 @@
     "longestXcKm": 3.74,
     "totalDistanceKm": 78.52,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "igc-billing-bir-32.0581-76.7440",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -159,7 +159,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-10-24T06:30:56Z",
@@ -177,7 +177,7 @@
     "longestXcKm": 3.71,
     "totalDistanceKm": 89.91,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "igc-billing-bir-32.0581-76.7440",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -186,7 +186,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-10-23T07:15:32Z",
@@ -204,7 +204,7 @@
     "longestXcKm": 3.74,
     "totalDistanceKm": 83.81,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "igc-billing-bir-32.0581-76.7440",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -213,7 +213,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-10-22T07:48:40Z",
@@ -231,7 +231,7 @@
     "longestXcKm": 3.76,
     "totalDistanceKm": 63.17,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": null,
+    "siteId": "igc-billing-bir-32.0581-76.7440",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -240,7 +240,7 @@
       "model": "Hiko"
     },
     "isSledder": false,
-    "metadataComplete": false
+    "metadataComplete": true
   },
   {
     "id": "2026-10-16T08:56:22Z",
@@ -1176,7 +1176,7 @@
     "longestXcKm": 8.32,
     "totalDistanceKm": 11.02,
     "gliderHint": "Niviuk Hiko P",
-    "siteId": "lookup-lagoon-valley-38-326-122",
+    "siteId": "igc-mount-vaca-38.4003--122.1061",
     "gear": {
       "id": "gear-niviuk-hiko-p",
       "name": "Niviuk Hiko P",
@@ -2242,7 +2242,7 @@
   },
   {
     "id": "2026-05-10T19:32:26Z",
-    "sourceFileName": "2026-05-10-XFH-000-01 (xctracer rename).IGC",
+    "sourceFileName": "2026-05-10-XFH-000-01__xctracer_rename_.IGC",
     "date": "2026-05-10",
     "takeoffTime": "2026-05-10T19:32:26Z",
     "landingTime": "2026-05-10T19:49:52Z",
@@ -2265,7 +2265,7 @@
     },
     "isSledder": false,
     "metadataComplete": true,
-    "totalDistanceKm": 0
+    "totalDistanceKm": 7.4
   },
   {
     "id": "2026-05-10T18:11:38Z",

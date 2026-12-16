@@ -1,11 +1,115 @@
-// Best-effort lookup for nearest known paragliding site using ParaglidingEarth
-// GeoJSON API (no XML parsing).
-//
-// API reference:
-// https://paraglidingearth.com/api/#:~:text=Get%20sites%20around%20a%20given,com%2Fapi%2FgetAroundLatLngSites.php
+// Build-time site resolution. The bundled launch index stays out of the SPA.
+import { readFileSync } from 'node:fs';
+import { haversineKm, matchSite, SITE_MATCH_RADIUS_M } from '../src/shared/domain';
+import type { Flight, Site } from '../src/shared/types';
+import type { ParsedFlight } from './igc';
 
-import { haversineKm } from '../src/shared/domain';
-import type { SiteLookupResult } from './config';
+interface Launch {
+  id: number;
+  lat: number;
+  lon: number;
+}
+
+interface Destination extends Launch {
+  name: string;
+  countryCode: string;
+  sourceSites?: Launch[];
+}
+
+function loadLaunchIndex(): Site[] {
+  const destinations: Destination[] = JSON.parse(readFileSync(new URL('./destinations.json', import.meta.url), 'utf8'));
+  const ids = new Set<number>();
+  const rows = destinations.flatMap((destination) => {
+    // Some destinations group several physically separate launches.
+    return (destination.sourceSites ?? [destination]).map(({ id, lat, lon }) => {
+      const { name, countryCode } = destination;
+      if (!Number.isSafeInteger(id) || ids.has(id) || !name?.trim() || !countryCode ||
+          !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) {
+        throw new Error(`Invalid or duplicate pgplanner launch ${id}`);
+      }
+      ids.add(id);
+      return {
+        id: `pgplanner-${id}`, name: name.trim(), country: countryCode, lat, lon,
+        timeWindows: [], notes: 'pgplanner launch catalog (XC Atlas)',
+      };
+    });
+  });
+  if (!rows.length) throw new Error('Empty pgplanner catalog');
+  return rows;
+}
+
+const launchIndex = loadLaunchIndex();
+
+type Takeoff = Pick<Flight, 'takeoffLat' | 'takeoffLon' | 'siteId'>;
+
+/** Keep historical IDs unless a distant automatic
+ * match conflicts with a recorded launch. Some loggers append a launch variant
+ * after a colon, e.g. "Babadag (Oludeniz): 1200". */
+export function localSite(
+  flight: Takeoff,
+  hint: ParsedFlight['siteHint'],
+  catalog: Map<string, Site>,
+  history: Takeoff[] = [],
+): Site | null {
+  const { takeoffLat: lat, takeoffLon: lon, siteId } = flight;
+  const agrees = (site: Site) => {
+    const name = site.name.toLowerCase();
+    const recorded = hint?.name.toLowerCase();
+    return !recorded || recorded === name || recorded.startsWith(name + ':');
+  };
+  const prior = siteId ? catalog.get(siteId) : undefined;
+  if (prior) {
+    const distantLookup = prior.id.startsWith('lookup-') &&
+      haversineKm(lat, lon, prior.lat, prior.lon) * 1000 > SITE_MATCH_RADIUS_M;
+    if (!distantLookup || agrees(prior)) return prior;
+  }
+
+  const cached = [...catalog.values()].filter(agrees);
+  if (!hint) {
+    // A launch can be far from the site's reference pin (e.g. a tow site).
+    // Only reuse a repeat takeoff if nearby historical fixes agree on one site.
+    const repeatSites = new Set<string>();
+    for (const past of history) {
+      if (past.siteId && catalog.has(past.siteId) &&
+          haversineKm(lat, lon, past.takeoffLat, past.takeoffLon) <= 0.1) {
+        repeatSites.add(past.siteId);
+      }
+    }
+    if (repeatSites.size === 1) return catalog.get([...repeatSites][0]) ?? null;
+    // Compare the nearest saved pin with the planner index. Keep a saved ID
+    // when both pins identify the same launch.
+    const nearby = matchSite(lat, lon, cached);
+    const planner = matchSite(lat, lon, launchIndex);
+    if (!nearby) return planner;
+    if (!planner || planner.name.toLowerCase() === nearby.name.toLowerCase()) return nearby;
+    return matchSite(lat, lon, [nearby, planner]);
+  }
+
+  const nearby = matchSite(lat, lon, cached);
+  if (nearby) return nearby;
+  return {
+    id: `igc-${hint.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${lat.toFixed(4)}-${lon.toFixed(4)}`,
+    name: hint.name,
+    country: hint.country,
+    lat, lon,
+    notes: 'IGC site header and first valid fix',
+    timeWindows: [],
+  };
+}
+
+interface SiteLookupResult {
+  name: string;
+  lat?: number;
+  lon?: number;
+  distanceKm?: number;
+  countryCode?: string;
+  source?: string;
+  sourceUrl?: string;
+  supportsThermals?: boolean;
+  supportsSoaring?: boolean;
+  supportsWinch?: boolean;
+  apiDetails?: Record<string, unknown>;
+}
 
 interface SiteCandidate extends SiteLookupResult {
   lat: number;
@@ -15,7 +119,7 @@ interface SiteCandidate extends SiteLookupResult {
 const lookupCache = new Map<string, SiteLookupResult | null>();
 
 function key(lat: number, lon: number): string {
-  return `${lat.toFixed(3)},${lon.toFixed(3)}`;
+  return `${lat},${lon}`;
 }
 
 type GeoJsonFeature = {
@@ -57,11 +161,10 @@ function parseParaglidingEarthGeoJson(data: GeoJsonResponse): SiteCandidate[] {
     if (!Array.isArray(coords) || coords.length < 2) continue;
     const lon = Number(coords[0]);
     const lat = Number(coords[1]);
-    if (Number.isNaN(lat) || Number.isNaN(lon)) continue;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
     const props = f.properties;
-    const name =
-      pickString(props, ['name', 'site', 'site_name', 'takeoff_name', 'title']) ??
-      'Unknown site';
+    const name = pickString(props, ['name', 'site', 'site_name', 'takeoff_name', 'title']);
+    if (!name || /^unknown( site)?$/i.test(name)) continue;
     const sourceUrl = pickString(props, ['pge_link', 'link', 'url']);
     const countryCode = pickString(props, ['countryCode', 'country', 'iso']);
     out.push({
@@ -92,57 +195,26 @@ export async function lookupNearestParaglidingSite(
   if (lookupCache.has(k)) return lookupCache.get(k) ?? null;
 
   try {
-    // API docs: /api/geojson/getAroundLatLngSites.php?lat=..&lng=..&distance=..&limit=..
-    const query =
-      `?lat=${encodeURIComponent(String(lat))}` +
-      `&lng=${encodeURIComponent(String(lon))}` +
-      `&distance=50&limit=10&style=detailled`;
-    const endpoints = [
-      `https://www.paraglidingearth.com/api/geojson/getAroundLatLngSites.php${query}`,
-      `http://www.paraglidingearth.com/api/geojson/getAroundLatLngSites.php${query}`,
-    ];
-    let data: GeoJsonResponse | null = null;
-    for (const url of endpoints) {
-      try {
-        const res = await fetch(url, { headers: { 'User-Agent': 'pglogstats/0.1' } });
-        if (!res.ok) continue;
-        data = (await res.json()) as GeoJsonResponse;
-        break;
-      } catch {
-        // Try next endpoint variant.
-      }
-    }
-    if (!data) {
-      lookupCache.set(k, null);
-      return null;
-    }
-    const candidates = parseParaglidingEarthGeoJson(data);
-
-    if (candidates.length === 0) {
-      lookupCache.set(k, null);
-      return null;
-    }
-
-    candidates.sort(
-      (a, b) => haversineKm(lat, lon, a.lat, a.lon) - haversineKm(lat, lon, b.lat, b.lon),
-    );
-    const nearest = candidates[0];
-    const result: SiteLookupResult = {
-      name: nearest.name,
-      distanceKm: haversineKm(lat, lon, nearest.lat, nearest.lon),
-      countryCode: nearest.countryCode,
-      source: 'ParaglidingEarth',
-      sourceUrl: nearest.sourceUrl,
-      lat: nearest.lat,
-      lon: nearest.lon,
-      supportsThermals: nearest.supportsThermals,
-      supportsSoaring: nearest.supportsSoaring,
-      supportsWinch: nearest.supportsWinch,
-      apiDetails: nearest.apiDetails,
-    };
-    lookupCache.set(k, result);
-    return result;
-  } catch {
+    const url = new URL('https://www.paraglidingearth.com/api/geojson/getAroundLatLngSites.php');
+    url.search = new URLSearchParams({
+      lat: String(lat), lng: String(lon), distance: '1', limit: '10', style: 'detailled',
+    }).toString();
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'pglogstats/0.3' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json() as GeoJsonResponse;
+    if (!Array.isArray(data.features)) throw new Error('Unexpected GeoJSON response');
+    const candidates = parseParaglidingEarthGeoJson(data)
+      .map((site) => ({ ...site, distanceKm: haversineKm(lat, lon, site.lat, site.lon) }))
+      .filter((site) => site.distanceKm * 1000 <= SITE_MATCH_RADIUS_M)
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+    const nearest = candidates[0] ?? null;
+    lookupCache.set(k, nearest);
+    return nearest;
+  } catch (error) {
+    console.warn(`ParaglidingEarth lookup failed (${String(error)}). Will retry on the next import.`);
     lookupCache.set(k, null);
     return null;
   }

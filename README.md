@@ -90,9 +90,35 @@ npm run preview
 ## Site and Gear Resolution
 
 - The CLI refuses to ingest known fixture folders (for example `igccli/test-flights`) to avoid polluting real logs.
-- For unknown coordinates, the CLI queries ParaglidingEarth GeoJSON around-lat/lng API and stores
-  the nearest site snapshot in `sites.json`, with each flight referencing it via `siteId`.
 - Glider metadata is read directly from IGC headers (`HFGTY` / `HFGID`) and embedded in each flight.
+
+### Automatic launch matching
+
+The CLI rechecks unassigned flights during each import. It uses the first valid
+fix and resolves each flight locally whenever possible.
+
+1. Keep saved assignments, except for a distant ParaglidingEarth result that
+   conflicts with the logger's recorded name.
+2. Read `HFSIT` or `HPSIT`. Reuse a nearby matching site or create a site from
+   the recorded name, optional country and launch coordinates.
+3. Without a header, reuse a unique historical launch within 100 m, then compare
+   the nearest saved site and the local pgplanner index within 500 m.
+4. If still unresolved, query the [ParaglidingEarth API](https://www.paraglidingearth.com/api/)
+   over HTTPS. Only named results within 500 m qualify. Unresolved flights keep
+   a null site ID and appear in the import log for review.
+
+The CLI reads the committed [pgplanner snapshot](cli/destinations.json) during
+import. The snapshot contains 6,843 destinations from [XC Atlas](https://xcatlas.org/)
+and preserves separate launch points for grouped destinations. GitHub Actions
+uses the same file without needing a second checkout. The browser only loads
+the generated flight and site data.
+
+To refresh the catalog, copy the latest pgplanner file with
+`cp ../pgplanner/data/processed/destinations.json cli/destinations.json`
+and commit the replacement. Imports use that version until the next refresh.
+
+Keep the generated JSON files when importing. They preserve historical site
+names, groupings, API metadata and older flights whose IGC file is unavailable.
 
 ## Deploy
 
