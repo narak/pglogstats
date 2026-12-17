@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { SeasonPicker, type Season } from '../components/Season';
+import { ActivityCharts, DurationDistribution } from '../components/ActivityCharts';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
@@ -16,8 +18,6 @@ import { LiftWindow } from '../components/LiftWindow';
 import { SivNotice } from '../components/SivNotice';
 import type { AppData } from '../lib/useData';
 import {
-  airtimeByMonth,
-  monthRange,
   perGlider,
   perSite,
   topBy,
@@ -26,6 +26,8 @@ import type { DerivedFlight } from '../shared/types';
 
 interface Props {
   data: AppData;
+  season: Season;
+  showSites: boolean;
   navigate: (path: string, query?: URLSearchParams) => void;
 }
 
@@ -41,50 +43,34 @@ interface BarDatum {
 // Recharts supplies each shape with the original row and its scaled geometry.
 // A native SVG link keeps keyboard activation and opening in a new tab available.
 function FlightBar({
-  x = 0, y = 0, width = 0, height = 0, payload, background, ranked,
+  x = 0, y = 0, width = 0, height = 0, payload, background,
 }: {
   x?: number; y?: number; width?: number; height?: number;
   payload?: BarDatum;
-  background?: { width: number; height: number; y: number };
-  ranked?: boolean;
+  background?: { width: number };
 }) {
   if (!payload || !background) return null;
   const { label, hours, filter } = payload;
   const value = `${fmtNum(hours)} h`;
   const link = `#/flights?${new URLSearchParams(filter)}`;
-  const center = x + width / 2;
-  const narrow = width < 30;
+
   return (
     <a className="chart-link" href={link} aria-label={`View flights for ${label}, ${value}`}>
-      {ranked ? (
-        <>
-          <rect x={x} y={y - 20} width={background.width} height={44} fill="transparent" />
-          <text x={x} y={y - 2}>{label}</text>
-          <text className="chart-value" x={x + background.width} y={y - 2} textAnchor="end">{value}</text>
-          <rect x={x} y={y + 7} width={background.width} height={height} fill="var(--chart-track)" />
-          <rect className="chart-fill" x={x} y={y + 7} width={width} height={height} />
-        </>
-      ) : (
-        <>
-          <rect x={x} y={background.y} width={width} height={background.height} fill="transparent" />
-          <rect className="chart-fill" x={x} y={y} width={width} height={height} />
-          <text className="chart-value" textAnchor={narrow ? 'start' : 'middle'}
-            x={center} y={y - 8} transform={narrow ? `rotate(-90 ${center} ${y - 8})` : undefined}>
-            {fmtNum(hours)}
-          </text>
-        </>
-      )}
+      <rect x={x} y={y - 20} width={background.width} height={44} fill="transparent" />
+      <text x={x} y={y - 2}>{label}</text>
+      <text className="chart-value" x={x + background.width} y={y - 2} textAnchor="end">{value}</text>
+      <rect x={x} y={y + 7} width={background.width} height={height} fill="var(--chart-track)" />
+      <rect className="chart-fill" x={x} y={y + 7} width={width} height={height} />
     </a>
   );
 }
 
-export function Analytics({ data, navigate }: Props) {
-  const { derived } = data;
-  const months = airtimeByMonth(derived).map((m) => ({
-    label: m.label,
-    hours: m.total,
-    filter: monthRange(m.key),
-  }));
+export function Analytics({ data, navigate, season, showSites }: Props) {
+  const { rows: derived, range } = season;
+  const siteGrid = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showSites) siteGrid.current?.scrollIntoView();
+  }, [showSites]);
 
   const sites = perSite(derived);
   const gliders = perGlider(derived);
@@ -94,7 +80,7 @@ export function Analytics({ data, navigate }: Props) {
     id: f.flight.id,
     x: Number(f.flight.durationMinutes.toFixed(1)),
     y: Number(f.flight.maxAltitudeAmsl.toFixed(0)),
-    date: f.flight.takeoffTime,
+    date: f.day,
     site: f.site?.name || 'Unknown',
     rates: f.rates,
     trackKm: f.flight.totalDistanceKm,
@@ -103,7 +89,7 @@ export function Analytics({ data, navigate }: Props) {
   }));
 
   const gotoFlight = (f: DerivedFlight) =>
-    navigate('/flights', new URLSearchParams({ flight: f.flight.id }));
+    navigate('/flights', new URLSearchParams({ ...range, flight: f.flight.id }));
 
   return (
     <>
@@ -112,31 +98,20 @@ export function Analytics({ data, navigate }: Props) {
           <div className="page-kicker">{derived.length} flights analysed</div>
           <h1 className="page-title">Analytics</h1>
         </div>
-        <p className="muted">Select a bar to see the matching flights.</p>
+        <SeasonPicker season={season} path="/analytics" />
       </div>
-
-      <Section title="Monthly airtime" action={<span className="unit-label">Hours · {months[0].label} – {months[months.length - 1].label}</span>}>
-        <div className="chart-box monthly-chart">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={months} margin={{ top: 40, right: 4, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke={grid} vertical={false} />
-              <XAxis dataKey="label" tick={tick} interval={0} tickLine={false} stroke={grid}
-                tickFormatter={(label: string) => label.slice(0, 3)} />
-              <YAxis tick={tick} width={28} axisLine={false} tickLine={false} />
-              <Bar dataKey="hours" maxBarSize={54} shape={<FlightBar />} isAnimationActive={false} />
-            </BarChart>
-          </ResponsiveContainer>
+      <ActivityCharts rows={data.derived} season={season} />
+      <div className="analytics-grid breakdown">
+        <DurationDistribution season={season} />
+        <div className="site-ranking" ref={siteGrid}>
+          <Section title="Sites" action={<span className="unit-label">Flights · Airtime</span>}>
+            <RankedBars rows={sites.map((s) => ({
+              label: `${s.name} (${s.count})`,
+              hours: s.hours,
+              filter: { ...range, site: s.siteId },
+            }))} />
+          </Section>
         </div>
-      </Section>
-
-      <div className="analytics-grid">
-        <Section title="Sites" action={<span className="unit-label">Flights · Airtime</span>}>
-          <RankedBars rows={sites.map((s) => ({
-            label: `${s.name} (${s.count})`,
-            hours: s.hours,
-            filter: { site: s.siteId },
-          }))} />
-        </Section>
         <div className="analytics-secondary">
           <Section title="Gliders" action={<span className="unit-label">Airtime</span>}>
             {gliders.length === 0 ? (
@@ -145,7 +120,7 @@ export function Analytics({ data, navigate }: Props) {
               <RankedBars rows={gliders.map((g) => ({
                 label: g.name,
                 hours: g.hours,
-                filter: { glider: g.gearId },
+                filter: { ...range, glider: g.gearId },
               }))} />
             )}
           </Section>
@@ -184,7 +159,7 @@ export function Analytics({ data, navigate }: Props) {
         </div>
       </div>
 
-      <SivNotice flights={derived} />
+      <SivNotice flights={derived} range={range} />
       <div className="analytics-grid">
         <Section title="Top 10 by duration">
           <TopTable
@@ -264,7 +239,7 @@ function RankedBars({ rows }: { rows: BarDatum[] }) {
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 4, bottom: 0, left: 4 }}>
           <XAxis type="number" hide domain={[0, 'dataMax']} />
           <YAxis type="category" dataKey="label" hide />
-          <Bar dataKey="hours" barSize={7} shape={<FlightBar ranked />} isAnimationActive={false} />
+          <Bar dataKey="hours" barSize={7} shape={<FlightBar />} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -294,7 +269,7 @@ function TopTable({
         <tbody>
           {rows.map((f) => (
             <tr key={f.flight.id} className="flight-row" onClick={() => onPick(f)}>
-              <td><button>{fmtDate(f.flight.takeoffTime)}</button></td>
+              <td><button>{fmtDate(f.day)}</button></td>
               <td>{f.site?.name || 'Unknown'}</td>
               <td className="col-num">{value(f)}</td>
             </tr>

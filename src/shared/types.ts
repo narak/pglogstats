@@ -21,6 +21,7 @@ export interface Site {
   supportsWinch?: boolean;
   isSiv?: boolean;
   apiDetails?: Record<string, unknown>;
+  timeZone?: string; // IANA timezone at launch
   timeWindows: TimeWindow[];
 }
 
@@ -73,6 +74,7 @@ export interface Flight {
 // `isSledder` lives on `flight`; metadata completeness is `missing.length === 0`.
 export interface DerivedFlight {
   flight: Flight;
+  day: string; // Calendar date at launch
   site: Site | null;
   gear: Gear | null;
   rates: VerticalRates | null;

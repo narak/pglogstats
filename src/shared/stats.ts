@@ -1,6 +1,6 @@
 // Aggregations derived from the runtime-classified flights, consumed by the SPA views.
 
-import { hoursFromMinutes, localDay } from './domain';
+import { hoursFromMinutes } from './domain';
 import type { DerivedFlight } from './types';
 
 export interface LifetimeSummary {
@@ -86,7 +86,7 @@ export function recentActivity(
   const m = now.getMonth() + 1; // 1-12
   const inMonth = (year: number) =>
     flights.filter((f) => {
-      const [fy, fm] = localDay(f.flight.takeoffTime).split('-').map(Number);
+      const [fy, fm] = f.day.split('-').map(Number);
       return fy === year && fm === m;
     }).length;
 
@@ -99,44 +99,10 @@ export function recentActivity(
 
 // ── Analytics aggregations ─────────────────────────────────────────────────────
 
-export interface MonthBucket {
-  key: string; // "YYYY-MM"
-  label: string; // "Mon 'YY"
-  total: number; // hours
-}
-
-const MONTH_NAMES = [
+export const MONTH_NAMES = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
-
-export function airtimeByMonth(
-  flights: DerivedFlight[],
-  months = 12,
-  now = new Date(),
-): MonthBucket[] {
-  const buckets: MonthBucket[] = [];
-  const index = new Map<string, MonthBucket>();
-  for (let i = months - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    const bucket: MonthBucket = {
-      key,
-      label: `${MONTH_NAMES[d.getMonth()]} '${String(d.getFullYear()).slice(2)}`,
-      total: 0,
-    };
-    buckets.push(bucket);
-    index.set(key, bucket);
-  }
-  for (const f of flights) {
-    const key = localDay(f.flight.takeoffTime).slice(0, 7);
-    const bucket = index.get(key);
-    if (!bucket) continue;
-    const h = hoursFromMinutes(f.flight.durationMinutes);
-    bucket.total += h;
-  }
-  return buckets;
-}
 
 export function monthRange(key: string) {
   const [year, month] = key.split('-').map(Number);

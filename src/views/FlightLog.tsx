@@ -1,9 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { EmptyState, Measure } from '../components/primitives';
 import { fmtDate, fmtDuration, fmtFeet, fmtFtPerMin, fmtHours, fmtNum, fmtTime } from '../lib/format';
 import { LiftWindow } from '../components/LiftWindow';
 import { SORT_LABELS, defaultDirection, sortFlights, type SortCol } from '../lib/flightSort';
-import { localDay, siteCapabilities } from '../shared/domain';
+import { siteCapabilities } from '../shared/domain';
 import type { AppData } from '../lib/useData';
 import type { HashRoute } from '../lib/useHashRoute';
 import type { DerivedFlight } from '../shared/types';
@@ -49,8 +49,6 @@ export function FlightLog({ data, route, navigate }: Props) {
   const col = sortCols.find((key) => key === q.get('sort')) ?? 'date';
   const order = q.get('dir');
   const dir = order === 'asc' || order === 'desc' ? order : defaultDirection(col);
-  const mobileMetric = col === 'alt' || col === 'track' || col === 'sink' ? col : 'lift';
-  const metricClass = (key: SortCol) => key === mobileMetric ? 'col-num' : 'col-num hide-mobile';
   const [expanded, setExpanded] = useState<string | null>(q.get('flight'));
 
   const setFilter = (key: string, value: string | null) => {
@@ -77,6 +75,7 @@ export function FlightLog({ data, route, navigate }: Props) {
     const to = q.get('to');
     const durMin = q.get('durMin');
     const durMax = q.get('durMax');
+    const under = q.get('under');
     const metadata = q.get('metadata');
 
     return derived.filter((f) => {
@@ -94,10 +93,12 @@ export function FlightLog({ data, route, navigate }: Props) {
       }
       if (gliders.length > 0 && !gliders.includes(f.gear?.id ?? '__none__')) return false;
       if (from || to) {
-        const day = localDay(f.flight.takeoffTime);
+        const day = f.day;
         if ((from && day < from) || (to && day > to)) return false;
       }
       if (durMin && f.flight.durationMinutes < Number(durMin)) return false;
+      if (under && f.flight.durationMinutes >= Number(under)) return false;
+      if (q.get('records') && f.site?.isSiv) return false;
       if (durMax && f.flight.durationMinutes > Number(durMax)) return false;
       if (metadata === 'complete' && f.missing.length > 0) return false;
       if (metadata === 'incomplete' && f.missing.length === 0) return false;
@@ -130,6 +131,8 @@ export function FlightLog({ data, route, navigate }: Props) {
     else if (key === 'from') label = `From ${value}`;
     else if (key === 'to') label = `To ${value}`;
     else if (key === 'durMin') label = `≥ ${value} min`;
+    else if (key === 'under') label = `< ${value} min`;
+    else if (key === 'records') label = 'Excluding SIV sites';
     else if (key === 'durMax') label = `≤ ${value} min`;
     activeChips.push({ key, value, label });
   }
@@ -149,8 +152,13 @@ export function FlightLog({ data, route, navigate }: Props) {
       className={className}
       aria-sort={col === key ? (dir === 'asc' ? 'ascending' : 'descending') : undefined}
     >
-      <button onClick={() => changeSort(key)}>
-        {label}{col === key && (dir === 'asc' ? ' ↑' : ' ↓')}
+      <button onClick={() => changeSort(key)} title={SORT_LABELS[key]}>
+        {label}
+        <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          {(col !== key || dir === 'asc') && <path d="m3 5 3-3 3 3" />}
+          {(col !== key || dir === 'desc') && <path d="m3 9 3 3 3-3" />}
+          {col === key && <path d="M6 2v10" />}
+        </svg>
       </button>
     </th>
   );
@@ -191,15 +199,15 @@ export function FlightLog({ data, route, navigate }: Props) {
             options={knownGear.map(([id, name]) => ({ value: id, label: name }))}
           />
 
-          <label>Details
+          <label>Site &amp; glider
             <select
               value={q.get('metadata') ?? ''}
               onChange={(e) => setFilter('metadata', e.target.value || null)}
               aria-label="Site and glider details"
             >
               <option value="">All flights</option>
-              <option value="complete">Site and glider known</option>
-              <option value="incomplete">Missing site or glider</option>
+              <option value="complete">Complete</option>
+              <option value="incomplete">Incomplete</option>
             </select>
           </label>
 
@@ -219,19 +227,21 @@ export function FlightLog({ data, route, navigate }: Props) {
               aria-label="To date"
             />
           </label>
-          <label>Minimum (min)
+          <label>Min duration (min)
             <input
               type="number"
               min="0"
+              placeholder="No minimum"
               value={q.get('durMin') ?? ''}
               onChange={(e) => setFilter('durMin', e.target.value || null)}
               aria-label="Minimum duration minutes"
             />
           </label>
-          <label>Maximum (min)
+          <label>Max duration (min)
             <input
               type="number"
               min="0"
+              placeholder="No maximum"
               value={q.get('durMax') ?? ''}
               onChange={(e) => setFilter('durMax', e.target.value || null)}
               aria-label="Maximum duration minutes"
@@ -255,35 +265,24 @@ export function FlightLog({ data, route, navigate }: Props) {
       )}
 
       <div className="log-tools card">
-        <div className="sort-controls">
-          <label>
-            Sort by
-            <select aria-label="Sort by" value={col} onChange={(e) => changeSort(e.target.value as SortCol)}>
-              {sortCols.map((key) => <option key={key} value={key}>{SORT_LABELS[key]}</option>)}
-            </select>
-          </label>
-          <button onClick={() => changeSort(col)} aria-label="Reverse sort order">
-            {dir === 'asc' ? '↑' : '↓'}
-            <span>{dir === 'asc' ? ' Ascending' : ' Descending'}</span>
-          </button>
-        </div>
         <LiftWindow data={data} />
       </div>
 
       {sorted.length === 0 ? (
         <EmptyState message="No flights match these filters." />
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap log-table-wrap">
           <table className="flight-table">
             <thead>
               <tr>
                 {sortHead('date', 'Date')}
-                {col === 'glider' ? sortHead('glider', 'Glider', 'hide-mobile') : sortHead('site', 'Site', 'hide-mobile')}
                 {sortHead('dur', 'Duration', 'col-num')}
-                {sortHead('alt', 'Max alt', metricClass('alt'))}
-                {sortHead('track', 'Track', metricClass('track'))}
-                {sortHead('lift', 'Max lift', metricClass('lift'))}
-                {sortHead('sink', 'Max sink', metricClass('sink'))}
+                {sortHead('lift', 'Max lift', 'col-num')}
+                {sortHead('sink', 'Max sink', 'col-num')}
+                {sortHead('alt', 'Max alt', 'col-num')}
+                {sortHead('track', 'Track', 'col-num')}
+                {sortHead('site', 'Site')}
+                {sortHead('glider', 'Glider')}
               </tr>
             </thead>
             <tbody>
@@ -295,8 +294,6 @@ export function FlightLog({ data, route, navigate }: Props) {
                     f={f}
                     open={open}
                     seconds={data.windowSeconds}
-                    metricClass={metricClass}
-                    showGlider={col === 'glider'}
                     onToggle={() => setExpanded(open ? null : f.flight.id)}
                   />
                 );
@@ -313,15 +310,11 @@ function FlightRow({
   f,
   open,
   seconds,
-  metricClass,
-  showGlider,
   onToggle,
 }: {
   f: DerivedFlight;
   open: boolean;
   seconds: number;
-  metricClass: (key: SortCol) => string;
-  showGlider: boolean;
   onToggle: () => void;
 }) {
   const fl = f.flight;
@@ -338,59 +331,60 @@ function FlightRow({
       <tr className="flight-row" aria-expanded={open} onClick={onToggle}>
         <td>
           <button aria-expanded={open} className="flight-date">
-            {fmtDate(fl.takeoffTime)}
+            {fmtDate(f.day)}
             {f.missing.length > 0 && (
               <span className="warn-flag" title={`Missing ${f.missing.join(', ')}`}> ⚠</span>
             )}
           </button>
-          <span className="muted mobile-site">{showGlider ? glider : site}</span>
-          <span className="muted flight-times">{fmtTime(fl.takeoffTime)} – {fmtTime(fl.landingTime)}</span>
-        </td>
-        <td className="hide-mobile">
-          {showGlider ? glider : site}
-          <div className="muted">{showGlider ? site : glider}</div>
+          <span className="muted mobile-site">{site}</span>
+          <span className="muted flight-times">{fmtTime(fl.takeoffTime, f.site?.timeZone)} – {fmtTime(fl.landingTime, f.site?.timeZone)}</span>
         </td>
         <td className="col-num">{fmtDuration(fl.durationMinutes)}</td>
-        <td className={metricClass('alt')}>
+        <td className="col-num"><Rate value={f.rates?.climb} /></td>
+        <td className="col-num"><Rate value={f.rates?.sink} /></td>
+        <td className="col-num">
           <Measure primary={`${fmtNum(fl.maxAltitudeAmsl, 0)} m`} alt={fmtFeet(fl.maxAltitudeAmsl)} />
         </td>
-        <td className={metricClass('track')}>{track}</td>
-        <td className={metricClass('lift')}><Rate value={f.rates?.climb} /></td>
-        <td className={metricClass('sink')}><Rate value={f.rates?.sink} /></td>
+        <td className="col-num">{track}</td>
+        <td>{site}</td>
+        <td>{glider}</td>
       </tr>
       {open && (
         <tr className="detail-row">
-          <td colSpan={7}>
-            <div className="detail-grid">
-              <Detail label="Takeoff Time" value={fmtTime(fl.takeoffTime)} />
-              <Detail label="Landing Time" value={fmtTime(fl.landingTime)} />
-              <Detail label="Duration" value={fmtDuration(fl.durationMinutes)} />
-              <Detail
-                label="Max altitude (AMSL)"
-                value={<Measure primary={`${fmtNum(fl.maxAltitudeAmsl, 0)} m`} alt={fmtFeet(fl.maxAltitudeAmsl)} />}
-              />
-              <Detail label={`Max lift · ${seconds} s`} value={<Rate value={f.rates?.climb} />} />
-              <Detail label={`Max sink · ${seconds} s`} value={<Rate value={f.rates?.sink} />} />
-              <Detail label="Farthest from takeoff" value={`${fmtNum(fl.radialDistanceKm, 1)} km`} />
-              <Detail label="Takeoff to landing (straight line)" value={`${fmtNum(fl.longestXcKm, 1)} km`} />
-              <Detail label="Track length" value={track} />
-            </div>
-            <div className="detail-meta">
-              {f.site?.isSiv && <span>Flights at this SIV site count toward airtime but are excluded from records and rankings.</span>}
-              {!f.rates && (
-                <span>
-                  No rates available for this window.
-                  {!fl.additionalRates && fl.maxClimbRate != null && ' This flight only has 10-second rates.'}
+          <td colSpan={8}>
+            <div className="flight-details">
+              <div className="detail-grid">
+                <Detail label="Time zone" value={f.site?.timeZone ?? 'Browser local time'} />
+                <Detail label="Takeoff Time" value={fmtTime(fl.takeoffTime, f.site?.timeZone)} />
+                <Detail label="Landing Time" value={fmtTime(fl.landingTime, f.site?.timeZone)} />
+                <Detail label="Duration" value={fmtDuration(fl.durationMinutes)} />
+                <Detail
+                  label="Max altitude (AMSL)"
+                  value={<Measure primary={`${fmtNum(fl.maxAltitudeAmsl, 0)} m`} alt={fmtFeet(fl.maxAltitudeAmsl)} />}
+                />
+                <Detail label={`Max lift · ${seconds} s`} value={<Rate value={f.rates?.climb} />} />
+                <Detail label={`Max sink · ${seconds} s`} value={<Rate value={f.rates?.sink} />} />
+                <Detail label="Farthest from takeoff" value={`${fmtNum(fl.radialDistanceKm, 1)} km`} />
+                <Detail label="Takeoff to landing (straight line)" value={`${fmtNum(fl.longestXcKm, 1)} km`} />
+                <Detail label="Track length" value={track} />
+              </div>
+              <div className="detail-meta">
+                {f.site?.isSiv && <span>Flights at this SIV site count toward airtime but are excluded from records and rankings.</span>}
+                {!f.rates && (
+                  <span>
+                    No rates available for this window.
+                    {!fl.additionalRates && fl.maxClimbRate != null && ' This flight only has 10-second rates.'}
+                  </span>
+                )}
+                <span className="muted">Site: {f.site?.name || 'Unmatched'}</span>
+                <span className="muted">Gear: {f.gear?.name || 'Not matched'}</span>
+                <span className="muted">
+                  Raw glider hint: <span className="mono">{fl.gliderHint || '—'}</span>
                 </span>
-              )}
-              <span className="muted">Site: {f.site?.name || 'Unmatched'}</span>
-              <span className="muted">Gear: {f.gear?.name || 'Not matched'}</span>
-              <span className="muted">
-                Raw glider hint: <span className="mono">{fl.gliderHint || '—'}</span>
-              </span>
-              <span className="muted">
-                Source log file: <span className="mono">{fl.sourceFileName || '—'}</span>
-              </span>
+                <span className="muted">
+                  Source log file: <span className="mono">{fl.sourceFileName || '—'}</span>
+                </span>
+              </div>
             </div>
           </td>
         </tr>
@@ -436,7 +430,21 @@ function MultiSelectFilter({
   onChange: (values: string[]) => void;
 }) {
   const selectedSet = new Set(selected);
-  const buttonLabel = selected.length > 0 ? `${label} (${selected.length})` : label;
+  const buttonLabel = selected.length === 0 ? 'All'
+    : selected.length === 1 ? options.find(opt => opt.value === selected[0])?.label ?? selected[0]
+    : `${selected.length} selected`;
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function closeOutside(event: Event) {
+      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    }
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+    };
+  }, []);
 
   const toggleOption = (value: string) => {
     if (selectedSet.has(value)) {
@@ -447,22 +455,30 @@ function MultiSelectFilter({
   };
 
   return (
-    <details className="multi-filter">
-      <summary className="multi-filter-summary" aria-label={`${label} filter`}>
-        {buttonLabel}
-      </summary>
-      <div className="multi-filter-menu">
-        {options.map((opt) => (
-          <label key={opt.value} className="multi-filter-option">
-            <input
-              type="checkbox"
-              checked={selectedSet.has(opt.value)}
-              onChange={() => toggleOption(opt.value)}
-            />
-            <span>{opt.label}</span>
-          </label>
-        ))}
-      </div>
-    </details>
+    <div className="filter-field">
+      <span>{label}</span>
+      <details ref={menu} className="multi-filter" onKeyDown={event => {
+        if (event.key === 'Escape' && event.currentTarget.open) {
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector('summary')?.focus();
+        }
+      }}>
+        <summary className="multi-filter-summary" aria-label={`${label} filter, ${buttonLabel}`}>
+          <span>{buttonLabel}</span>
+        </summary>
+        <div className="multi-filter-menu">
+          {options.map((opt) => (
+            <label key={opt.value} className="multi-filter-option">
+              <input
+                type="checkbox"
+                checked={selectedSet.has(opt.value)}
+                onChange={() => toggleOption(opt.value)}
+              />
+              <span>{opt.label}</span>
+            </label>
+          ))}
+        </div>
+      </details>
+    </div>
   );
 }

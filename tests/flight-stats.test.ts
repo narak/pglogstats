@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { climbRates, parseIgc, type ParsedFix } from '../cli/igc';
 import { defaultDirection, sortFlights } from '../src/lib/flightSort';
 import { deriveAll, fmtDuration, siteCapabilities } from '../src/shared/domain';
-import { airtimeByMonth, lifetimeSummary, monthRange, perSite, personalRecords, topBy } from '../src/shared/stats';
+import { activity, bestDay, compareSeasons, durationBuckets, nextMilestone, rollingPeriod, seasonActivity, seasonRange, seasonYear } from '../src/shared/activity';
+import { lifetimeSummary, monthRange, perSite, personalRecords, topBy } from '../src/shared/stats';
 import type { Flight } from '../src/shared/types';
 
 function fix(seconds: number, altGps: number | null, altBaro: number | null = null): ParsedFix {
@@ -153,7 +154,7 @@ test('multiple site capabilities count toward monthly airtime only once', () => 
   };
   const rows = deriveAll([{ ...sample, siteId: site.id, durationMinutes: 60 }], [site]);
   assert.deepEqual(siteCapabilities(rows[0].site), ['Thermal', 'Soaring']);
-  assert.equal(airtimeByMonth(rows, 1, new Date(2026, 0, 15))[0].total, 1);
+  assert.equal(seasonActivity(rows, 2026, 1, '2026-01-15').months[0].hours, 1);
 });
 
 test('SIV sites count toward airtime and retain log readings, but cannot set records or rank', () => {
@@ -186,7 +187,84 @@ test('monthly links cover the complete local month, including leap years', () =>
   assert.deepEqual(monthRange('2026-12'), { from: '2026-12-01', to: '2026-12-31' });
   const takeoffTime = new Date(2026, 1, 28, 23, 59).toISOString();
   const rows = deriveAll([{ ...sample, takeoffTime, date: takeoffTime.slice(0, 10) }], []);
-  const [feb, mar] = airtimeByMonth(rows, 2, new Date(2026, 2, 15));
-  assert.equal(feb.total, sample.durationMinutes / 60);
-  assert.equal(mar.total, 0);
+  const [, feb, mar] = seasonActivity(rows, 2026, 1, '2026-03-15').months;
+  assert.equal(feb.hours, sample.durationMinutes / 60);
+  assert.equal(mar.hours, 0);
+});
+
+test('last 12 months ends in the current month and compares the preceding twelve', () => {
+  const period = (day: string) => {
+    const { year, start } = rollingPeriod(day);
+    return seasonRange(year, start);
+  };
+  assert.deepEqual(period('2026-12-16'), { from: '2026-01-01', to: '2026-12-31' });
+  assert.deepEqual(period('2027-01-01'), { from: '2026-02-01', to: '2027-01-31' });
+  assert.deepEqual(period('2024-02-06'), { from: '2023-03-01', to: '2024-02-29' });
+  const today = '2025-02-15';
+  const { year, start } = rollingPeriod(today);
+  const { current, previous } = compareSeasons([], year, start, today);
+  assert.equal(previous.months[11].to, '2024-02-29');
+  assert.equal(current.months[0].from, '2024-03-01');
+  assert.equal(current.months[11].to, '2025-02-28');
+});
+
+test('seasons follow the selected starting month and use the ending year', () => {
+  assert.deepEqual(seasonRange(2026, 10), { from: '2025-10-01', to: '2026-09-30' });
+  assert.equal(seasonYear('2025-09-30', 10), 2025);
+  assert.equal(seasonYear('2025-10-01', 10), 2026);
+  assert.equal(seasonYear('2026-12-31', 1), 2026);
+});
+
+test('daily activity uses the launch date, accounts for missing tracks and excludes SIV from best day', () => {
+  const site = { id: 'bir', name: 'Bir', lat: 32, lon: 77, timeWindows: [], timeZone: 'Asia/Kolkata' };
+  const training = { ...site, id: 'siv', isSiv: true };
+  const rows = deriveAll([
+    { ...sample, siteId: site.id, takeoffTime: '2026-10-23T18:29:00Z' },
+    { ...sample, id: 'b', siteId: site.id, takeoffTime: '2026-10-23T18:30:00Z' },
+    { ...sample, id: 'c', siteId: site.id, takeoffTime: '2026-10-24T06:30:00Z', totalDistanceKm: null },
+    { ...sample, id: 'd', siteId: training.id, takeoffTime: '2026-10-23T07:00:00Z', durationMinutes: 90 },
+  ], [site, training]);
+  const summary = activity(rows);
+  assert.equal(summary.daily.size, 2);
+  assert.equal(summary.daily.get('2026-10-23')?.minutes, 100);
+  assert.deepEqual(summary.busiest, ['2026-10', 120]);
+  assert.equal(summary.tracks, 3);
+  assert.equal(summary.distance, 6);
+  assert.equal(bestDay(rows)?.[0], '2026-10-24');
+  assert.equal(bestDay(rows)?.[1].minutes, 20);
+  assert.equal(bestDay(rows.filter(f => f.site?.isSiv)), null);
+  const october = seasonActivity(rows, 2027, 10, '2026-10-25').months[0];
+  assert.equal(october.days, 2);
+  assert.equal(october.hours, 2);
+  assert.equal(october.flights, 4);
+});
+
+test('comparison retains leap day, aligns March and stops the active line at today', () => {
+  const rows = deriveAll([
+    { ...sample, takeoffTime: '2024-02-29T12:00:00Z', durationMinutes: 60 },
+    { ...sample, id: 'b', takeoffTime: '2025-03-01T12:00:00Z', durationMinutes: 30, totalDistanceKm: null },
+  ], []).map(f => ({ ...f, day: f.flight.takeoffTime.slice(0, 10) }));
+  const { current, points } = compareSeasons(rows, 2025, 1, '2025-03-01');
+  assert.deepEqual(points.find(p => p.key === '02-29'), { key: '02-29', current: undefined, previous: 1 });
+  assert.deepEqual(points.find(p => p.key === '03-01'), { key: '03-01', current: 0.5, previous: 1 });
+  assert.equal(points.find(p => p.key === '03-02')?.current, null);
+  assert.equal(current.months[2].distance, null);
+});
+
+test('duration ranges assign exact boundaries to the longer bucket and match their log filters', () => {
+  const rows = deriveAll([0, 29.9, 30, 59.9, 60, 119.9, 120, 125].map((durationMinutes, i) =>
+    ({ ...sample, id: String(i), durationMinutes })), []);
+  const buckets = durationBuckets(rows);
+  assert.deepEqual(buckets.map(b => b.filter), [
+    { under: '30' }, { durMin: '30', under: '60' }, { durMin: '60', under: '120' }, { durMin: '120' },
+  ]);
+  for (const bucket of buckets) {
+    assert.equal(bucket.count, 2);
+    assert.equal(bucket.percent, 25);
+  }
+  assert.ok(durationBuckets([]).every(b => b.percent === 0));
+});
+
+test('lifetime milestones advance at each threshold', () => {
+  assert.deepEqual([89, 100, 250, 500, 1000, 2020].map(nextMilestone), [100, 250, 500, 1000, 2000, 3000]);
 });

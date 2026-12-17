@@ -32,7 +32,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Santiago"
   },
   {
     "id": "lookup-babadag-oludeniz-36-539-29-1696",
@@ -68,7 +69,8 @@
       "winch": "0"
     },
     "timeWindows": [],
-    "isSiv": true
+    "isSiv": true,
+    "timeZone": "Europe/Istanbul"
   },
   {
     "id": "igc-billing-bir-32.0581-76.7440",
@@ -77,7 +79,8 @@
     "lat": 32.0581,
     "lon": 76.744033,
     "notes": "IGC site header and first valid fix",
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "Asia/Kolkata"
   },
   {
     "id": "lookup-dunlap-36-7642-119-098",
@@ -112,7 +115,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-ed-levin-37-4756-121-861",
@@ -147,7 +151,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-ed-levin-300ft-37-4611-121-865",
@@ -182,7 +187,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-ed-levin-600ft-37-4613-121-86",
@@ -217,7 +223,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "igc-ej-bowl-34.4943--119.7029",
@@ -226,7 +233,8 @@
     "lat": 34.49435,
     "lon": -119.702867,
     "notes": "IGC site header and first valid fix",
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-gravedad-cero-tapalpa-jalisco-19-9422-103-654",
@@ -261,7 +269,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Mexico_City"
   },
   {
     "id": "lookup-iquique-alto-hospicio-20-2819-70-1076",
@@ -296,7 +305,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Santiago"
   },
   {
     "id": "lookup-lagoon-valley-38-326-122",
@@ -331,7 +341,8 @@
       "soaring": "0",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-let-fly-hq-38-5952-122-237",
@@ -367,7 +378,8 @@
       "winch": "1"
     },
     "timeWindows": [],
-    "isSiv": true
+    "isSiv": true,
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-mission-ridge-fremont-san-jose-37-5174-121-892",
@@ -402,7 +414,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "igc-mount-vaca-38.4003--122.1061",
@@ -411,7 +424,8 @@
     "lat": 38.400283,
     "lon": -122.106083,
     "notes": "IGC site header and first valid fix",
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-mussel-rock-aka-the-dumps-37-6708-122-494",
@@ -446,7 +460,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-pacifica-dumps-san-francisco-37-6719-122-494",
@@ -481,7 +496,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-potato-hill-39-341-122-685",
@@ -516,7 +532,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-tollhouse-37-0149-119-373",
@@ -551,7 +568,8 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-windy-hill-portola-valley-ca-37-3681-122-249",
@@ -586,7 +604,8 @@
       "soaring": "",
       "winch": ""
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   },
   {
     "id": "lookup-woodrat-mountain-42-2317-123-004",
@@ -621,6 +640,7 @@
       "soaring": "1",
       "winch": "0"
     },
-    "timeWindows": []
+    "timeWindows": [],
+    "timeZone": "America/Los_Angeles"
   }
 ]

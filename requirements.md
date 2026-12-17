@@ -67,7 +67,7 @@ For each accepted IGC file, extract:
 
 - `takeoffTime` and `landingTime` must be stored as UTC timestamps (`YYYY-MM-DDTHH:MM:SSZ`).
 - IDs must be stable and based on UTC takeoff timestamp.
-- UI display may localize timestamps to browser timezone.
+- Display timestamps and group flights by launch time zone, falling back to browser time when unknown.
 
 ### 3.4 Site resolution
 
@@ -81,7 +81,7 @@ Use the ParaglidingEarth GeoJSON API as a fallback. Limit automatic proximity
 matches to 500 m. Preserve `siteId: null` when unresolved and retry on the next
 import. An API outage must leave locally matched flights intact.
 
-Resolved sites are stored in `sites.json`; flights store only `siteId`.
+Resolve the IANA time zone offline from site coordinates during import. Store sites in `sites.json` and reference them by `siteId` on each flight.
 
 ### 3.5 Lift semantics
 
@@ -118,7 +118,7 @@ Must not contain embedded site objects or per-flight lift flags.
 
 Array of unique site objects containing:
 
-- location identity
+- location identity and optional IANA `timeZone`
 - descriptive metadata
 - site capability flags (`supportsThermals`, `supportsSoaring`, `supportsWinch`)
 - optional `isSiv` flag for launches used for SIV training
@@ -136,30 +136,36 @@ Array of unique site objects containing:
 
 No Gear route.
 
-All views share a lift window selector with an explanation of the calculation. Default to 10 seconds and remember the selection in the browser when storage is available. Missing readings display as a dash, sort last and are excluded from records.
+All views share a segmented lift window menu with the calculation explained behind an info button. Default to 10 seconds and remember the selection in the browser when storage is available. Missing readings display as a dash, sort last and are excluded from records.
 
 Exclude flights at SIV sites from personal records and Top 10 rankings for every window. Keep all flights in the log, totals and activity charts. Show the SIV label and link to the filtered log from the record and ranking views.
 
 ### 5.2 Dashboard
 
-- lifetime summaries (flights, airtime, unique sites),
-- recent activity,
-- personal records including max lift and max sink for the selected window,
-- site list with expandable details and external API reference link,
-- metadata-incomplete notice linking to filtered log view.
+- Share All time, Last 12 months and single season selections with Analytics. Last 12 months covers the current month and the preceding eleven. Default seasons to January, remember the start month locally and name seasons by ending year.
+- Show airtime in hours and minutes, flight count, distinct flying days, unique sites and total track distance with coverage for missing tracks.
+- Show automatic lifetime airtime milestones at 100, 250, 500, 1,000 hours and each subsequent thousand.
+- Show the most recent flight in the selected period and days since takeoff.
+- Display daily airtime on a linked calendar with the busiest month by airtime.
+- Include longest flight, highest altitude, furthest distance from launch, best day by combined airtime, max lift and sink for the selected window and longest track. Identify lifetime bests in the season view.
+- Show the top five sites by airtime with expandable details, an external API reference and access to all sites.
+- Link metadata notices to the filtered log.
 
 ### 5.3 Flight Log
 
-- a table sortable in both directions by date, site, glider, duration, max altitude AMSL, track length, max lift and max sink on desktop and mobile,
-- multi-select filters for site, glider, and site capabilities,
+- a table sortable in both directions via column headers for date, site, glider, duration, max altitude AMSL, track length, max lift and max sink on desktop and mobile,
+- multi-select filters for site, glider, and site capabilities that close on Escape or clicking outside,
 - filter chips and URL query persistence for filters and sort order,
 - expandable row details including source filename and key metrics,
-- local-time display for UTC timestamps.
+- local takeoff dates and flight times with time zone in expanded details,
+- exclusive upper duration limits and an optional SIV exclusion for links from records.
 
 ### 5.4 Analytics
 
-- total airtime by month with each flight counted once,
-- links from month, site and glider bars to the corresponding filtered flight log,
+- cumulative airtime through today and monthly airtime, flight count, flying days or track distance, with visible monthly values on mobile and an optional comparison to the preceding twelve months,
+- in All time, use the latest logged season for both time charts and all flights for the remaining widgets,
+- counts and percentages for flight durations below 30 minutes, 30 to under 60, 60 to under 120 and 120 minutes or more,
+- links from month, duration, site and glider bars to the corresponding filtered log,
 - per-site and per-glider rankings,
 - duration vs altitude scatter plot with rich tooltip context,
 - top-10 duration and altitude tables.

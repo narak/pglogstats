@@ -1,5 +1,6 @@
 interface NavProps {
   path: string;
+  search: string;
 }
 
 const LINKS: { path: string; label: string }[] = [
@@ -8,7 +9,7 @@ const LINKS: { path: string; label: string }[] = [
   { path: '/analytics', label: 'Analytics' },
 ];
 
-export function Nav({ path }: NavProps) {
+export function Nav({ path, search }: NavProps) {
   return (
     <header className="nav">
       <div className="nav-inner">
@@ -27,7 +28,7 @@ export function Nav({ path }: NavProps) {
               <a
                 key={l.path}
                 aria-current={active ? 'page' : undefined}
-                href={`#${l.path}`}
+                href={`#${l.path}${l.path === '/flights' ? '' : search}`}
                 className={active ? 'nav-link active' : 'nav-link'}
               >
                 {l.label}

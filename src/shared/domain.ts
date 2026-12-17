@@ -66,6 +66,7 @@ export function deriveFlight(
 
   return {
     flight,
+    day: localDay(flight.takeoffTime, site?.timeZone),
     site,
     gear,
     rates,
@@ -94,8 +95,12 @@ export function siteCapabilities(site: Site | null): string[] {
 // ── Formatting helpers ────────────────────────────────────────────────────────
 
 /** Calendar day shown in the log. Grouping and filtering must use that same day. */
-export function localDay(utc: string): string {
+export function localDay(utc: string, timeZone?: string): string {
   const date = new Date(utc);
+  if (timeZone) {
+    // Swedish date format is ISO year-month-day.
+    return date.toLocaleDateString('sv-SE', { timeZone });
+  }
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${date.getFullYear()}-${month}-${day}`;

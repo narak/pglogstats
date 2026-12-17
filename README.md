@@ -37,12 +37,14 @@ npm run dev
 
 ## Comparing flights
 
-Use **Flights → Sort by** to compare peak altitude above mean sea level, duration,
-track length, max lift or max sink. Track length adds up the distances between
+On **Flights**, select a column header to sort and select it again to reverse
+the order. On narrow screens, swipe across the table for more columns.
+Track length adds up the distances between
 consecutive fixes. The expanded row also shows the straight line from takeoff
 to landing and the farthest point from takeoff.
 
 **Lift window** offers 5, 10, 15, 30 and 60 seconds. The default is 10 seconds.
+Select the info icon beside the menu to see how lift and sink are calculated.
 For each valid fix the parser finds the first fix at least that many seconds
 later. It divides the altitude change by the actual elapsed time. A gain of
 24 m in 12 s gives +2 m/s even if the selected window is 10 s. Each endpoint
@@ -169,9 +171,15 @@ names, groupings, API metadata and older flights whose IGC file is unavailable.
 
 ### Exploring the charts
 
-Select a month, site or glider bar to open the corresponding flights. Month
-filters use the same local takeoff dates as the log. Remove the active filter
-chips to widen the selection.
+Choose **Last 12 months** on Dashboard or Analytics for the current month and
+the previous eleven. This leaves the saved season start month unchanged.
+With an October start, Season 2026 runs from October 2025
+through September 2026. In All time, the two season charts compare the latest
+logged season with the previous one. Other widgets cover the full log.
+
+Select a flying day, month, duration range, site or glider to open matching
+flights. Dates use the time zone at launch when available and browser time
+otherwise. Remove filter chips to widen the selection.
 
 ## Deploy
 

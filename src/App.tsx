@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
+import { useSeason } from './components/Season';
 import { Nav } from './components/Nav';
 import { useData } from './lib/useData';
 import { useHashRoute } from './lib/useHashRoute';
@@ -15,14 +16,16 @@ export default function App() {
   const state = useData();
   const { route, navigate } = useHashRoute();
 
+  const season = useSeason(state.status === 'ready' ? state.data.derived : [], route.query);
+  const showSites = route.path === '/analytics' && route.query.get('view') === 'sites';
   const selectedFlight = route.query.get('flight');
   useEffect(() => {
     if (state.status !== 'ready') return;
     // Individual records can be well below the initial log viewport.
     const row = selectedFlight && document.querySelector('.flight-row[aria-expanded="true"]');
     if (row) row.scrollIntoView({ block: 'center' });
-    else window.scrollTo(0, 0);
-  }, [route.path, selectedFlight, state.status]);
+    else if (!showSites) window.scrollTo(0, 0);
+  }, [route.path, selectedFlight, showSites, state.status]);
 
   if (state.status === 'loading') {
     return <div className="center-screen">Loading flight data…</div>;
@@ -46,15 +49,15 @@ export default function App() {
 
   return (
     <div className="app">
-      <Nav path={path} />
+      <Nav path={path} search={season.search} />
       <main className="page">
-        {path === '/' && <Dashboard data={data} />}
+        {path === '/' && <Dashboard data={data} season={season} />}
         {path.startsWith('/flights') && (
           <FlightLog data={data} route={route} navigate={navigate} />
         )}
         {path.startsWith('/analytics') && (
           <Suspense fallback={<div className="empty">Loading analytics…</div>}>
-            <Analytics data={data} navigate={navigate} />
+            <Analytics data={data} season={season} showSites={showSites} navigate={navigate} />
           </Suspense>
         )}
         {!isKnown && <div className="empty">Page not found.</div>}

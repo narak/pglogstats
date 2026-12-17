@@ -23,10 +23,10 @@ Use the Forma architectural dark theme. The semantic tokens in `src/styles.css`
 define the palette, type and gradients for every route, including Recharts.
 
 - The sticky navigation uses near-black chrome, a 2 px amber active rule and a graphite canvas.
-- Surfaces use thin dividers, 2 px control corners and up to 4 px panel corners.
+- Use thin dividers and up to 4 px panel corners. Fields use a raised graphite fill, 7 px corners and a 42 px height. Use amber chevrons and highlight selected options. Preserve native touch pickers.
 - Use ivory primary text and muted secondary text. Amber marks interactions, selected rows and the main series. Amethyst marks keyboard focus and secondary charts.
-- Use the local system sans stack with tabular figures, plus a system monospace stack for labels, dates and measurements.
-- Use a 36 px standard title, a responsive 36–56 px overview title, 22 px section headings and 13–14 px body text.
+- Use Montserrat for the wordmark, headings and key figures, including tabular numerals for aligned measurements. Use DM Sans for body text, controls, table headers and chart labels. Bundle both variable fonts locally.
+- Use a responsive 32–36 px page title, 22 px section headings and 13–14 px body text.
 - Center the workspace at up to 1260 px with 16–34 px gutters. Collapse columns below 800 px and wrap the navigation below 560 px.
 - Avoid decorative motion. Chart links include a larger transparent hit area for small values and have visible focus and hover states.
 
@@ -47,8 +47,11 @@ define the palette, type and gradients for every route, including Recharts.
 
 ### 4.1 Dashboard
 
-- Inline lifetime metrics, a recent flight strip, a site index and a recessed personal records rail.
-- Expandable site detail rows for dense metadata.
+- Dashboard and Analytics share All time, Last 12 months and season options. Show the date range for rolling periods and seasons spanning two years.
+- Lead with airtime, flights, flying days, sites and recorded track distance. Keep the automatic lifetime milestone and last flight details together above the calendar.
+- Show weeks in columns, Monday first. Amber intensity increases with daily airtime. Outline future days. Hover and keyboard focus reveal day details, and selecting a flying day opens the log.
+- Give longest flight, highest altitude, furthest from takeoff and best flying day equal space. Flag season records that match lifetime records. Place lift, sink and track records alongside the five sites with the most airtime.
+- Preserve expandable site details and offer the full list on both pages.
 - Actionable notices link into filtered Flight Log state.
 
 ### 4.2 Flight Log
@@ -56,20 +59,22 @@ define the palette, type and gradients for every route, including Recharts.
 - Sortable table with expandable row details.
 - Multi-select filters (checkbox dropdown pattern) for mobile usability.
 - Active filters shown as removable chips.
-- The URL query stores filters and sort order. A sort selector and direction button are available on every screen size. Mobile rows show the selected metric alongside date, site and duration.
+- The URL query stores filters and sort order. Each column header sorts the flight log and a second click reverses the order. On narrow screens the date stays visible while the table scrolls horizontally.
+- The shared lift window uses a segmented menu. The info button reveals how lift and sink are calculated.
 
 ### 4.3 Analytics
 
-- Recharts-only visualizations.
-- Tooltips carry detailed per-flight context.
-- Month, site and glider bars link to the matching filter query in the flight log. Monthly totals count each flight once. The scatter plot shows duration and peak altitude.
+- Plot cumulative airtime with an amber step line. The comparison control toggles the previous season in amethyst on both time charts. Align by month and day, including February 29 where applicable.
+- Group monthly bars by period. Keep values visible above the bars, rotating labels in narrow columns. Switch between airtime, flight count, flying days and track distance. Use Recharts for the time charts, rankings and scatter plot.
+- Show the duration distribution as four linked rows with count, percentage and a proportional bar. Month, duration, site and glider links open the corresponding flights.
+- Retain the duration versus peak altitude scatter plot with flight details on hover and both Top 10 lists.
 
 ---
 
 ## 5. Data Display Rules
 
 - Canonical timestamps are stored in UTC in data artifacts.
-- UI timestamps, date filters and calendar month buckets use the browser’s local timezone.
+- Display both flight times in the launch time zone. Group and filter by the local takeoff day. Use browser time for flights without a known zone.
 - The CLI computes peak vertical speeds for each supported window from the IGC fixes. The SPA selects the matching rates once per flight for use in all views. A shared window selector saves the preference in local storage.
 - Site capability flags describe launch sites only. Keep them separate from recorded climb and sink rates.
 

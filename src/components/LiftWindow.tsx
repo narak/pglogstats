@@ -1,23 +1,46 @@
+import { useId, useState } from 'react';
 import type { AppData } from '../lib/useData';
-import { RATE_WINDOWS, type RateWindow } from '../shared/types';
+import { RATE_WINDOWS } from '../shared/types';
 
 export function LiftWindow({ data }: { data: AppData }) {
+  const id = useId();
+  const [showHelp, setShowHelp] = useState(false);
+
   return (
-    <div className="lift-window">
-      <label>
+    <div className="lift-window" onKeyDown={(event) => {
+      if (event.key === 'Escape') setShowHelp(false);
+    }}>
+      <div className="window-label">
         Lift window
-        <select
-          aria-label="Lift window"
-          value={data.windowSeconds}
-          onChange={(event) => data.setWindowSeconds(Number(event.target.value) as RateWindow)}
+        <button
+          type="button"
+          className="window-info"
+          aria-label="How are lift and sink calculated?"
+          aria-expanded={showHelp}
+          aria-controls={id}
+          onClick={() => setShowHelp(!showHelp)}
         >
-          {RATE_WINDOWS.map((seconds) => (
-            <option key={seconds} value={seconds}>{seconds} s</option>
-          ))}
-        </select>
-      </label>
-      <details>
-        <summary>How are lift and sink calculated?</summary>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <circle cx="10" cy="10" r="8" />
+            <path d="M10 9v5M10 6v.3" strokeLinecap="round" strokeWidth="2" />
+          </svg>
+        </button>
+      </div>
+      <div className="segments window-menu" role="radiogroup" aria-label="Lift window">
+        {RATE_WINDOWS.map((seconds) => (
+          <label key={seconds}>
+            <input
+              type="radio"
+              name={id}
+              aria-label={`${seconds} seconds`}
+              checked={data.windowSeconds === seconds}
+              onChange={() => data.setWindowSeconds(seconds)}
+            />
+            <span>{seconds} s</span>
+          </label>
+        ))}
+      </div>
+      <div id={id} className="window-help" hidden={!showHelp}>
         <p>
           For each track point, we find the first point at least {data.windowSeconds} seconds later.
           We divide the altitude change in metres by the actual elapsed seconds.
@@ -34,7 +57,7 @@ export function LiftWindow({ data }: { data: AppData }) {
           near the previous position or altitude. Other GPS errors can still exaggerate peaks.
           Longer windows highlight sustained climbs and descents.
         </p>
-      </details>
+      </div>
     </div>
   );
 }

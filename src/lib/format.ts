@@ -20,13 +20,11 @@ export function fmtDate(iso: string): string {
   });
 }
 
-export function fmtTime(hms: string): string {
+export function fmtTime(hms: string, timeZone?: string): string {
   if (hms.includes('T')) {
     const d = new Date(hms);
     if (!Number.isNaN(d.getTime())) {
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      return `${hh}:${mm}`;
+      return d.toLocaleTimeString('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' });
     }
   }
   return hms.slice(0, 5);

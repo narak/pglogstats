@@ -10,6 +10,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import tzLookup from '@photostructure/tz-lookup';
 import dotenv from 'dotenv';
 import type { IgcSource } from './drive';
 import { IgcParseError, parseIgc, type ParsedFlight } from './igc';
@@ -323,7 +324,7 @@ async function main(): Promise<void> {
   }
 
   const allSites = Array.from(siteById.values())
-    .map((site) => ({ ...site, isSiv: isSivSite(site) || undefined }))
+    .map((site) => ({ ...site, timeZone: tzLookup(site.lat, site.lon), isSiv: isSivSite(site) || undefined }))
     .sort((a, b) => a.name.localeCompare(b.name));
   fs.mkdirSync(args.outDir, { recursive: true });
   fs.writeFileSync(flightsFile, JSON.stringify(allFlights, null, 2));
