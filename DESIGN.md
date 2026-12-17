@@ -37,6 +37,7 @@ define the palette, type and gradients for every route, including Recharts.
 - Routes:
   - `#/` Dashboard
   - `#/flights` Flight Log
+  - `#/flights/replay?flight=…` Flight Replay
   - `#/analytics` Analytics
 - Sticky top nav with hash-based routing.
 - No Gear page.
@@ -57,6 +58,11 @@ define the palette, type and gradients for every route, including Recharts.
 ### 4.2 Flight Log
 
 - Sortable table with expandable row details.
+- Use one full-viewport player for both the date cell play icon and the expanded row button. The right 30% of an expanded row shows a north-up satellite preview with an amber path. Stack the preview above the metrics on narrow screens.
+- Float the summary and live telemetry over the map, leaving the pilot visible between them. Allow both bars to be hidden. Keep playback and the interactive altitude and lift chart below the map, with amber for altitude and amethyst for lift and the pilot.
+- Open on the full route before map tiles finish loading. Play or seek acquires the pilot. Free retains manual orientation. SkyViz smooths the course and preserves manual heading offsets and zoom.
+- Draw the path, marker, curtain and shadow from the same time-indexed display geometry. Keep the 40,000-vertex path budget across sections and prioritize detail nearest the camera. The chart, statistics and 2D preview always use the screened recordings.
+- Keep keyboard commands local to replay and preserve native form controls. Preserve the camera and playback position across browser fullscreen changes.
 - Multi-select filters (checkbox dropdown pattern) for mobile usability.
 - Active filters shown as removable chips.
 - The URL query stores filters and sort order. Each column header sorts the flight log and a second click reverses the order. On narrow screens the date stays visible while the table scrolls horizontally.
@@ -84,7 +90,7 @@ define the palette, type and gradients for every route, including Recharts.
 
 - Shared domain logic lives in `src/shared/`.
 - Data loading is centralized in `src/lib/useData.ts`.
-- Runtime consumes `flights.json` + `sites.json`; no external runtime fetches.
+- The main report uses `flights.json` and `sites.json`. Preview and replay share the most recent track and load external imagery. Only the replay route loads CesiumJS and terrain.
 - Keep CLI enrichment at build time; keep SPA derivation deterministic and side-effect free.
 - Ingestion is decoupled from presentation: raw `.igc` files are captured into the
   committed `igc/` folder (via the Telegram poll workflow) and are the single source of

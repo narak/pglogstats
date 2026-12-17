@@ -28,6 +28,7 @@ export interface ParsedFlight {
   radialDistanceKm: number;
   longestXcKm: number;
   totalDistanceKm: number;
+  fixes: ParsedFix[];
   fixCount: number;
   rejectedFixTimes: string[];
 }
@@ -262,6 +263,7 @@ export function parseIgc(content: string): ParsedFlight {
     radialDistanceKm: round(radialDistanceKm, 2),
     longestXcKm: round(longestXcKm, 2),
     totalDistanceKm: round(totalDistanceKm, 2),
+    fixes,
     fixCount: fixes.length,
     rejectedFixTimes,
   };

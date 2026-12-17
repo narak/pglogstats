@@ -4,7 +4,7 @@ A personal paragliding flight-statistics report. Flight logs are captured by
 sending the `.igc` to a Telegram bot; a TypeScript CLI parses committed IGC
 files into JSON, and a React + Vite SPA renders the report. Site metadata and vertical speeds
 are resolved at parse time and stored in `sites.json` + `flights.json`
-(`siteId` references), so the frontend has no runtime lookup/config dependency.
+(`siteId` references), so the frontend resolves sites without network lookups. The optional 3D replay streams map tiles.
 
 See [`requirements.md`](./requirements.md) and [`DESIGN.md`](./DESIGN.md) for the spec.
 
@@ -21,7 +21,7 @@ The committed `igc/` folder is the single source of truth.
 - `cli/sync-drive.ts` — optional one-shot importer to pull existing logs out of a Drive folder into `igc/` (`npm run sync:drive`).
 - `cli/` — Node/TypeScript pipeline (IGC parse, ParaglidingEarth GeoJSON lookup, JSON output).
 - `src/shared/` — shared helpers and stats over already-resolved flights.
-- `src/` — React SPA with hash routing: Dashboard, Flight Log, Analytics.
+- `src/` — React SPA with hash routing: Dashboard, Flight Log, Flight Replay, Analytics.
 
 ## Develop
 
@@ -34,6 +34,79 @@ npm run data:local -- /absolute/path/to/your-real-igc-logs
 # Run the SPA
 npm run dev
 ```
+
+## Replaying flights
+
+On **Flights**, expand a row to see the route on a satellite map. The green
+marker shows takeoff and the purple marker shows landing. **View 3D replay**
+and the play icon beside the date open the same full-window player. Both
+request browser fullscreen when supported. Exiting browser fullscreen keeps
+the map, graph and playback position intact. The back arrow returns to the
+expanded row with the filters and sort order intact. Flights without a matching
+recording retain their summary.
+
+The viewer starts paused with the whole route in view. Play, drag the chart
+or tap the flight path to focus on the pilot. **Fit entire flight** switches
+back to the overview. Tap again to return to the pilot.
+
+- **Free** follows the pilot with your chosen orientation. Drag to orbit,
+  scroll or pinch to zoom.
+- **SkyViz** follows the direction of travel, steadies the view through
+  thermals and widens the view at faster playback speeds. Dragging sets an
+  offset from the automatic heading. Manual zoom overrides speed-based zoom.
+
+The route appears before terrain and satellite imagery finish loading. The
+sliders icon opens display options. **Reduce GPS jitter** softens alternating
+horizontal GPS errors. **Keep track above terrain** uses sampled terrain to
+raise the rendered route near the surface. Terrain resolution varies, so
+the drawing cannot establish actual ground clearance. These corrections
+affect only the 3D view.
+
+The marker uses the glider model when available. The chart and floating
+telemetry bar use recorded
+altitude (GPS with a barometric fallback) and a short motion window around
+each fix. The flight log's selectable lift window applies to peak rates.
+
+### Replay keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Space or K | Play or pause |
+| ← / → | Seek 5 seconds, or 30 with Shift |
+| J / L | Seek 10 seconds |
+| Home / End | Jump to takeoff or landing |
+| 0 through 9 | Jump to 0% through 90% |
+| ↓ / ↑ | Decrease or increase playback speed |
+| I | Toggle the flight summary and telemetry bars |
+| F | Toggle browser fullscreen where supported |
+| ? | Show the shortcuts |
+| Escape | Close the dialog, exit browser fullscreen or return to Flights |
+
+### Replay data
+
+Vite reads `igc/` on startup and build. When importing from another directory,
+set `IGC_DIR` to that directory for `npm run dev` or `npm run build`. Restart
+the dev server after importing. A flight must match both the source filename
+and takeoff timestamp. Each replay adds a **public** file under
+`dist/tracks/<takeoff-epoch-ms>.json` containing elapsed seconds, latitude,
+longitude and altitude. These files omit the raw IGC headers. The browser
+loads a track on demand for its preview or replay. Opening the 3D view
+loads locally hosted CesiumJS. Tile providers receive requests for the area
+in view on both maps.
+
+### Cesium ion (optional)
+
+The default is Esri satellite imagery over [Re:Earth terrain](https://terrain.reearth.land/).
+To enable Cesium World Terrain, create a dedicated [ion token](https://ion.cesium.com/tokens)
+with only `assets:read`, limited to World Terrain. Configure [Allowed URLs](https://cesium.com/learn/ion/cesium-ion-access-tokens/)
+for the deployed site and any local origins you use.
+
+Set `VITE_CESIUM_ION_TOKEN` in `.env.local` for development or as a GitHub
+Actions repository secret of the same name for Pages. Restart Vite or rebuild
+after changing it. **The built app exposes this token to visitors.** Keep
+private scopes off it. If World Terrain fails to initialize, the viewer
+tries Re:Earth, then a flat globe. The timeline, chart and telemetry work
+without WebGL.
 
 ## Comparing flights
 
@@ -159,8 +232,7 @@ fix and resolves each flight locally whenever possible.
 The CLI reads the committed [pgplanner snapshot](cli/destinations.json) during
 import. The snapshot contains 6,843 destinations from [XC Atlas](https://xcatlas.org/)
 and preserves separate launch points for grouped destinations. GitHub Actions
-uses the same file without needing a second checkout. The browser only loads
-the generated flight and site data.
+uses the same file without needing a second checkout. The flight log uses the generated flight and site data.
 
 To refresh the catalog, copy the latest pgplanner file with
 `cp ../pgplanner/data/processed/destinations.json cli/destinations.json`

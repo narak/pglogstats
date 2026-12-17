@@ -30,7 +30,7 @@ The pipeline produces static JSON artifacts consumed by a read-only SPA.
 - The SPA must load data at startup from:
   - `public/data/flights.json`
   - `public/data/sites.json`
-- No runtime site lookup or external API calls are allowed.
+- Resolve sites at build time. Limit external runtime requests to map imagery for expanded flight previews and terrain and imagery for 3D replay.
 
 ---
 
@@ -157,6 +157,9 @@ Exclude flights at SIV sites from personal records and Top 10 rankings for every
 - multi-select filters for site, glider, and site capabilities that close on Escape or clicking outside,
 - filter chips and URL query persistence for filters and sort order,
 - expandable row details including source filename and key metrics,
+- on-demand full-viewport 3D replay with free orbit, full-route view, keyboard playback and seeking, floating flight summary and telemetry bars, and a synchronized altitude and lift chart,
+- immediate overview with progressive imagery and terrain, Free and SkyViz camera modes, click-to-seek on the visible path and display-only GPS smoothing and terrain corrections,
+- a flat satellite preview in expanded rows with a direct link to the fullscreen 3D map and interactive chart,
 - local takeoff dates and flight times with time zone in expanded details,
 - exclusive upper duration limits and an optional SIV exclusion for links from records.
 
@@ -186,7 +189,7 @@ Exclude flights at SIV sites from personal records and Top 10 rankings for every
 
 | Concern | Requirement |
 |---|---|
-| Privacy | No telemetry and no external runtime calls |
+| Privacy | No usage tracking. Public replay tracks contain only elapsed time, position and altitude. Map services receive tile requests when a flight preview or replay opens. |
 | Mobile | Dashboard, Flight Log, and Analytics usable on mobile |
 | Routing | Hash-based routing for GitHub Pages |
 | Reliability | Per-file parse failures are non-fatal |

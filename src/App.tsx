@@ -2,12 +2,13 @@ import { Suspense, lazy, useEffect } from 'react';
 import { useSeason } from './components/Season';
 import { Nav } from './components/Nav';
 import { useData } from './lib/useData';
+import { useReplayFullscreen } from './lib/useReplayFullscreen';
 import { useHashRoute } from './lib/useHashRoute';
 import { Dashboard } from './views/Dashboard';
 import { FlightLog } from './views/FlightLog';
 
-// Analytics pulls in Recharts, the heaviest dependency. Load it on demand so the
-// Dashboard and Flight Log don't pay for the charting bundle up front.
+// Load charts and 3D rendering only on the routes that use them.
+const FlightReplay = lazy(() => import('./replay/FlightReplay'));
 const Analytics = lazy(() =>
   import('./views/Analytics').then((m) => ({ default: m.Analytics })),
 );
@@ -15,6 +16,7 @@ const Analytics = lazy(() =>
 export default function App() {
   const state = useData();
   const { route, navigate } = useHashRoute();
+  const { page, fullscreen, enterFullscreen, exitFullscreen } = useReplayFullscreen(route.path);
 
   const season = useSeason(state.status === 'ready' ? state.data.derived : [], route.query);
   const showSites = route.path === '/analytics' && route.query.get('view') === 'sites';
@@ -49,11 +51,17 @@ export default function App() {
 
   return (
     <div className="app">
-      <Nav path={path} search={season.search} />
-      <main className="page">
+      {path !== '/flights/replay' && <Nav path={path} search={season.search} />}
+      <main ref={page} className="page">
         {path === '/' && <Dashboard data={data} season={season} />}
-        {path.startsWith('/flights') && (
-          <FlightLog data={data} route={route} navigate={navigate} />
+        {path === '/flights/replay' ? (
+          <Suspense fallback={<div className="empty">Loading replay…</div>}>
+            <FlightReplay key={selectedFlight} flight={data.derived.find(f => f.flight.id === selectedFlight)}
+              fullscreen={fullscreen} toggleFullscreen={fullscreen ? exitFullscreen : enterFullscreen}
+              backHref={`#/flights?${route.query}`} />
+          </Suspense>
+        ) : path.startsWith('/flights') && (
+          <FlightLog data={data} route={route} navigate={navigate} enterFullscreen={enterFullscreen} />
         )}
         {path.startsWith('/analytics') && (
           <Suspense fallback={<div className="empty">Loading analytics…</div>}>

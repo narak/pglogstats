@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FlightPreview } from '../components/FlightPreview';
 import { EmptyState, Measure } from '../components/primitives';
 import { fmtDate, fmtDuration, fmtFeet, fmtFtPerMin, fmtHours, fmtNum, fmtTime } from '../lib/format';
 import { LiftWindow } from '../components/LiftWindow';
@@ -10,12 +11,14 @@ import type { DerivedFlight } from '../shared/types';
 
 interface Props {
   data: AppData;
+  enterFullscreen: () => void;
   route: HashRoute;
   navigate: (path: string, query?: URLSearchParams) => void;
 }
 
 type MultiOption = { value: string; label: string };
 
+const replayIds = new Set(__REPLAY_IDS__);
 const sortCols = Object.keys(SORT_LABELS) as SortCol[];
 const capabilityOptions = [
   { value: 'Thermal', label: 'Thermal' },
@@ -25,7 +28,7 @@ const capabilityOptions = [
   { value: 'Unknown', label: 'None listed' },
 ];
 
-export function FlightLog({ data, route, navigate }: Props) {
+export function FlightLog({ data, route, navigate, enterFullscreen }: Props) {
   const { derived } = data;
   const q = route.query;
   const selectedLifts = q.getAll('lift');
@@ -294,6 +297,8 @@ export function FlightLog({ data, route, navigate }: Props) {
                     f={f}
                     open={open}
                     seconds={data.windowSeconds}
+                    enterFullscreen={enterFullscreen}
+                    replayHref={replayIds.has(f.flight.id) ? replayHref(q, f.flight.id) : undefined}
                     onToggle={() => setExpanded(open ? null : f.flight.id)}
                   />
                 );
@@ -306,16 +311,26 @@ export function FlightLog({ data, route, navigate }: Props) {
   );
 }
 
+function replayHref(query: URLSearchParams, id: string) {
+  const next = new URLSearchParams(query);
+  next.set('flight', id);
+  return `#/flights/replay?${next}`;
+}
+
 function FlightRow({
   f,
   open,
   seconds,
   onToggle,
+  replayHref,
+  enterFullscreen,
 }: {
   f: DerivedFlight;
   open: boolean;
   seconds: number;
   onToggle: () => void;
+  replayHref?: string;
+  enterFullscreen: () => void;
 }) {
   const fl = f.flight;
   const site = (
@@ -330,12 +345,26 @@ function FlightRow({
     <>
       <tr className="flight-row" aria-expanded={open} onClick={onToggle}>
         <td>
-          <button aria-expanded={open} className="flight-date">
-            {fmtDate(f.day)}
-            {f.missing.length > 0 && (
-              <span className="warn-flag" title={`Missing ${f.missing.join(', ')}`}> ⚠</span>
+          <div className="flight-date-line">
+            <button aria-expanded={open} className="flight-date">
+              {fmtDate(f.day)}
+              {f.missing.length > 0 && (
+                <span className="warn-flag" title={`Missing ${f.missing.join(', ')}`}> ⚠</span>
+              )}
+            </button>
+            {replayHref && (
+              <a className="flight-play" href={replayHref} title="3D replay" onClick={e => {
+                e.stopPropagation();
+                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) enterFullscreen();
+              }}
+                aria-label={`Replay ${fmtDate(f.day)} flight at ${fmtTime(fl.takeoffTime, f.site?.timeZone)}`}>
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor"/>
+                  <path d="M8 6l6 4-6 4z" fill="currentColor"/>
+                </svg>
+              </a>
             )}
-          </button>
+          </div>
           <span className="muted mobile-site">{site}</span>
           <span className="muted flight-times">{fmtTime(fl.takeoffTime, f.site?.timeZone)} – {fmtTime(fl.landingTime, f.site?.timeZone)}</span>
         </td>
@@ -353,38 +382,41 @@ function FlightRow({
         <tr className="detail-row">
           <td colSpan={8}>
             <div className="flight-details">
-              <div className="detail-grid">
-                <Detail label="Time zone" value={f.site?.timeZone ?? 'Browser local time'} />
-                <Detail label="Takeoff Time" value={fmtTime(fl.takeoffTime, f.site?.timeZone)} />
-                <Detail label="Landing Time" value={fmtTime(fl.landingTime, f.site?.timeZone)} />
-                <Detail label="Duration" value={fmtDuration(fl.durationMinutes)} />
-                <Detail
-                  label="Max altitude (AMSL)"
-                  value={<Measure primary={`${fmtNum(fl.maxAltitudeAmsl, 0)} m`} alt={fmtFeet(fl.maxAltitudeAmsl)} />}
-                />
-                <Detail label={`Max lift · ${seconds} s`} value={<Rate value={f.rates?.climb} />} />
-                <Detail label={`Max sink · ${seconds} s`} value={<Rate value={f.rates?.sink} />} />
-                <Detail label="Farthest from takeoff" value={`${fmtNum(fl.radialDistanceKm, 1)} km`} />
-                <Detail label="Takeoff to landing (straight line)" value={`${fmtNum(fl.longestXcKm, 1)} km`} />
-                <Detail label="Track length" value={track} />
-              </div>
-              <div className="detail-meta">
-                {f.site?.isSiv && <span>Flights at this SIV site count toward airtime but are excluded from records and rankings.</span>}
-                {!f.rates && (
-                  <span>
-                    No rates available for this window.
-                    {!fl.additionalRates && fl.maxClimbRate != null && ' This flight only has 10-second rates.'}
+              <div className="flight-facts">
+                <div className="detail-grid">
+                  <Detail label="Time zone" value={f.site?.timeZone ?? 'Browser local time'} />
+                  <Detail label="Takeoff Time" value={fmtTime(fl.takeoffTime, f.site?.timeZone)} />
+                  <Detail label="Landing Time" value={fmtTime(fl.landingTime, f.site?.timeZone)} />
+                  <Detail label="Duration" value={fmtDuration(fl.durationMinutes)} />
+                  <Detail
+                    label="Max altitude (AMSL)"
+                    value={<Measure primary={`${fmtNum(fl.maxAltitudeAmsl, 0)} m`} alt={fmtFeet(fl.maxAltitudeAmsl)} />}
+                  />
+                  <Detail label={`Max lift · ${seconds} s`} value={<Rate value={f.rates?.climb} />} />
+                  <Detail label={`Max sink · ${seconds} s`} value={<Rate value={f.rates?.sink} />} />
+                  <Detail label="Farthest from takeoff" value={`${fmtNum(fl.radialDistanceKm, 1)} km`} />
+                  <Detail label="Takeoff to landing (straight line)" value={`${fmtNum(fl.longestXcKm, 1)} km`} />
+                  <Detail label="Track length" value={track} />
+                </div>
+                <div className="detail-meta">
+                  {f.site?.isSiv && <span>Flights at this SIV site count toward airtime but are excluded from records and rankings.</span>}
+                  {!f.rates && (
+                    <span>
+                      No rates available for this window.
+                      {!fl.additionalRates && fl.maxClimbRate != null && ' This flight only has 10-second rates.'}
+                    </span>
+                  )}
+                  <span className="muted">Site: {f.site?.name || 'Unmatched'}</span>
+                  <span className="muted">Gear: {f.gear?.name || 'Not matched'}</span>
+                  <span className="muted">
+                    Raw glider hint: <span className="mono">{fl.gliderHint || '—'}</span>
                   </span>
-                )}
-                <span className="muted">Site: {f.site?.name || 'Unmatched'}</span>
-                <span className="muted">Gear: {f.gear?.name || 'Not matched'}</span>
-                <span className="muted">
-                  Raw glider hint: <span className="mono">{fl.gliderHint || '—'}</span>
-                </span>
-                <span className="muted">
-                  Source log file: <span className="mono">{fl.sourceFileName || '—'}</span>
-                </span>
+                  <span className="muted">
+                    Source log file: <span className="mono">{fl.sourceFileName || '—'}</span>
+                  </span>
+                </div>
               </div>
+              {replayHref && <FlightPreview id={fl.id} href={replayHref} enterFullscreen={enterFullscreen} />}
             </div>
           </td>
         </tr>
