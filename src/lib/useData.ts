@@ -35,6 +35,8 @@ function savedWindow(): RateWindow {
   }
 }
 
+// App loads the flight summaries and site catalog once for all views.
+// useTrack fetches the individual GPS fixes when a preview or replay opens.
 export function useData(): State<AppData> {
   const [windowSeconds, setWindowSeconds] = useState(savedWindow);
   const [state, setState] = useState<State<RawData>>({ status: 'loading' });

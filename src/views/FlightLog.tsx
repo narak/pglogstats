@@ -309,6 +309,8 @@ export function FlightLog({ data, route, navigate }: Props) {
   );
 }
 
+// Share the flight selection through the URL. The replay's Back link reuses
+// the query so this row reopens with the same filters and sort order.
 function flightQuery(query: URLSearchParams, id: string | null) {
   const next = new URLSearchParams(query);
   if (id === null) next.delete('flight');

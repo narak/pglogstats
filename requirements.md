@@ -30,7 +30,7 @@ The pipeline produces static JSON artifacts consumed by a read-only SPA.
 - The SPA must load data at startup from:
   - `public/data/flights.json`
   - `public/data/sites.json`
-- Resolve sites at build time. Limit external runtime requests to map imagery for expanded flight previews and terrain and imagery for 3D replay.
+- Resolve sites at build time. Expanded flight previews may request external map imagery. Only 3D replay may also request terrain and versioned CesiumJS files from a CDN.
 
 ---
 

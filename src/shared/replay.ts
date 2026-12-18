@@ -1,6 +1,8 @@
 import { haversineKm } from './domain';
 import type { RateWindow } from './types';
 
+// cli/replay.ts writes seconds from the first logged fix, coordinates in
+// degrees and altitude in metres. prepareTrack adds cumulative distance in metres.
 export type TrackRow = [seconds: number, lat: number, lon: number, altitude: number];
 export type Waypoint = { code: string; name: string; lat: number; lon: number };
 export type Position = { t: number; lat: number; lng: number; alt: number };
@@ -33,6 +35,8 @@ export function prepareTrack(rows: TrackRow[]) {
   for (const [t, lat, lon, alt] of rows) {
     const prev = points[points.length - 1];
     if (![t, lat, lon, alt].every(Number.isFinite) || (prev && t <= prev.t)) throw new Error('Invalid fix');
+    // Keep longitude continuous across the date line. A move from 179° to
+    // -179° becomes 179° to 181° so interpolation takes the short route.
     const lng = prev ? prev.lng + wrapLongitude(lon - prev.lng) : lon;
     const distance = prev ? prev.distance + haversineKm(prev.lat, prev.lng, lat, lng) * 1000 : 0;
     points.push({ t, lat, lng, alt, distance });
@@ -53,6 +57,8 @@ export function withLiftWindow(track: Track, seconds: RateWindow) {
   const { points, start, duration } = track;
   const window = Math.min(seconds, duration);
   const lift: { t: number; climb: number }[] = [];
+  // As the start moves forward, the earliest valid end can only move forward
+  // too. This visits the track once even for long averaging windows.
   let end = 1;
   for (const a of points) {
     while (end < points.length && points[end].t - a.t < window) end++;
@@ -71,6 +77,8 @@ export function sample(track: ReplayTrack, elapsed: number) {
   const t = start + Math.max(0, Math.min(elapsed, duration));
   const i = segment(points, t);
   const a = points[i], b = points[i + 1];
+  // Lift samples sit at window midpoints, so they have their own timestamps.
+  // Find the pair around t separately for each series to keep them aligned.
   const j = segment(track.lift, t);
   const from = track.lift[j], to = track.lift[j + 1];
   const climb = from.climb + (to.climb - from.climb) * (t - from.t) / (to.t - from.t);

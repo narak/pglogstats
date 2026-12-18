@@ -3,7 +3,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { mergeWaypoints, nearbyWaypoints, parseWaypoints, readWaypoints, updateWaypointCatalog } from '../cli/waypoints';
+import { mergeWaypoints, parseWaypoints, readWaypoints, updateWaypointCatalog } from '../cli/waypoints';
+import { prepareTrack } from '../src/shared/replay';
+import { nearbyWaypoints } from '../src/shared/waypoints';
 
 const header = 'OziExplorer Waypoint File Version 1.1\r\nWGS 84\r\nReserved 2\r\nReserved 3\r\n';
 
@@ -13,10 +15,10 @@ test('the SB Hoedown file supplies 69 named landmarks without placeholder altitu
   assert.deepEqual(points.find(p => p.code === 'EJBOWL'), {
     code: 'EJBOWL', name: 'EJ Bowl', lat: 34.494406, lon: -119.703032,
   });
-  const nearby = nearbyWaypoints(points, [[0, 34.49435, -119.702867, 1120]]);
+  const nearby = nearbyWaypoints(points, [{ lat: 34.49435, lng: -119.702867 }]);
   assert.ok(nearby.some(p => p.name === 'Cathedral'));
   assert.ok(!nearby.some(p => p.code === 'AJFP'));
-  assert.deepEqual(nearbyWaypoints(points, [[0, 37.47, -121.86, 300]]), []);
+  assert.deepEqual(nearbyWaypoints(points, [{ lat: 37.47, lng: -121.86 }]), []);
 });
 
 test('waypoint names support quoted commas, blank descriptions and CRLF files', () => {
@@ -85,6 +87,17 @@ test('an import survives reloading without a WPT file and resending it makes no 
 
 test('waypoints follow the whole route within 10 km, including across the date line', () => {
   const points = parseWaypoints(header + '1,NEAR,0,-179.98\n2,FAR,0,-179.85\n3,NORTH,0.1,179.99');
-  const nearby = nearbyWaypoints(points, [[0, 0, 179, 1400], [8000, 0, 179.99, 900]]);
+  const track = prepareTrack([[0, 0, 179, 1400], [8000, 0, -179.99, 900]]);
+  const nearby = nearbyWaypoints(points, track.points);
   assert.deepEqual(nearby.map(p => p.code), ['NEAR']);
+});
+
+test('each replay selects its own landmarks from the same catalog using every recorded fix', () => {
+  const catalog = parseWaypoints(header + '1,A,0,0\n2,B,0,1\n3,C,0,2');
+  const west = prepareTrack([[0, 0, 0, 500], [100, 0, 1, 750], [200, 0, 0, 500]]);
+  const east = prepareTrack([[0, 0, 1, 600], [100, 0, 2, 600]]);
+  assert.deepEqual(nearbyWaypoints(catalog, west.points).map(p => p.code), ['A', 'B']);
+  assert.deepEqual(nearbyWaypoints(catalog, east.points).map(p => p.code), ['B', 'C']);
+  assert.deepEqual(nearbyWaypoints(catalog, [{ lat: 0, lng: 0.5 }]), []);
+  assert.equal(catalog.length, 3);
 });

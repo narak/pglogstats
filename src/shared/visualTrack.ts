@@ -109,6 +109,9 @@ export function aboveTerrain(points: TrackPoint[], floor: Floor) {
     const height = a.height + (b.height - a.height) * (p.t - a.t) / (b.t - a.t);
     return Math.max(0, height + 5 - p.alt);
   });
+  // Here lift is the extra height in metres needed to clear the terrain.
+  // The forward pass eases back down after a ridge. The backward pass starts
+  // the rise before the ridge so the line stays continuous on both sides.
   for (let i = 1; i < points.length; i++) {
     lift[i] = Math.max(lift[i], lift[i - 1] - (points[i].t - points[i - 1].t));
   }

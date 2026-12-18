@@ -29,6 +29,8 @@ export default function FlightReplay({ flight, ...screen }: ScreenProps & { flig
 
 const speeds = [1, 2, 4, 8, 16, 32, 64, 128];
 
+// Player owns one clock for the graph, instruments and 3D scene. All three
+// read the same sample whether time advances by playback, a shortcut or a tap.
 function Player({ track, flight, backHref, fullscreen, toggleFullscreen, windowSeconds, setWindowSeconds }:
   ScreenProps & { track: Track; flight: DerivedFlight }) {
   const [elapsed, setElapsed] = useState(0);
@@ -37,6 +39,8 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen, windowS
   const [showInfo, setShowInfo] = useState(true);
   const [trailOnly, setTrailOnly] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
+  // Exploring the whole flight temporarily suspends the chosen follow mode.
+  // Return to pilot can then restore either Chase or Free.
   const [follow, setFollow] = useState<Exclude<CameraMode, 'overview'>>('chase');
   const [roaming, setRoaming] = useState(false);
   const [seekId, setSeekId] = useState(0);
@@ -46,10 +50,14 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen, windowS
   const replay = useMemo(() => withLiftWindow(track, windowSeconds), [track, windowSeconds]);
   const current = sample(replay, elapsed);
 
+  // Keyboard events and animation frames can arrive before React renders.
+  // The ref tracks the latest time immediately, and state drives the next render.
   const advance = useCallback((time: number) => {
     cursor.current = Math.min(duration, Math.max(0, time));
     setElapsed(cursor.current);
   }, [duration]);
+  // An explicit seek tells the camera to jump to the pilot's new position.
+  // Ordinary playback keeps the same seekId so the camera can ease along.
   const seek = useCallback((time: number) => {
     advance(time);
     setSeekId(n => n + 1);
@@ -72,6 +80,8 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen, windowS
     let next = previous + interval;
     let frame: number;
     function tick(now: number) {
+      // Limit catch-up after a stalled frame or a background tab. Convert real
+      // milliseconds to flight seconds only when we advance the playhead.
       const delta = Math.min(250, now - previous);
       if (now >= next - 0.5) {
         next = now + interval - Math.max(0, now - next) % interval;
@@ -94,7 +104,6 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen, windowS
         {showInfo && <Summary flight={flight} fixes={track.points.length} />}
       </div>
       <Viewport settings={settings} track={track} current={current} pilot={flight.gear?.model || 'Pilot'}
-        flightId={flight.flight.id}
         showInfo={showInfo} toggleInfo={toggleInfo} trailOnly={trailOnly}
         mode={roaming ? 'overview' : follow}
         toggleOverview={() => setRoaming(value => !value)}

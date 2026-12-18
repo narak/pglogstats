@@ -5,7 +5,7 @@ import { DEFAULT_WINDOW, RATE_WINDOWS, type RateWindow, type VerticalRates } fro
 import { haversineKm } from '../src/shared/domain';
 
 export interface ParsedFix {
-  seconds: number; // absolute seconds since first fix (handles midnight crossover)
+  seconds: number; // Seconds since midnight UTC on the log date. Can exceed 86400.
   lat: number;
   lon: number;
   altGps: number | null;
@@ -168,6 +168,8 @@ export function parseIgc(content: string): ParsedFlight {
   let gliderId: string | null = null;
   const raw: RawFix[] = [];
 
+  // H records describe the flight. Each valid B record adds one timed GPS
+  // position, called a fix, to the track used by both statistics and replay.
   for (const line of lines) {
     if (!line) continue;
     const u = line.toUpperCase();
@@ -221,12 +223,17 @@ export function parseIgc(content: string): ParsedFlight {
     .filter((a): a is number => a != null && !Number.isNaN(a));
   const maxAltitudeAmsl = alts.length ? Math.max(...alts) : 0;
 
+  // Save the extremes for each window so changing the lift setting in the
+  // flight list doesn't require downloading every track. The replay computes
+  // the full curve for just the selected flight in src/shared/replay.ts.
   const rates = climbRates(fixes, DEFAULT_WINDOW);
   const additionalRates: ParsedFlight['additionalRates'] = {};
   for (const seconds of RATE_WINDOWS) {
     if (seconds !== DEFAULT_WINDOW) additionalRates[seconds] = climbRates(fixes, seconds);
   }
 
+  // A flight can return to launch after a long trip. Radial distance measures
+  // the farthest point from launch. Total sums the legs. XC joins the endpoints.
   let radialDistanceKm = 0;
   let totalDistanceKm = 0;
   for (let i = 0; i < fixes.length; i++) {

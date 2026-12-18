@@ -4,7 +4,7 @@ A personal paragliding flight-statistics report. Flight logs are captured by
 sending the `.igc` to a Telegram bot; a TypeScript CLI parses committed IGC
 files into JSON, and a React + Vite SPA renders the report. Site metadata and vertical speeds
 are resolved at parse time and stored in `sites.json` + `flights.json`
-(`siteId` references), so the frontend resolves sites without network lookups. The optional 3D replay streams map tiles.
+(`siteId` references), so the frontend resolves sites without network lookups. The optional 3D replay loads CesiumJS from a CDN and streams map tiles.
 
 See [`requirements.md`](./requirements.md) and [`DESIGN.md`](./DESIGN.md) for the spec.
 
@@ -158,9 +158,14 @@ the dev server after importing. A flight must match both the source filename
 and takeoff timestamp. Each replay adds a **public** file under
 `dist/tracks/<takeoff-epoch-ms>.json` containing elapsed seconds, latitude,
 longitude and altitude. These files omit the raw IGC headers. The browser
-loads a track on demand for its preview or replay. Opening the 3D view
-loads locally hosted CesiumJS. Tile providers receive requests for the area
-in view on both maps.
+loads a track on demand for its preview or replay. Tile providers receive
+requests for the area in view on both maps.
+
+Only opening a 3D replay loads CesiumJS. The app requests the engine and
+stylesheet from Cesium's CDN and tries jsDelivr if either fails to load.
+Workers, textures and decoders use the same CDN as the loaded engine. Both
+URLs use the installed `cesium` package version so the runtime matches the
+TypeScript definitions. The build leaves these files out of `dist/`.
 
 ### Adding waypoints
 
@@ -188,16 +193,21 @@ the coordinates serve as a temporary label. A named point within 25 m can
 replace that label on a later upload. Invalid coordinates still cause the
 whole file to be rejected.
 
-The build matches waypoints within 10 km of any recorded fix, including
-flights that travel beyond the launch area.
+The build publishes a single `dist/waypoints.json` containing each landmark
+within 10 km of any replay track's recorded fixes. Each appears once, even
+when several flights pass it. Unmatched landmarks and aliases stay in the
+permanent catalog.
+
+The browser loads this file on the first 3D replay and reuses it across
+flights until the page reloads. It shows only waypoints within 10 km of a
+recorded fix on the selected track, including legs far from launch.
 
 Matching flights show mint diamonds on the terrain by default. Zoom in for
 full names or out for short codes. Use **Display options → Map & trail →
 Waypoints** to hide them. The switch appears only on matching replays.
 
-The build publishes each matching flight's codes, descriptions and coordinates
-in `dist/waypoints/<takeoff-epoch-ms>.json`. Markers use ground height from
-the map. File altitudes do not change the flight track or telemetry.
+Markers use ground height from the map. File altitudes do not change the
+flight track or telemetry.
 
 ### Cesium ion (optional)
 

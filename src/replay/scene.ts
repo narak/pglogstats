@@ -1,13 +1,15 @@
-import 'cesium/Build/Cesium/Widgets/widgets.css';
 import type { Cartesian3, Viewer, ImageryLayer, TerrainProvider, TileProviderError } from 'cesium';
 import type { Sample, Track, TrackPoint, Waypoint } from '../shared/replay';
+import { loadCesium } from './loadCesium';
 import { createCesiumPath } from './path';
 import { createCesiumGroundTrack } from './ground';
 import { defaultReplaySpeed, defaults, replayFrameRate, type CameraMode, type Cesium, type Settings } from './sceneTypes';
 import { aboveTerrain, displayFixes, smoothTrack, type Floor } from '../shared/visualTrack';
 import { createReplayCamera } from './camera';
-import { createWaypointLayer } from './waypoints';
+import { createWaypointLayer, loadFlightWaypoints } from './waypoints';
 
+// Terrain supplies the shape of the ground. Esri and OpenStreetMap supply
+// the images draped over it. Only Cesium World Terrain uses the ion token.
 async function terrain(C: Cesium) {
   const options = { requestVertexNormals: true };
   let warning = '';
@@ -33,6 +35,8 @@ async function terrain(C: Cesium) {
 }
 
 async function sampleFloor(C: Cesium, provider: TerrainProvider, points: TrackPoint[]): Promise<Floor> {
+  // Spread the sample budget across the whole route, including both endpoints.
+  // aboveTerrain() uses the timestamps to fill in heights between samples.
   const count = Math.min(2000, points.length);
   const samples = Array.from({ length: count }, (_, i) => points[Math.round(i * (points.length - 1) / (count - 1))]);
   const coords = samples.map(p => C.Cartographic.fromDegrees(p.lng, p.lat));
@@ -42,13 +46,15 @@ async function sampleFloor(C: Cesium, provider: TerrainProvider, points: TrackPo
   return heights.flatMap((p, i) => Number.isFinite(p.height) ? [{ t: samples[i].t, height: p.height }] : []);
 }
 
+// Viewport opens one viewer per flight. This function manages its lifetime
+// and map layers. createControls() below handles drawing and camera movement.
 export async function openScene(host: HTMLElement, label: HTMLElement, track: Track,
   signal: AbortSignal, notify: (message: string) => void, status: (message: string) => void,
-  seek: (time: number) => void, waypointUrl?: string) {
-  const base = new URL(import.meta.env.BASE_URL + 'cesium/', document.baseURI).href;
-  Object.assign(window, { CESIUM_BASE_URL: base });
-  const C: Cesium = await import(/* @vite-ignore */ base + 'index.js');
+  seek: (time: number) => void, setHasWaypoints: (available: boolean) => void) {
+  const C = await loadCesium();
   if (signal.aborted) return;
+  // Start on a flat globe while the providers load. React owns the playback
+  // clock, so a paused replay can stop drawing once the camera settles.
   const viewer = new C.Viewer(host, {
     terrainProvider: new C.EllipsoidTerrainProvider(), baseLayer: false, animation: false, timeline: false,
     geocoder: false, homeButton: false, sceneModePicker: false, baseLayerPicker: false,
@@ -73,6 +79,8 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
   let settings = defaults;
   let terrainName = 'Loading terrain…', terrainWarning = '', imageryWarning = '', waypointWarning = '';
 
+  // Keep the selected surface in settings even during a fallback. The status
+  // reports what's visible now, and a late response respects the latest choice.
   function showLayers() {
     streets.show = settings.surface === 'streets' || (settings.surface === 'satellite' && !imagery);
     if (imagery) imagery.show = settings.surface === 'satellite';
@@ -86,18 +94,15 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
   // preserving camera input, playback time and any layer selection.
   controls.configure(settings);
   showLayers();
-  if (waypointUrl) {
-    void fetch(waypointUrl, { signal }).then(response => {
-      if (!response.ok) throw new Error('Missing waypoints');
-      return response.json();
-    }).then(points => {
-      if (!signal.aborted) controls.setWaypoints(points);
-    }).catch(() => {
-      if (signal.aborted) return;
-      waypointWarning = 'Waypoints unavailable.';
-      showLayers();
-    });
-  }
+  void loadFlightWaypoints(track, signal).then(points => {
+    if (signal.aborted || !points.length) return;
+    controls.setWaypoints(points);
+    setHasWaypoints(true);
+  }).catch(() => {
+    if (signal.aborted) return;
+    waypointWarning = 'Waypoints unavailable.';
+    showLayers();
+  });
   void terrain(C).then(ground => {
     if (signal.aborted) return;
     terrainName = ground.name;
@@ -113,6 +118,8 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
     });
   });
 
+  // A successful ArcGIS setup only tells us how to request tiles. The tile
+  // requests can still fail, leaving the gray globe visible through the layer.
   function loadSatellite(canRetry = true) {
     imageryWarning = '';
     function unavailable() {
@@ -122,6 +129,8 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
       if (imagery) viewer.imageryLayers.remove(imagery);
       imagery = undefined;
       if (canRetry && settings.surface === 'satellite') {
+        // Show streets during the delay. Passing false limits recovery to
+        // one fresh layer per attempt even if the provider stays offline.
         imageryWarning = 'Satellite imagery unavailable. Retrying…';
         retryTimer = window.setTimeout(() => loadSatellite(false), 2500);
       } else {
@@ -130,6 +139,8 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
       showLayers();
     }
 
+    // Retry individual network errors, timeouts and server errors first.
+    // This lets one tile recover without reloading its neighbors.
     const resource = new C.Resource({
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
       retryAttempts: 1,
@@ -146,6 +157,7 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
       layer.contrast = 1.06;
       layer.brightness = 1.08;
       satellite.errorEvent.addEventListener((error: TileProviderError) => {
+        // Requests for a removed or hidden layer may finish after a switch.
         if (signal.aborted || layer !== imagery || !layer.show) return;
         // Cesium starts at zero and resets the layer's counter on any success.
         // Wait for a run of failures so an isolated gap keeps the rest visible.
@@ -166,6 +178,8 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
       const surfaceChanged = settings.surface !== next.surface;
       settings = next;
       if (surfaceChanged) {
+        // Leaving Satellite cancels the delayed attempt. Selecting it again
+        // after a failure gives the user a fresh try without restarting replay.
         window.clearTimeout(retryTimer);
         if (settings.surface === 'satellite' && imageryWarning) loadSatellite();
       }
@@ -181,12 +195,16 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
   const { globe } = scene;
   const theme = getComputedStyle(label);
   const amber = theme.getPropertyValue('--accent-primary').trim();
+  // These points are for drawing. The graph and instruments still use the
+  // recorded fixes, even when the drawn path is smoothed or raised over hills.
   const raw = displayFixes(track.points);
   const smooth = smoothTrack(raw);
   const path = createCesiumPath(C, scene, raw, amber);
   const trail = createCesiumGroundTrack(C, scene, raw, amber);
   let waypoints: ReturnType<typeof createWaypointLayer> | undefined;
   const orbit = createReplayCamera(C, viewer, smooth, path.positionAt, signal, (x, y, slop) => {
+    // The tapped segment gives a track timestamp. Player seeks in seconds
+    // since the first usable fix, which can start after the log begins.
     const time = path.timeAtPixel(x, y, slop);
     if (time !== undefined) seek(time - track.start);
   });
@@ -214,6 +232,9 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
   let framed = false;
   let corrected: TrackPoint[] | undefined;
 
+  // Reuse the height correction until the ground samples or smoothing change.
+  // Refit the overview only at startup or when the vertical scale changes.
+  // That way a late terrain response won't reset a view the user just panned.
   function updateGeometry() {
     let visual = settings.smooth ? smooth : raw;
     if (settings.floor) {
@@ -236,11 +257,15 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
   }
 
   let settling = false;
+  // A camera move can change the detail of the line even while paused.
+  // Place the marker on that version of the line before aiming the camera.
   scene.preRender.addEventListener(() => {
     if (path.update(camera.positionWC) || redraw) {
       target = path.positionAt(time);
       marker.position = target;
       const start = Math.max(track.start, time - settings.trailSeconds);
+      // Full path reveals the route ahead. The shadow and curtain always
+      // cover just the part of the trail the pilot has already flown.
       path.showInterval(trailOnly ? start : track.start, trailOnly ? time : track.start + track.duration);
       trail.update(start, time);
       redraw = false;
@@ -248,6 +273,8 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
     settling = !!orbit.update(target, time, mode, speed, seekId);
     waypoints?.update(target, settings.waypoints);
   });
+  // Project the HTML label with the final camera pose for this frame.
+  // While easing, request another frame even if playback is paused.
   scene.postRender.addEventListener(() => {
     const xy = C.SceneTransforms.worldToWindowCoordinates(scene, target);
     label.style.visibility = xy ? 'visible' : 'hidden';

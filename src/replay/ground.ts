@@ -128,6 +128,8 @@ export function createCesiumGroundTrack(C: Cesium, scene: Scene, points: TrackPo
       for (let i = first; i <= last; i += sectionSize) {
         const source = route.sectionAt(i);
         const previous = sections.get(i);
+        // A change in path detail replaces the source object. Rebuild only
+        // those sections so the curtain still meets the line after zooming.
         if (previous && previous.source !== source) removeSection(previous);
         if (!sections.has(i)) sections.set(i, buildSection(i, source));
         const section = sections.get(i)!;

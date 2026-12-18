@@ -7,6 +7,8 @@ import { clamp } from '../shared/visualTrack';
 import type { CameraMode, Cesium } from './sceneTypes';
 import { createRoamControls } from './roam';
 
+// Chase and Free both follow the pilot. Chase also turns with the course.
+// Overview hands the camera to the map controls in roam.ts.
 export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint[],
   positionAt: (time: number) => Cartesian3, signal: AbortSignal,
   tap: (x: number, y: number, slop: number) => void) {
@@ -16,6 +18,8 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
   let mode: CameraMode | undefined;
   let chase = chaseDefaults;
   let focus: Cartesian3 | undefined;
+  // Bearing is the direction we want to face. Heading eases toward it, then
+  // the user's drag offset is added. Angles here are radians, range is metres.
   let heading = -35 * rad, pitch = -25 * rad, range = 4000;
   let bearing = heading, desiredOffset = 0, desiredPitch = pitch, desiredRange = range;
   let manualZoom = false, lastFrame = 0, lastSeek = 0;
@@ -87,11 +91,14 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
     zoom(Math.exp(clamp(pixels * (e.ctrlKey ? 0.01 : 0.0018), -1, 1)));
   }, { passive: false, signal });
 
+  // The marker stays at target. Aim near the average position so the pilot
+  // can circle in a thermal without pulling the map around each turn.
   function chaseAim(target: Cartesian3, t: number, previous?: Cartesian3) {
     const halfWindow = panHalfWindow(points, t, chase);
     if (!halfWindow) return target;
     const center = panCenter(positionAt, t, halfWindow);
     const aim = C.Cartesian3.fromElements(center.x, center.y, center.z);
+    // At close zoom, cap the allowed drift at a tenth of the viewing distance.
     const radius = Math.min(chase.panRadiusMetres, range * 0.1);
     // Absorb small movements of the thermal center. On a straight glide
     // the mean coincides with the pilot, so this tolerance vanishes.
@@ -106,6 +113,8 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
     return aim;
   }
 
+  // t is flight time for sampling the route. dt is real time for easing the
+  // camera, capped so the first frame after a pause can't cause a large turn.
   function update(target: Cartesian3, t: number, next: CameraMode, speed: number, seek: number) {
     const now = performance.now();
     const dt = clamp((now - lastFrame) / 1000, 0.001, 0.08);
@@ -116,6 +125,8 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
     if (next !== mode) {
       roam.stop();
       const previous = mode;
+      // Chase remembers an angle relative to the course. Free remembers an
+      // absolute direction even if the pilot turns while we're in another mode.
       if (previous === 'chase') chaseOffset = desiredOffset;
       if (previous === 'free') freeHeading = bearing + desiredOffset;
       turnRate = 0;
@@ -154,6 +165,8 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
       heading = bearing;
       range = desiredRange;
     }
+    // Focus is where the camera looks this frame. Ease it toward the new aim,
+    // but snap to the pilot after a seek or a large jump in position.
     const aim = mode === 'chase' ? chaseAim(target, t, jump || acquiring ? undefined : focus) : target;
     const distance = C.Cartesian3.distance(focus, aim);
     if (jump || (!acquiring && distance > Math.max(range * 0.6, 250))) {

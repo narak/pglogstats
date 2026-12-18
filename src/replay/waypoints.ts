@@ -1,6 +1,22 @@
 import type { Cartesian3, Scene } from 'cesium';
-import type { Waypoint } from '../shared/replay';
+import type { Track, Waypoint } from '../shared/replay';
+import { nearbyWaypoints } from '../shared/waypoints';
 import type { Cesium } from './sceneTypes';
+
+// Fetch once when a 3D replay opens. Cache only a successful download so a
+// canceled or failed request can be retried when the next flight opens.
+let catalog: Waypoint[] | undefined;
+export async function loadFlightWaypoints(track: Track, signal: AbortSignal) {
+  if (!catalog) {
+    const response = await fetch(`${import.meta.env.BASE_URL}waypoints.json`, { signal });
+    if (!response.ok) throw new Error('Missing waypoint catalog');
+    const points: Waypoint[] = await response.json();
+    if (!Array.isArray(points)) throw new Error('Invalid waypoint catalog');
+    catalog = points;
+  }
+  // Match the recorded fixes once per flight, before any display smoothing.
+  return nearbyWaypoints(catalog, track.points);
+}
 
 export function createWaypointLayer(C: Cesium, scene: Scene, points: Waypoint[], theme: CSSStyleDeclaration) {
   const layer = new C.LabelCollection({ scene });

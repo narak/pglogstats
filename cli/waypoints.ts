@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { haversineKm } from '../src/shared/domain';
-import type { TrackRow, Waypoint } from '../src/shared/replay';
+import type { Waypoint } from '../src/shared/replay';
 
 export class WaypointFormatError extends Error {}
 
 type Landmark = Waypoint & { aliases?: string[] };
+// Within the smaller radius, coordinates alone can identify a landmark.
+// In the wider radius require a matching code, description or known alias.
 const SAME_LOCATION_M = 25;
 const SAME_NAME_M = 100;
 
@@ -113,6 +115,9 @@ export function mergeWaypoints(catalog: Landmark[], incoming: Waypoint[]) {
   return stats;
 }
 
+// Start with the permanent catalog, which includes Telegram uploads. Then
+// merge any .wpt files checked into the repo so both import paths use the
+// same matching rules and existing landmarks keep their original coordinates.
 function loadCatalog(dir: string) {
   const file = path.join(dir, 'catalog.json');
   const previous = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
@@ -150,19 +155,6 @@ export function updateWaypointCatalog(dir: string, incoming: Waypoint[] = []) {
 }
 
 export function readWaypoints(dir: string): Waypoint[] {
-  // Keep alternate labels in the catalog, outside the public replay files.
+  // Only the primary labels and coordinates belong in the public waypoint file.
   return loadCatalog(dir).entries.map(({ code, name, lat, lon }) => ({ code, name, lat, lon }));
-}
-
-// Match the whole flight, including cross-country legs away from launch.
-export function nearbyWaypoints(points: Waypoint[], rows: TrackRow[]) {
-  const radiusKm = 10;
-  let south = Infinity, north = -Infinity;
-  for (const [, lat] of rows) {
-    south = Math.min(south, lat);
-    north = Math.max(north, lat);
-  }
-  const margin = radiusKm / 110;
-  return points.filter(p => p.lat >= south - margin && p.lat <= north + margin &&
-    rows.some(([, lat, lon]) => haversineKm(p.lat, p.lon, lat, lon) <= radiusKm));
 }

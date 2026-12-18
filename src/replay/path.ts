@@ -4,6 +4,8 @@ import { cesiumPathSamples, clamp, MAX_VERTICES, SECTION_SIZE, subdivisions } fr
 import type { Cesium } from './sceneTypes';
 import { clipTrail } from '../shared/trail';
 
+// Each timestamped sample has a matching 3D position at the same index.
+// The marker, tap detection and ground trail all use this same geometry.
 export type PathSection = { samples: Position[]; positions: Cartesian3[] };
 type Section = {
   first: number;
@@ -58,6 +60,9 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
       requested: 0, distance: Infinity, costs: new Map(), current: { samples: [], positions: [] } });
   }
 
+  // Return the desired spacing in metres between extra samples. Zero uses
+  // just the fixes. Wider exit thresholds prevent repeated rebuilds when
+  // the camera hovers near the boundary between two levels of detail.
   function detail(section: Section, camera: Cartesian3) {
     if (!adaptive) return 0;
     const close = section.requested === 0.75 ? 950 : 700;
@@ -82,6 +87,7 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
 
   function update(camera: Cartesian3) {
     if (scale === undefined) return false;
+    // Compare squared distances to skip recalculating detail for moves under 8 m.
     if (lastCamera && C.Cartesian3.distanceSquared(lastCamera, camera) < 64) return false;
     lastCamera = C.Cartesian3.clone(camera, lastCamera);
     let remaining = MAX_VERTICES - points.length - sections.length + 1;
@@ -146,6 +152,8 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
           const start = current.samples[i - 1].t;
           const duration = current.samples[i].t - start;
           const dx = pixel.x - ax, dy = pixel.y - ay;
+          // Project the tap onto the visible part of this segment. The same
+          // fraction along the segment gives the time to seek to.
           const u = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1),
             Math.max(0, (visibleStart - start) / duration), Math.min(1, (visibleEnd - start) / duration));
           const d = Math.hypot(ax + dx * u - x, ay + dy * u - y);
@@ -202,6 +210,8 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
       for (const section of sections) clip(section);
     },
     positionAt(time: number) {
+      // Find the section using the original fix times, then interpolate on
+      // its current curve so the marker stays on the line at every zoom.
       const section = sections[Math.floor(segment(points, time) / SECTION_SIZE)].current;
       const { samples, positions } = section;
       const i = segment(samples, time);

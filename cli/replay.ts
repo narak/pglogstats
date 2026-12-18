@@ -2,10 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import type { Flight } from '../src/shared/types';
-import type { TrackRow } from '../src/shared/replay';
+import type { TrackRow, Waypoint } from '../src/shared/replay';
+import { nearbyWaypoints } from '../src/shared/waypoints';
 import { parseIgc, type ParsedFix } from './igc';
-import { nearbyWaypoints, readWaypoints } from './waypoints';
+import { readWaypoints } from './waypoints';
 
+// Convert the logger's UTC clock to seconds from the first fix. Keep the
+// actual time gaps when skipping a fix so playback stays aligned with the log.
 export function trackRows(fixes: ParsedFix[]): TrackRow[] {
   const rows: TrackRow[] = [];
   for (const fix of fixes) {
@@ -23,7 +26,7 @@ export function replayAssets(): Plugin {
   const assets = new Map<string, string>();
   const available: string[] = [];
   const waypoints = readWaypoints('waypoints');
-  const waypointIds: string[] = [];
+  const published = new Set<Waypoint>();
   const dir = process.env.IGC_DIR || 'igc';
   const flights: Flight[] = JSON.parse(fs.readFileSync('public/data/flights.json', 'utf8'));
   const sources = new Map(flights.map(f => [f.id, f.sourceFileName]));
@@ -36,27 +39,29 @@ export function replayAssets(): Plugin {
       if (sources.get(id) !== path.basename(file)) continue;
       const rows = trackRows(parsed.fixes);
       if (rows.length < 2) continue;
+      // useTrack converts the flight ID (UTC takeoff time) to this filename.
       const fileName = Date.parse(id) + '.json';
       assets.set('tracks/' + fileName, JSON.stringify(rows));
-      const nearby = nearbyWaypoints(waypoints, rows);
-      if (nearby.length) {
-        assets.set('waypoints/' + fileName, JSON.stringify(nearby));
-        waypointIds.push(id);
-      }
+      // Once a landmark matches any published flight, later flights can skip it.
+      const remaining = waypoints.filter(point => !published.has(point));
+      const fixes = rows.map(([, lat, lng]) => ({ lat, lng }));
+      for (const point of nearbyWaypoints(remaining, fixes)) published.add(point);
       available.push(id);
     } catch (error) {
       console.warn('Skipping replay for', file, error);
     }
   }
+  // Preserve catalog order across builds regardless of how files were listed.
+  assets.set('waypoints.json', JSON.stringify(waypoints.filter(p => published.has(p))));
 
-  // Serve the prebuilt ESM module, workers and assets outside the main Vite bundle.
-  const cesium = 'node_modules/cesium/Build/Cesium';
   return {
     name: 'flight-replay',
+    // FlightLog uses these IDs to offer replay only when a track exists.
     config: () => ({ define: {
       __REPLAY_IDS__: JSON.stringify(available),
-      __WAYPOINT_IDS__: JSON.stringify(waypointIds),
     } }),
+    // Serve the same URLs in both environments. During development the files
+    // live in memory. generateBundle writes them to disk for Pages.
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = req.url?.split('?')[0] ?? '';
@@ -66,18 +71,11 @@ export function replayAssets(): Plugin {
           res.end(asset);
           return;
         }
-        if (url.startsWith('/cesium/')) req.url = '/' + cesium + url.slice('/cesium'.length);
         next();
       });
     },
     generateBundle() {
       for (const [fileName, source] of assets) this.emitFile({ type: 'asset', fileName, source });
-    },
-    writeBundle({ dir }) {
-      if (!dir) return;
-      for (const name of ['index.js', 'Assets', 'Widgets', 'Workers', 'ThirdParty']) {
-        fs.cpSync(path.join(cesium, name), path.join(dir, 'cesium', name), { recursive: true });
-      }
     },
   };
 }

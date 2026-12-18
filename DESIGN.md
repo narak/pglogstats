@@ -96,16 +96,18 @@ define the palette, type and gradients for every route, including Recharts.
 - Shared domain logic lives in `src/shared/`.
 - Data loading is centralized in `src/lib/useData.ts`.
 - The main report uses `flights.json` and `sites.json`. Preview and replay share the most recent track and load external imagery. Only the replay route loads CesiumJS and terrain.
+- Load CesiumJS and its assets from the same versioned CDN directory. Match the installed package version and reuse the loaded engine across replays. Try jsDelivr if the engine or stylesheet fails to load from Cesium's CDN.
 - Keep CLI enrichment at build time; keep SPA derivation deterministic and side-effect free.
 - Ingestion is decoupled from presentation: raw `.igc` files are captured into the
   committed `igc/` folder (via the Telegram poll workflow) and are the single source of
   truth for the build. Flight dedup is by takeoff timestamp in `cli/index.ts`, so
   re-capturing the same log is idempotent. Google Drive is not a build dependency;
   `npm run sync:drive` is only a manual importer for pulling old logs into `igc/`.
-- The Telegram poller and local import share the waypoint matcher. Keep the permanent
-  catalog in `waypoints/catalog.json`, retain alternate labels there, and publish
-  only matching primary labels and coordinates to replay. In CI, acknowledge
-  Telegram updates after the capture commit reaches the remote.
+- The Telegram poller and local import share the waypoint matcher. Keep alternate
+  labels and unmatched landmarks in the permanent `waypoints/catalog.json`.
+  Publish the matching primary labels and coordinates once in `waypoints.json`.
+  The browser reuses this file and applies the same 10 km rule to each replay.
+  In CI, acknowledge Telegram updates after the capture commit reaches the remote.
 
 ---
 
