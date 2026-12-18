@@ -73,6 +73,16 @@ test('Telegram merges matching WPT files, isolates rejected files and only mirro
   assert.match(files.replies[0], /test.igc/);
 });
 
+test('Telegram imports Bir-style files with two identical unnamed waypoints at the end', async t => {
+  const content = header + '1,B02,32.065170,76.726830\n' +
+    '20,,32.036270,76.712330,,0,1,3,0,65535,,0,0,400,4622,6,0,17\n' +
+    '21,,32.036270,76.712330,,0,1,3,0,65535,,0,0,400,4622,6,0,17\n';
+  const files = bot(t, [{ name: 'Bir.wpt', content }]);
+  assert.match((await files.capture()).reply, /2 added, 0 merged, 1 duplicates/);
+  assert.match((await files.capture()).reply, /0 added, 0 merged, 3 duplicates/);
+  assert.equal(files.catalog().length, 2);
+});
+
 test('a failed push can replay the same upload, and a failed download stays pending', async t => {
   const files = bot(t, [
     { name: 'first.wpt', content: header + '1,START,34,-119' },

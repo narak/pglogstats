@@ -2062,5 +2062,89 @@
     "name": "Colver field",
     "lat": 42.247197,
     "lon": -122.799117
+  },
+  {
+    "code": "Billing D01",
+    "name": "Biling",
+    "lat": 32.0565,
+    "lon": 76.74333
+  },
+  {
+    "code": "B02",
+    "name": "first rige",
+    "lat": 32.06517,
+    "lon": 76.72683
+  },
+  {
+    "code": "B04",
+    "name": "red roof temple",
+    "lat": 32.086,
+    "lon": 76.69867
+  },
+  {
+    "code": "B08",
+    "name": "dam ridge",
+    "lat": 32.11217,
+    "lon": 76.66017
+  },
+  {
+    "code": "B10",
+    "name": "big face centre",
+    "lat": 32.12017,
+    "lon": 76.6365
+  },
+  {
+    "code": "B13",
+    "name": "small temple",
+    "lat": 32.132,
+    "lon": 76.59283
+  },
+  {
+    "code": "B14",
+    "name": "palampur ridge",
+    "lat": 32.14683,
+    "lon": 76.56333
+  },
+  {
+    "code": "B16",
+    "name": "sheperd camp",
+    "lat": 32.17433,
+    "lon": 76.53
+  },
+  {
+    "code": "B17",
+    "name": "hobbiton",
+    "lat": 32.17283,
+    "lon": 76.48983
+  },
+  {
+    "code": "B19",
+    "name": "chamunda devi temple",
+    "lat": 32.19233,
+    "lon": 76.45067
+  },
+  {
+    "code": "B20",
+    "name": "stone quarry",
+    "lat": 32.20583,
+    "lon": 76.40317
+  },
+  {
+    "code": "Waypoint",
+    "name": "Waypoint",
+    "lat": 32.23964,
+    "lon": 76.34778
+  },
+  {
+    "code": "A01",
+    "name": "Desc 45",
+    "lat": 32.04033,
+    "lon": 76.70933
+  },
+  {
+    "code": "32.03627, 76.71233",
+    "name": "32.03627, 76.71233",
+    "lat": 32.03627,
+    "lon": 76.71233
   }
 ]

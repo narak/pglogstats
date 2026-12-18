@@ -183,6 +183,11 @@ The first position and code stay fixed. A descriptive name can replace a
 code-only label. Other distinct names and codes become aliases. The importer
 prefers matches with more shared labels, then the nearest location.
 
+If a code is blank, the importer uses the description. If both are blank,
+the coordinates serve as a temporary label. A named point within 25 m can
+replace that label on a later upload. Invalid coordinates still cause the
+whole file to be rejected.
+
 The build matches waypoints within 10 km of any recorded fix, including
 flights that travel beyond the launch area.
 

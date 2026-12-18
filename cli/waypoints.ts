@@ -13,6 +13,16 @@ function validPosition(lat: number, lon: number) {
   return Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180;
 }
 
+// Some loggers export route points without either label. Use a stable
+// placeholder that doesn't depend on the file name or row number.
+function positionLabel(lat: number, lon: number) {
+  return `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+}
+
+function isUnnamed(point: Waypoint) {
+  return point.name === point.code && point.code === positionLabel(point.lat, point.lon);
+}
+
 // OziExplorer 1.1 stores a short code and a longer description on each line.
 // Keep just the names and WGS 84 coordinates. Replay anchors them to terrain.
 export function parseWaypoints(text: string, source = 'waypoints.wpt'): Waypoint[] {
@@ -28,10 +38,11 @@ export function parseWaypoints(text: string, source = 'waypoints.wpt'): Waypoint
     // Quoted descriptions can contain commas and escaped double quotes.
     const fields = Array.from(line.matchAll(/(?:^|,)\s*(?:"((?:[^"]|"")*)"|([^,]*))/g),
       match => (match[1]?.replaceAll('""', '"') ?? match[2]).trim());
-    const code = fields[1], lat = Number(fields[2]), lon = Number(fields[3]);
-    if (!code || !fields[2] || !fields[3] || !validPosition(lat, lon)) {
-      throw new WaypointFormatError(`Invalid waypoint in ${source} at line ${i + 1}`);
+    const lat = Number(fields[2]), lon = Number(fields[3]);
+    if (!fields[2] || !fields[3] || !validPosition(lat, lon)) {
+      throw new WaypointFormatError(`Invalid waypoint coordinates in ${source} at line ${i + 1}`);
     }
+    const code = fields[1] || fields[10] || positionLabel(lat, lon);
     points.push({ code, name: fields[10] || code, lat, lon });
   }
   if (!points.length) throw new WaypointFormatError(`No waypoints in ${source}`);
@@ -43,7 +54,7 @@ function key(text: string) {
 }
 
 function matchWaypoint(catalog: Landmark[], point: Waypoint) {
-  const names = [...new Set([key(point.code), key(point.name)].filter(Boolean))];
+  const names = isUnnamed(point) ? [] : [...new Set([key(point.code), key(point.name)].filter(Boolean))];
   let best: Landmark | undefined;
   let bestScore = -1, closest = Infinity;
   for (const candidate of catalog) {
@@ -51,7 +62,7 @@ function matchWaypoint(catalog: Landmark[], point: Waypoint) {
     const metres = haversineKm(candidate.lat, candidate.lon, point.lat, point.lon) * 1000;
     if (metres > SAME_NAME_M) continue;
     const labels = [candidate.code, candidate.name, ...(candidate.aliases ?? [])].map(key);
-    const score = names.filter(name => labels.includes(name)).length;
+    const score = isUnnamed(candidate) ? 0 : names.filter(name => labels.includes(name)).length;
     if (metres > SAME_LOCATION_M && !score) continue;
     // Prefer known aliases before distance. A later pin closer to a previously
     // merged row must not acquire its name when the same file is sent again.
@@ -72,6 +83,18 @@ export function mergeWaypoints(catalog: Landmark[], incoming: Waypoint[]) {
     if (!match) {
       catalog.push({ ...point });
       stats.added++;
+      continue;
+    }
+    // A coordinate placeholder is never an alias. Promote the first real
+    // label without moving the marker, regardless of upload order.
+    if (isUnnamed(point)) {
+      stats.duplicates++;
+      continue;
+    }
+    if (isUnnamed(match)) {
+      match.code = point.code;
+      match.name = point.name;
+      stats.merged++;
       continue;
     }
     const oldName = match.name;

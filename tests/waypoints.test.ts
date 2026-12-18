@@ -26,6 +26,22 @@ test('waypoint names support quoted commas, blank descriptions and CRLF files', 
   assert.deepEqual(points.map(p => p.name), ['Landing, "A"', 'START']);
 });
 
+test('a description can stand in for a missing code, and unnamed points keep their coordinates', () => {
+  const points = parseWaypoints(header +
+    '19, ,32.040330,76.709330,,0,1,3,0,65535,Landing field,0,0,400,4593,6,0,17\n' +
+    '20,,32.036270,76.712330,,0,1,3,0,65535,,0,0,400,4622,6,0,17\n' +
+    '21,,32.036270,76.712330,,0,1,3,0,65535,,0,0,400,4622,6,0,17');
+  assert.equal(points[0].code, 'Landing field');
+  assert.equal(points[1].name, '32.03627, 76.71233');
+  const catalog = points.slice(0, 1);
+  assert.deepEqual(mergeWaypoints(catalog, points.slice(1)), { added: 1, merged: 0, duplicates: 1 });
+  const named = { code: 'FIELD', name: 'South field', lat: 32.03628, lon: 76.71233 };
+  assert.equal(mergeWaypoints(catalog, [named]).merged, 1);
+  assert.equal(mergeWaypoints(catalog, points).duplicates, 3);
+  assert.deepEqual(catalog[1], { ...named, lat: 32.03627 });
+  assert.throws(() => parseWaypoints(header + '1,,,76.71233'), /line 5/);
+});
+
 test('rejects unsupported datums and invalid waypoint positions with source context', () => {
   assert.throws(() => parseWaypoints(header), /No waypoints/);
   assert.throws(() => parseWaypoints(header.replace('WGS 84', 'other')), /WGS 84/);

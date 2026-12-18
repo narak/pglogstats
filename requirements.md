@@ -42,6 +42,7 @@ The pipeline produces static JSON artifacts consumed by a read-only SPA.
 - Process files independently; one bad file must not abort the run.
 - Accept OziExplorer 1.1 WGS 84 `.wpt` documents from the configured Telegram chat and retain landmarks across uploads and builds, including unmatched locations. Mirror only flight logs to we-fly.cloud.
 - Merge waypoints within 25 m, or within 100 m when a normalized name, code or alias matches. Preserve the original position and code, retain alternate labels and report additions, merges and duplicates.
+- Accept valid positions with missing codes. Use the description when available, otherwise display coordinates until a named waypoint matches within 25 m.
 - Skip logs shorter than 1 minute as invalid.
 - Mark flights shorter than 8 minutes as `isSledder`.
 - Prevent known test-fixture paths from being ingested.
