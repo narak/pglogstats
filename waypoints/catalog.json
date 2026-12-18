@@ -412,5 +412,1655 @@
     "name": "Tunnel Tit",
     "lat": 34.477204,
     "lon": -119.697422
+  },
+  {
+    "code": "DNLNCH",
+    "name": "DUNLAP LAUNCH",
+    "lat": 36.76512,
+    "lon": -119.09797
+  },
+  {
+    "code": "49917",
+    "name": "HILL 49917",
+    "lat": 36.78143,
+    "lon": -119.12141
+  },
+  {
+    "code": "SONTAG",
+    "name": "SONTAG POINT",
+    "lat": 36.74693,
+    "lon": -119.07667
+  },
+  {
+    "code": "TURKEY",
+    "name": "TURKEY FARM",
+    "lat": 36.74018,
+    "lon": -119.12945
+  },
+  {
+    "code": "GRNY",
+    "name": "GRANY S KNOB",
+    "lat": 36.72983,
+    "lon": -119.13448
+  },
+  {
+    "code": "LASTCH",
+    "name": "LAST CHANCE",
+    "lat": 36.73712,
+    "lon": -119.07965
+  },
+  {
+    "code": "DNLPLZ",
+    "name": "DUNLAP LZ",
+    "lat": 36.73589,
+    "lon": -119.10477
+  },
+  {
+    "code": "4160",
+    "name": "HILL",
+    "lat": 39.389287,
+    "lon": -122.687974
+  },
+  {
+    "code": "4LNTRN",
+    "name": "4 LANE TURN",
+    "lat": 37.065125,
+    "lon": -119.456674
+  },
+  {
+    "code": "AIRSTR",
+    "name": "AIRSTRIP",
+    "lat": 36.716483,
+    "lon": -119.137649
+  },
+  {
+    "code": "BALDMT",
+    "name": "BALD MOUNTAIN",
+    "lat": 36.76595,
+    "lon": -119.20337
+  },
+  {
+    "code": "BIGCAT",
+    "name": "PROJECT SURVIVAL",
+    "lat": 36.766384,
+    "lon": -119.1295
+  },
+  {
+    "code": "BLKDMD",
+    "name": "BLACK DIAMOND",
+    "lat": 39.409858,
+    "lon": -122.621188
+  },
+  {
+    "code": "BLKMTN",
+    "name": "BLACK MOUNTAIN",
+    "lat": 37.012841,
+    "lon": -119.451973
+  },
+  {
+    "code": "BRITTA",
+    "name": "BRITTAN RANCH",
+    "lat": 39.397054,
+    "lon": -122.663827
+  },
+  {
+    "code": "DAVIS",
+    "name": "DAVIS",
+    "lat": 39.362252,
+    "lon": -122.654673
+  },
+  {
+    "code": "DELILA",
+    "name": "DELILAH",
+    "lat": 36.789115,
+    "lon": -119.118986,
+    "aliases": [
+      "DELIILAH"
+    ]
+  },
+  {
+    "code": "DLTNMT",
+    "name": "DALTON MOUNTAIN",
+    "lat": 36.774402,
+    "lon": -119.241068
+  },
+  {
+    "code": "HAPPY",
+    "name": "Y CAMPERS",
+    "lat": 39.380036,
+    "lon": -122.675356
+  },
+  {
+    "code": "HILLOC",
+    "name": "HILLOCK YOU PILL",
+    "lat": 39.395486,
+    "lon": -122.710809
+  },
+  {
+    "code": "JOHNLO",
+    "name": "LOW ON ST JOHN",
+    "lat": 39.419556,
+    "lon": -122.673678
+  },
+  {
+    "code": "KNOB",
+    "name": "KNOB",
+    "lat": 37.022163,
+    "lon": -119.410428
+  },
+  {
+    "code": "NONAME",
+    "name": "NO NAME KNOB",
+    "lat": 36.721367,
+    "lon": -119.121182
+  },
+  {
+    "code": "POTLAU",
+    "name": "POTATO LAUNCH",
+    "lat": 39.340662,
+    "lon": -122.685269
+  },
+  {
+    "code": "POTLZ",
+    "name": "POTATO LZ",
+    "lat": 39.349642,
+    "lon": -122.662075
+  },
+  {
+    "code": "RUTH",
+    "name": "RUTH HILL",
+    "lat": 36.730317,
+    "lon": -119.191886
+  },
+  {
+    "code": "SANDYM",
+    "name": "SANDY MOUNTAIN",
+    "lat": 37.07389,
+    "lon": -119.46509
+  },
+  {
+    "code": "SJUHS",
+    "name": "RA JOINT UNI",
+    "lat": 37.036241,
+    "lon": -119.45484,
+    "aliases": [
+      "SIERRA JOINT UNI"
+    ]
+  },
+  {
+    "code": "SKNOB",
+    "name": "SANDY KNOB",
+    "lat": 37.046408,
+    "lon": -119.45069
+  },
+  {
+    "code": "SNOWLO",
+    "name": "SNOW MOUNTAIN L",
+    "lat": 39.371072,
+    "lon": -122.699824
+  },
+  {
+    "code": "SNOWVL",
+    "name": "VERY LOW ON SNOW",
+    "lat": 39.370823,
+    "lon": -122.690083
+  },
+  {
+    "code": "SQVAL",
+    "name": "SQUAW VALLEY",
+    "lat": 36.738768,
+    "lon": -119.251518
+  },
+  {
+    "code": "STJOHN",
+    "name": "St JOHN MOUNTAIN",
+    "lat": 39.430433,
+    "lon": -122.691621
+  },
+  {
+    "code": "STONYF",
+    "name": "STONYFORD",
+    "lat": 39.375019,
+    "lon": -122.543858
+  },
+  {
+    "code": "ROCK",
+    "name": "TOLLHOUSE ROCK",
+    "lat": 37.033307,
+    "lon": -119.386606
+  },
+  {
+    "code": "TOLLLN",
+    "name": "TOLLHOUSE LAUNCH",
+    "lat": 37.015507,
+    "lon": -119.373355
+  },
+  {
+    "code": "TOLLLZ",
+    "name": "TOLLHOUSE LZ",
+    "lat": 37.014007,
+    "lon": -119.400388
+  },
+  {
+    "code": "TOP",
+    "name": "POTATO TOP",
+    "lat": 39.334906,
+    "lon": -122.698033
+  },
+  {
+    "code": "TROUGH",
+    "name": "TROUGH SPUR",
+    "lat": 39.349706,
+    "lon": -122.646633
+  },
+  {
+    "code": "LODGE",
+    "name": "LODGE ROAD HILL",
+    "lat": 37.002029,
+    "lon": -119.412419
+  },
+  {
+    "code": "ACADMY",
+    "name": "ACADEMY",
+    "lat": 36.88725,
+    "lon": -119.539083
+  },
+  {
+    "code": "AUBERY",
+    "name": "AUBERY LANDING S",
+    "lat": 37.077683,
+    "lon": -119.488533
+  },
+  {
+    "code": "BEARMT",
+    "name": "BEAR MOUNTAIN",
+    "lat": 36.74595,
+    "lon": -119.281732
+  },
+  {
+    "code": "CAMPBE",
+    "name": "CAMPBELL MTN",
+    "lat": 36.694885,
+    "lon": -119.422086
+  },
+  {
+    "code": "CLIFF",
+    "name": "CLIFF PEAK",
+    "lat": 36.55658,
+    "lon": -119.170966
+  },
+  {
+    "code": "CORLEW",
+    "name": "CORLEW MOUNTIAN",
+    "lat": 37.0015,
+    "lon": -119.54975
+  },
+  {
+    "code": "CURTIS",
+    "name": "Waypoint no: 12",
+    "lat": 36.594732,
+    "lon": -119.256699
+  },
+  {
+    "code": "TIM",
+    "name": "TIM LZ",
+    "lat": 36.7355,
+    "lon": -119.105133
+  },
+  {
+    "code": "DRUM",
+    "name": "DRUM HILL",
+    "lat": 36.634516,
+    "lon": -119.117362
+  },
+  {
+    "code": "ECKERT",
+    "name": "ECKERT AIRPORT",
+    "lat": 36.161117,
+    "lon": -119.048883
+  },
+  {
+    "code": "EXETER",
+    "name": "Waypoint no: 19",
+    "lat": 36.297343,
+    "lon": -119.146046
+  },
+  {
+    "code": "HUMPH",
+    "name": "HREY STATION",
+    "lat": 36.959541,
+    "lon": -119.444173
+  },
+  {
+    "code": "JESSE",
+    "name": "JESSE MTN",
+    "lat": 36.737536,
+    "lon": -119.407053
+  },
+  {
+    "code": "KEYS",
+    "name": "KEYS MOUNTAIN",
+    "lat": 36.95205,
+    "lon": -119.48245
+  },
+  {
+    "code": "LEMON",
+    "name": "LEMONCOVE",
+    "lat": 36.385974,
+    "lon": -119.022777
+  },
+  {
+    "code": "MARSHA",
+    "name": "MARSHALL HILL",
+    "lat": 37.01875,
+    "lon": -119.573983
+  },
+  {
+    "code": "MILLLZ",
+    "name": "MILLERTON LAKE L",
+    "lat": 36.991183,
+    "lon": -119.71165
+  },
+  {
+    "code": "ORANGE",
+    "name": "ORANGE COVE SOCC",
+    "lat": 36.630116,
+    "lon": -119.308668
+  },
+  {
+    "code": "OROSI",
+    "name": "EAST OROSI",
+    "lat": 36.54575,
+    "lon": -119.268367
+  },
+  {
+    "code": "PORTER",
+    "name": "PORTERVILLE",
+    "lat": 36.072319,
+    "lon": -119.02459
+  },
+  {
+    "code": "RNGSTN",
+    "name": "RANGER STATION",
+    "lat": 36.756417,
+    "lon": -119.165734
+  },
+  {
+    "code": "TIVYMT",
+    "name": "TIVY MOUNTAIN",
+    "lat": 36.800403,
+    "lon": -119.359686
+  },
+  {
+    "code": "TUCKER",
+    "name": "TUCKER MOUNTAIN",
+    "lat": 36.638583,
+    "lon": -119.20948
+  },
+  {
+    "code": "WATT",
+    "name": "WATTS VALLEY",
+    "lat": 36.93295,
+    "lon": -119.367483
+  },
+  {
+    "code": "WOLVER",
+    "name": "WOLVERINE LANE S",
+    "lat": 36.691117,
+    "lon": -119.258034
+  },
+  {
+    "code": "WOODLA",
+    "name": "WOODLAKE SCHOOL",
+    "lat": 36.421767,
+    "lon": -119.10065
+  },
+  {
+    "code": "LINDSY",
+    "name": "LINDSAY",
+    "lat": 36.213015,
+    "lon": -119.094586
+  },
+  {
+    "code": "HOPE",
+    "name": "HOPEWELL ROAD",
+    "lat": 36.76038,
+    "lon": -119.17006
+  },
+  {
+    "code": "JEEP",
+    "name": "Jeep trail hill",
+    "lat": 36.71028,
+    "lon": -119.13783
+  },
+  {
+    "code": "63BEND",
+    "name": "Bend in Highway63",
+    "lat": 36.71702,
+    "lon": -119.28855
+  },
+  {
+    "code": "FAWN",
+    "name": "FAWN LANE HILL",
+    "lat": 36.70378,
+    "lon": -119.23784
+  },
+  {
+    "code": "SNDCRN",
+    "name": "Waypoint no: 68",
+    "lat": 36.66898,
+    "lon": -119.23827
+  },
+  {
+    "code": "ROCKYH",
+    "name": "ROCKY HILL",
+    "lat": 36.28763,
+    "lon": -119.08876
+  },
+  {
+    "code": "ROUND",
+    "name": "Round Mt",
+    "lat": 36.81869,
+    "lon": -119.51094
+  },
+  {
+    "code": "COYOTE",
+    "name": "COYOTE RIDGE",
+    "lat": 36.81331,
+    "lon": -119.46535
+  },
+  {
+    "code": "KINDSV",
+    "name": "KINDSVATER RANCH AIRPORT",
+    "lat": 36.84723,
+    "lon": -119.51544
+  },
+  {
+    "code": "WILDCAT",
+    "name": "WILDCAT MOUNTAIN",
+    "lat": 36.88652,
+    "lon": -119.43601
+  },
+  {
+    "code": "4CORNERS",
+    "name": "4 CORNERS",
+    "lat": 37.01126,
+    "lon": -119.79291
+  },
+  {
+    "code": "MILLVW",
+    "name": "MILLVIEW PARK",
+    "lat": 36.97377,
+    "lon": -120.035
+  },
+  {
+    "code": "63LZ",
+    "name": "HILLS VALLEY",
+    "lat": 36.698151,
+    "lon": -119.305469
+  },
+  {
+    "code": "ANT",
+    "name": "ANTELOPE MOUNTAI",
+    "lat": 36.43246,
+    "lon": -119.075564
+  },
+  {
+    "code": "AVOCAD",
+    "name": "AVACADO LAKE",
+    "lat": 36.782086,
+    "lon": -119.414471
+  },
+  {
+    "code": "BURROU",
+    "name": "BURROUGH VALLEY",
+    "lat": 36.972274,
+    "lon": -119.376872
+  },
+  {
+    "code": "CASINO",
+    "name": "TABLE MOUNTAIN C",
+    "lat": 36.983326,
+    "lon": -119.640641
+  },
+  {
+    "code": "COLVIN",
+    "name": "COLVIN MOUNTAIN",
+    "lat": 36.452338,
+    "lon": -119.150348
+  },
+  {
+    "code": "CUTLER",
+    "name": "Waypoint no: 85",
+    "lat": 36.523625,
+    "lon": -119.2864
+  },
+  {
+    "code": "DOYLES",
+    "name": "DOYLES STORE WIT",
+    "lat": 36.81999,
+    "lon": -119.37939
+  },
+  {
+    "code": "DRYCRK",
+    "name": "CREEK",
+    "lat": 36.972566,
+    "lon": -119.532996
+  },
+  {
+    "code": "ELDERW",
+    "name": "ELDERWOOD STATIO",
+    "lat": 36.479072,
+    "lon": -119.115847
+  },
+  {
+    "code": "NICHOL",
+    "name": "NICHOLAS ROAD HI",
+    "lat": 36.961308,
+    "lon": -119.507489
+  },
+  {
+    "code": "PINEFL",
+    "name": "PINE FLAT RESERV",
+    "lat": 36.867057,
+    "lon": -119.291889
+  },
+  {
+    "code": "PRATHE",
+    "name": "PRATHER AIRSTRIP",
+    "lat": 37.038491,
+    "lon": -119.524058
+  },
+  {
+    "code": "SNDCRK",
+    "name": "SAND CREEK",
+    "lat": 36.624216,
+    "lon": -119.262301
+  },
+  {
+    "code": "SQUAW",
+    "name": "SQUAW LEAP",
+    "lat": 37.069425,
+    "lon": -119.540491
+  },
+  {
+    "code": "STOKES",
+    "name": "STOKES MOUNTAIN",
+    "lat": 36.517107,
+    "lon": -119.196882
+  },
+  {
+    "code": "TONY",
+    "name": "TONYVILLE",
+    "lat": 36.249556,
+    "lon": -119.093378
+  },
+  {
+    "code": "ELWOOD",
+    "name": "Waypoint no: 104",
+    "lat": 36.790048,
+    "lon": -119.30772
+  },
+  {
+    "code": "DEER",
+    "name": "Waypoint no: 105",
+    "lat": 36.82503,
+    "lon": -119.342887
+  },
+  {
+    "code": "TANK",
+    "name": "Waypoint no: 106",
+    "lat": 36.71377,
+    "lon": -119.211554
+  },
+  {
+    "code": "Sanger180",
+    "name": "Sanger and 180",
+    "lat": 36.751376,
+    "lon": -119.557445
+  },
+  {
+    "code": "MIDDLE",
+    "name": "MIDDLE KING",
+    "lat": 37.058509,
+    "lon": -119.517292
+  },
+  {
+    "code": "ELK",
+    "name": "ELK CREEK",
+    "lat": 39.601837,
+    "lon": -122.538478
+  },
+  {
+    "code": "FELKNE",
+    "name": "FELKNER OH MY GO",
+    "lat": 39.520503,
+    "lon": -122.681856
+  },
+  {
+    "code": "HOOKER",
+    "name": "Waypoint no: 22",
+    "lat": 40.300707,
+    "lon": -122.326883
+  },
+  {
+    "code": "INDIAN",
+    "name": "INDIAN VALLEY",
+    "lat": 39.405803,
+    "lon": -122.551706
+  },
+  {
+    "code": "LODOGA",
+    "name": "Waypoint no: 30",
+    "lat": 39.302783,
+    "lon": -122.490567
+  },
+  {
+    "code": "LOWREY",
+    "name": "Waypoint no: 31",
+    "lat": 40.013742,
+    "lon": -122.553231
+  },
+  {
+    "code": "MAXWEL",
+    "name": "MAXWELL AIRSTRIP",
+    "lat": 39.28735,
+    "lon": -122.188717
+  },
+  {
+    "code": "PASKEN",
+    "name": "PASKENTA",
+    "lat": 39.884624,
+    "lon": -122.545823
+  },
+  {
+    "code": "RADIO",
+    "name": "RADIO TOWER",
+    "lat": 39.515818,
+    "lon": -122.562791
+  },
+  {
+    "code": "REDBLF",
+    "name": "RED BLUFF BABY",
+    "lat": 40.18005,
+    "lon": -122.2379
+  },
+  {
+    "code": "RESERV",
+    "name": "EAST PARK RESERV",
+    "lat": 39.356367,
+    "lon": -122.516483
+  },
+  {
+    "code": "WILLOW",
+    "name": "WILLOWS AIRPORT",
+    "lat": 39.52145,
+    "lon": -122.220383
+  },
+  {
+    "code": "CHROME",
+    "name": "Waypoint no: 83",
+    "lat": 39.724799,
+    "lon": -122.551116
+  },
+  {
+    "code": "REDBAN",
+    "name": "RED BANK",
+    "lat": 40.099447,
+    "lon": -122.445424
+  },
+  {
+    "code": "REDMTN",
+    "name": "RED MOUNTAIN",
+    "lat": 39.742599,
+    "lon": -122.609649
+  },
+  {
+    "code": "STYCKR",
+    "name": "STONY CREEK RESE",
+    "lat": 39.54221,
+    "lon": -122.536135
+  },
+  {
+    "code": "Alice",
+    "name": "Alice Bass",
+    "lat": 39.32983,
+    "lon": -122.53565
+  },
+  {
+    "code": "BALDYMT",
+    "name": "BALDY MOUNTAIN",
+    "lat": 39.1414,
+    "lon": -122.4984
+  },
+  {
+    "code": "BEARVB",
+    "name": "BEAR VALLEY BUTTE",
+    "lat": 39.199717,
+    "lon": -122.4448
+  },
+  {
+    "code": "SITES",
+    "name": "Waypoint no: 111",
+    "lat": 39.310283,
+    "lon": -122.337567
+  },
+  {
+    "code": "GRAPE",
+    "name": "GRAPEVINE PASS RADIO",
+    "lat": 39.351333,
+    "lon": -122.4569
+  },
+  {
+    "code": "CLARK",
+    "name": "CLARK RIDGE",
+    "lat": 39.3744,
+    "lon": -122.4755
+  },
+  {
+    "code": "GILMORE",
+    "name": "GILMORE PEAK",
+    "lat": 39.3094,
+    "lon": -122.553167
+  },
+  {
+    "code": "HORNET",
+    "name": "HORNET NEST HILL",
+    "lat": 39.3306,
+    "lon": -122.583633
+  },
+  {
+    "code": "WOLF",
+    "name": "WOLF CREEK",
+    "lat": 39.36605,
+    "lon": -122.622183
+  },
+  {
+    "code": "SNOW",
+    "name": "SNOW MT EAST",
+    "lat": 39.38325,
+    "lon": -122.751967
+  },
+  {
+    "code": "AUKAUK",
+    "name": "AUK AUK RIDGE",
+    "lat": 39.395033,
+    "lon": -122.5996
+  },
+  {
+    "code": "SULPHUR",
+    "name": "SULPHUR SPRINGS",
+    "lat": 39.433583,
+    "lon": -122.5402
+  },
+  {
+    "code": "ELEPHANT",
+    "name": "Waypoint no: 120",
+    "lat": 39.4581,
+    "lon": -122.607167
+  },
+  {
+    "code": "RADIOC",
+    "name": "RADIO ON CLAERK RIDGE",
+    "lat": 39.45275,
+    "lon": -122.4709
+  },
+  {
+    "code": "HOODOO",
+    "name": "HOODOO HILLS",
+    "lat": 39.531383,
+    "lon": -122.331417
+  },
+  {
+    "code": "FRUTO",
+    "name": "FRUTO",
+    "lat": 39.5878,
+    "lon": -122.44735
+  },
+  {
+    "code": "BLACKB",
+    "name": "BLACK BUTTE RESERVOIR",
+    "lat": 39.829383,
+    "lon": -122.368717
+  },
+  {
+    "code": "Vaca_Launch",
+    "name": "Mt Vaca Launch",
+    "lat": 38.400321,
+    "lon": -122.105985
+  },
+  {
+    "code": "Calfire",
+    "name": "Calfire at Wilbur Springs",
+    "lat": 39.011936,
+    "lon": -122.357672
+  },
+  {
+    "code": "5k_north",
+    "name": "5k north of launch",
+    "lat": 38.439757,
+    "lon": -122.12376
+  },
+  {
+    "code": "East_hills",
+    "name": "East hills",
+    "lat": 38.455908,
+    "lon": -122.036728
+  },
+  {
+    "code": "Parking",
+    "name": "main parking area",
+    "lat": 38.399793,
+    "lon": -122.040642
+  },
+  {
+    "code": "Horse_LZ",
+    "name": "Horse LZ by HW120",
+    "lat": 38.463459,
+    "lon": -122.155382
+  },
+  {
+    "code": "winters",
+    "name": "winters",
+    "lat": 38.529391,
+    "lon": -121.961655
+  },
+  {
+    "code": "table_mountain",
+    "name": "table mountain",
+    "lat": 38.680261,
+    "lon": -122.536616
+  },
+  {
+    "code": "Knoxville_south",
+    "name": "Berryessa Peak Trailhead",
+    "lat": 38.70297,
+    "lon": -122.269199
+  },
+  {
+    "code": "Berryessa_peak",
+    "name": "Berryessa Peak",
+    "lat": 38.663549,
+    "lon": -122.189586
+  },
+  {
+    "code": "Rivertrip",
+    "name": "Rivertrip",
+    "lat": 38.89896,
+    "lon": -122.254625
+  },
+  {
+    "code": "williams",
+    "name": "williams",
+    "lat": 39.156408,
+    "lon": -122.159234
+  },
+  {
+    "code": "knoxville",
+    "name": "knoxville",
+    "lat": 38.825053,
+    "lon": -122.33387
+  },
+  {
+    "code": "hwy_20_gap",
+    "name": "hwy 20 gap",
+    "lat": 39.104466,
+    "lon": -122.325298
+  },
+  {
+    "code": "Maxwell_road",
+    "name": "Maxwell road",
+    "lat": 39.306778,
+    "lon": -122.322737
+  },
+  {
+    "code": "Bear_valley_north",
+    "name": "Bear valley north",
+    "lat": 39.164258,
+    "lon": -122.440718
+  },
+  {
+    "code": "bear_valley_south",
+    "name": "Bear valley south",
+    "lat": 39.073716,
+    "lon": -122.409558
+  },
+  {
+    "code": "Lagoon_Valley",
+    "name": "Lagoon Valley",
+    "lat": 38.330353,
+    "lon": -122.017906
+  },
+  {
+    "code": "Skyline_park_LZ",
+    "name": "Skyline park LZ",
+    "lat": 38.278723,
+    "lon": -122.247396
+  },
+  {
+    "code": "121_ridge",
+    "name": "121 ridge",
+    "lat": 38.378329,
+    "lon": -122.211615
+  },
+  {
+    "code": "rockville",
+    "name": "rockville",
+    "lat": 38.243154,
+    "lon": -122.123195
+  },
+  {
+    "code": "Hidden_Valley",
+    "name": "Hidden Valley",
+    "lat": 38.796055,
+    "lon": -122.56756
+  },
+  {
+    "code": "St_Helena",
+    "name": "St HElena",
+    "lat": 38.668582,
+    "lon": -122.633378
+  },
+  {
+    "code": "Pope_Valley",
+    "name": "Pope Valley",
+    "lat": 38.655913,
+    "lon": -122.464071
+  },
+  {
+    "code": "Esparto",
+    "name": "Esparto",
+    "lat": 38.698371,
+    "lon": -122.028657
+  },
+  {
+    "code": "East_Guinda",
+    "name": "East Guinda peak",
+    "lat": 38.837802,
+    "lon": -122.135177
+  },
+  {
+    "code": "Rumsey",
+    "name": "Rumsey",
+    "lat": 38.884046,
+    "lon": -122.234818
+  },
+  {
+    "code": "Guinda",
+    "name": "Guinda",
+    "lat": 38.82186,
+    "lon": -122.187672
+  },
+  {
+    "code": "Moskowite",
+    "name": "Moskowite corner",
+    "lat": 38.442946,
+    "lon": -122.188089
+  },
+  {
+    "code": "100ACR",
+    "name": "100ACR",
+    "lat": 42.179361,
+    "lon": -123.048511
+  },
+  {
+    "code": "AMENT",
+    "name": "AMENT",
+    "lat": 42.431086,
+    "lon": -123.287212
+  },
+  {
+    "code": "ANDERS",
+    "name": "ANDERS",
+    "lat": 42.202004,
+    "lon": -122.896978
+  },
+  {
+    "code": "ANDREW",
+    "name": "ANDREW",
+    "lat": 42.26312,
+    "lon": -122.932683
+  },
+  {
+    "code": "APLINN",
+    "name": "APLINN",
+    "lat": 42.303198,
+    "lon": -123.232264
+  },
+  {
+    "code": "APPLEG",
+    "name": "APPLEG",
+    "lat": 42.254797,
+    "lon": -123.152934
+  },
+  {
+    "code": "APPSTR",
+    "name": "APPSTR",
+    "lat": 42.256588,
+    "lon": -123.166759
+  },
+  {
+    "code": "BAILLZ",
+    "name": "BAILLZ",
+    "lat": 42.247583,
+    "lon": -123.02531
+  },
+  {
+    "code": "BALD-H",
+    "name": "BALD-H",
+    "lat": 42.324979,
+    "lon": -123.201469
+  },
+  {
+    "code": "BALDY",
+    "name": "BALDY",
+    "lat": 42.314346,
+    "lon": -123.068718
+  },
+  {
+    "code": "BARR-R",
+    "name": "BARR-R",
+    "lat": 42.235685,
+    "lon": -122.904498
+  },
+  {
+    "code": "BILLY",
+    "name": "BILLY",
+    "lat": 42.283169,
+    "lon": -123.176484
+  },
+  {
+    "code": "BILNGS",
+    "name": "BILNGS",
+    "lat": 42.211983,
+    "lon": -122.723136
+  },
+  {
+    "code": "BLUIE",
+    "name": "BLUIE",
+    "lat": 42.381968,
+    "lon": -123.275824
+  },
+  {
+    "code": "BOAZ-M",
+    "name": "BOAZ-M",
+    "lat": 42.132133,
+    "lon": -123.045314
+  },
+  {
+    "code": "BUNCOM",
+    "name": "BUNCOM",
+    "lat": 42.174202,
+    "lon": -122.997312
+  },
+  {
+    "code": "BURNT",
+    "name": "BURNT",
+    "lat": 42.25308,
+    "lon": -122.993987
+  },
+  {
+    "code": "CAMERO",
+    "name": "CAMERO",
+    "lat": 42.199682,
+    "lon": -123.042746
+  },
+  {
+    "code": "CEMETA",
+    "name": "CEMETA",
+    "lat": 42.283035,
+    "lon": -122.937356
+  },
+  {
+    "code": "CHASLZ",
+    "name": "CHASLZ",
+    "lat": 42.232418,
+    "lon": -123.182487
+  },
+  {
+    "code": "COTGRV",
+    "name": "COTGRV",
+    "lat": 41.599188,
+    "lon": -123.506567
+  },
+  {
+    "code": "COWHOR",
+    "name": "COWHOR",
+    "lat": 42.159522,
+    "lon": -123.045793
+  },
+  {
+    "code": "DARK-H",
+    "name": "DARK-H",
+    "lat": 42.256498,
+    "lon": -122.86772
+  },
+  {
+    "code": "DONATO",
+    "name": "DONATO",
+    "lat": 42.228151,
+    "lon": -122.813187
+  },
+  {
+    "code": "DRAPER",
+    "name": "DRAPER",
+    "lat": 42.355381,
+    "lon": -123.120648
+  },
+  {
+    "code": "E-LAKE",
+    "name": "E-LAKE",
+    "lat": 42.166125,
+    "lon": -123.045558
+  },
+  {
+    "code": "EAGLEP",
+    "name": "EAGLEP",
+    "lat": 42.474855,
+    "lon": -122.812869
+  },
+  {
+    "code": "EMG-LK",
+    "name": "EMG-LK",
+    "lat": 42.152333,
+    "lon": -122.624642
+  },
+  {
+    "code": "EVANS",
+    "name": "EVANS",
+    "lat": 42.505636,
+    "lon": -123.182488
+  },
+  {
+    "code": "FLYAIR",
+    "name": "FLYAIR",
+    "lat": 42.243331,
+    "lon": -123.071465
+  },
+  {
+    "code": "FOREST",
+    "name": "FOREST",
+    "lat": 42.286996,
+    "lon": -123.047317
+  },
+  {
+    "code": "FORT-B",
+    "name": "FORT-B",
+    "lat": 42.406719,
+    "lon": -123.148369
+  },
+  {
+    "code": "GALICE",
+    "name": "GALICE",
+    "lat": 42.565629,
+    "lon": -123.594954
+  },
+  {
+    "code": "GOLD-H",
+    "name": "GOLD-H",
+    "lat": 42.431804,
+    "lon": -123.05055
+  },
+  {
+    "code": "GRANTS",
+    "name": "GRANTS",
+    "lat": 42.379153,
+    "lon": -123.254797
+  },
+  {
+    "code": "HART",
+    "name": "HART",
+    "lat": 42.158539,
+    "lon": -123.050997
+  },
+  {
+    "code": "HERL-R",
+    "name": "HERL-R",
+    "lat": 42.282517,
+    "lon": -123.032116
+  },
+  {
+    "code": "HERLIN",
+    "name": "HERLIN",
+    "lat": 42.274783,
+    "lon": -123.021998
+  },
+  {
+    "code": "HULLRD",
+    "name": "HULLRD",
+    "lat": 42.306147,
+    "lon": -122.911817
+  },
+  {
+    "code": "JACKSO",
+    "name": "JACKSO",
+    "lat": 42.286996,
+    "lon": -122.984717
+  },
+  {
+    "code": "JOHNS",
+    "name": "JOHNS",
+    "lat": 42.356874,
+    "lon": -122.977669
+  },
+  {
+    "code": "JVILLE",
+    "name": "JVILLE",
+    "lat": 42.323713,
+    "lon": -122.976067
+  },
+  {
+    "code": "JVL-LZ",
+    "name": "JVL-LZ",
+    "lat": 42.312649,
+    "lon": -122.959532
+  },
+  {
+    "code": "KING-F",
+    "name": "KiNG-F",
+    "lat": 42.142428,
+    "lon": -123.06607
+  },
+  {
+    "code": "LOGGIN",
+    "name": "LOGGIN",
+    "lat": 42.231244,
+    "lon": -122.92776
+  },
+  {
+    "code": "LONSWD",
+    "name": "LONSWD",
+    "lat": 42.232469,
+    "lon": -123.055517
+  },
+  {
+    "code": "LOOPRD",
+    "name": "LOOPRD",
+    "lat": 42.396586,
+    "lon": -123.300444
+  },
+  {
+    "code": "LW-RAB",
+    "name": "LW-RAB",
+    "lat": 42.249856,
+    "lon": -123.044295
+  },
+  {
+    "code": "MARTIN",
+    "name": "MARTIN",
+    "lat": 42.531931,
+    "lon": -123.159319
+  },
+  {
+    "code": "MILLER",
+    "name": "MILLER",
+    "lat": 42.417098,
+    "lon": -123.103531
+  },
+  {
+    "code": "MT-ISA",
+    "name": "MT-ISA",
+    "lat": 42.303161,
+    "lon": -123.104728
+  },
+  {
+    "code": "MTBALD",
+    "name": "MTBALD",
+    "lat": 42.411373,
+    "lon": -123.283379
+  },
+  {
+    "code": "MULE-M",
+    "name": "MULE-M",
+    "lat": 42.088598,
+    "lon": -123.075112
+  },
+  {
+    "code": "MULELZ",
+    "name": "MULELZ",
+    "lat": 42.093715,
+    "lon": -123.097756
+  },
+  {
+    "code": "MURPHY",
+    "name": "MURPHY",
+    "lat": 42.347665,
+    "lon": -123.333332
+  },
+  {
+    "code": "NAVAL",
+    "name": "NAVAL",
+    "lat": 42.346821,
+    "lon": -122.94505
+  },
+  {
+    "code": "NELSON",
+    "name": "NELSON",
+    "lat": 42.239954,
+    "lon": -122.946779
+  },
+  {
+    "code": "NO-TAL",
+    "name": "NO-TAL",
+    "lat": 42.235053,
+    "lon": -122.781008
+  },
+  {
+    "code": "NOLZ01",
+    "name": "NOLZ01",
+    "lat": 42.233713,
+    "lon": -123.026008
+  },
+  {
+    "code": "NOLZ02",
+    "name": "NOLZ02",
+    "lat": 42.23945,
+    "lon": -123.028422
+  },
+  {
+    "code": "NOLZ03",
+    "name": "NOLZ03",
+    "lat": 42.236965,
+    "lon": -123.067822
+  },
+  {
+    "code": "NOLZ04",
+    "name": "NOLZ04",
+    "lat": 42.241794,
+    "lon": -123.080069
+  },
+  {
+    "code": "NOLZ05",
+    "name": "NOLZ05",
+    "lat": 42.279009,
+    "lon": -123.00593
+  },
+  {
+    "code": "NOLZ06",
+    "name": "NOLZ06",
+    "lat": 42.280555,
+    "lon": -122.976484
+  },
+  {
+    "code": "NOLZ07",
+    "name": "NOLZ07",
+    "lat": 42.273223,
+    "lon": -122.970908
+  },
+  {
+    "code": "NOLZ08",
+    "name": "NOLZ08",
+    "lat": 42.257467,
+    "lon": -122.881018
+  },
+  {
+    "code": "NOLZ09",
+    "name": "NOLZ09",
+    "lat": 42.256439,
+    "lon": -123.181732
+  },
+  {
+    "code": "NOLZ10",
+    "name": "NOLZ10",
+    "lat": 42.272723,
+    "lon": -123.213017
+  },
+  {
+    "code": "NOLZ11",
+    "name": "NOLZ11",
+    "lat": 42.293041,
+    "lon": -123.222316
+  },
+  {
+    "code": "NOLZ21",
+    "name": "NOLZ21",
+    "lat": 42.084681,
+    "lon": -123.098056
+  },
+  {
+    "code": "NUGGET",
+    "name": "NUGGET",
+    "lat": 42.45274,
+    "lon": -123.057134
+  },
+  {
+    "code": "OFF-RG",
+    "name": "OFF-RG",
+    "lat": 42.216114,
+    "lon": -123.084217
+  },
+  {
+    "code": "OLD-BL",
+    "name": "OLD-BL",
+    "lat": 42.307736,
+    "lon": -123.158911
+  },
+  {
+    "code": "PALMER",
+    "name": "PALMER",
+    "lat": 42.130942,
+    "lon": -123.113736
+  },
+  {
+    "code": "PICKET",
+    "name": "PICKET",
+    "lat": 42.376932,
+    "lon": -123.305088
+  },
+  {
+    "code": "PIKES",
+    "name": "PIKES",
+    "lat": 42.390068,
+    "lon": -123.096744
+  },
+  {
+    "code": "PLAISA",
+    "name": "PLAISA",
+    "lat": 42.241292,
+    "lon": -123.272072
+  },
+  {
+    "code": "PORMAN",
+    "name": "PORMAN",
+    "lat": 42.265185,
+    "lon": -122.956361
+  },
+  {
+    "code": "PRSPCT",
+    "name": "PRSPCT",
+    "lat": 42.285849,
+    "lon": -123.323048
+  },
+  {
+    "code": "PURCE",
+    "name": "PURCE",
+    "lat": 42.178772,
+    "lon": -123.044464
+  },
+  {
+    "code": "QTZ-PK",
+    "name": "QTZ-PK",
+    "lat": 42.226251,
+    "lon": -123.169721
+  },
+  {
+    "code": "RAB-PK",
+    "name": "RAB-PK",
+    "lat": 42.274897,
+    "lon": -123.086054
+  },
+  {
+    "code": "RABIES",
+    "name": "RABIES",
+    "lat": 42.263542,
+    "lon": -123.051494
+  },
+  {
+    "code": "REDLIL",
+    "name": "REDLIL",
+    "lat": 42.238508,
+    "lon": -123.119347
+  },
+  {
+    "code": "RIES",
+    "name": "RIES",
+    "lat": 42.342899,
+    "lon": -123.283447
+  },
+  {
+    "code": "ROGRIV",
+    "name": "ROGRIV",
+    "lat": 42.437615,
+    "lon": -123.175822
+  },
+  {
+    "code": "RUCH",
+    "name": "RUCH",
+    "lat": 42.236482,
+    "lon": -123.042286
+  },
+  {
+    "code": "SAMS",
+    "name": "SAMS",
+    "lat": 42.50015,
+    "lon": -122.974332
+  },
+  {
+    "code": "SQUIRS",
+    "name": "SQUIRS",
+    "lat": 42.218655,
+    "lon": -123.025638
+  },
+  {
+    "code": "STAVER",
+    "name": "STAVER",
+    "lat": 42.102348,
+    "lon": -123.091734
+  },
+  {
+    "code": "STERCR",
+    "name": "STERCR",
+    "lat": 42.251346,
+    "lon": -122.968554
+  },
+  {
+    "code": "STERLI",
+    "name": "STERLI",
+    "lat": 42.22475,
+    "lon": -122.942769
+  },
+  {
+    "code": "SUGARL",
+    "name": "SUGARL",
+    "lat": 42.283436,
+    "lon": -123.123955
+  },
+  {
+    "code": "SUGRLF",
+    "name": "SUGRLF",
+    "lat": 42.12106,
+    "lon": -123.310136
+  },
+  {
+    "code": "TLWBOX",
+    "name": "TLWBOX",
+    "lat": 42.196321,
+    "lon": -123.151497
+  },
+  {
+    "code": "TROVIN",
+    "name": "TROVIN",
+    "lat": 42.304182,
+    "lon": -123.221931
+  },
+  {
+    "code": "VLYVEW",
+    "name": "VLYVEW",
+    "lat": 42.222942,
+    "lon": -123.051304
+  },
+  {
+    "code": "WALKER",
+    "name": "WALKER",
+    "lat": 42.537048,
+    "lon": -123.334459
+  },
+  {
+    "code": "WALKLZ",
+    "name": "WALKLZ",
+    "lat": 42.54663,
+    "lon": -123.383167
+  },
+  {
+    "code": "WDLAUN",
+    "name": "WDLAUN",
+    "lat": 42.231347,
+    "lon": -123.003611
+  },
+  {
+    "code": "WEL-RG",
+    "name": "WEL-RG",
+    "lat": 42.253373,
+    "lon": -123.139317
+  },
+  {
+    "code": "WELAND",
+    "name": "WELAND",
+    "lat": 42.217575,
+    "lon": -123.050948
+  },
+  {
+    "code": "WESTLZ",
+    "name": "WESTLZ",
+    "lat": 42.3218,
+    "lon": -122.941977
+  },
+  {
+    "code": "WIMER",
+    "name": "WIMER",
+    "lat": 42.54335,
+    "lon": -123.146098
+  },
+  {
+    "code": "WMS-OL",
+    "name": "WMM-OL",
+    "lat": 42.222232,
+    "lon": -123.245466
+  },
+  {
+    "code": "WOLFCK",
+    "name": "WOLFCK",
+    "lat": 42.694392,
+    "lon": -123.397345
+  },
+  {
+    "code": "WONDER",
+    "name": "WONDER",
+    "lat": 42.353529,
+    "lon": -123.55781
+  },
+  {
+    "code": "WOODRA",
+    "name": "WOODRA",
+    "lat": 42.223071,
+    "lon": -123.002545
+  },
+  {
+    "code": "YALECR",
+    "name": "YALECR",
+    "lat": 42.148452,
+    "lon": -122.953331
+  },
+  {
+    "code": "BELLA",
+    "name": "BELLA ERBA",
+    "lat": 42.198056,
+    "lon": -123.038333
+  },
+  {
+    "code": "COLVER",
+    "name": "Colver field",
+    "lat": 42.247197,
+    "lon": -122.799117
   }
 ]
