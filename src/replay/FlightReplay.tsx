@@ -94,6 +94,7 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen, windowS
         {showInfo && <Summary flight={flight} fixes={track.points.length} />}
       </div>
       <Viewport settings={settings} track={track} current={current} pilot={flight.gear?.model || 'Pilot'}
+        flightId={flight.flight.id}
         showInfo={showInfo} toggleInfo={toggleInfo} trailOnly={trailOnly}
         mode={roaming ? 'overview' : follow}
         toggleOverview={() => setRoaming(value => !value)}

@@ -11,13 +11,15 @@ See [`requirements.md`](./requirements.md) and [`DESIGN.md`](./DESIGN.md) for th
 ## Architecture
 
 ```
-Telegram bot  ──►  telegram.yml (poll)  ──►  commit igc/*.igc  ──►  build.yml  ──►  Vite SPA  ──►  GitHub Pages
-   (send .igc)                                                     CLI (cli/) parses igc/ → public/data/*.json
+Telegram (.igc, .wpt) → telegram.yml → igc/ and waypoints/catalog.json
+                                              ↓
+                                  build.yml → Vite SPA → GitHub Pages
 ```
 
-The committed `igc/` folder is the single source of truth.
+Flights come from the committed `igc/` folder. The permanent waypoint catalog
+lives in [`waypoints/catalog.json`](./waypoints/catalog.json).
 
-- `cli/telegram.ts` — polls the bot, downloads new `.igc` into `igc/`.
+- `cli/telegram.ts` — polls the bot, saves flight logs and merges waypoint uploads.
 - `cli/sync-drive.ts` — optional one-shot importer to pull existing logs out of a Drive folder into `igc/` (`npm run sync:drive`).
 - `cli/` — Node/TypeScript pipeline (IGC parse, ParaglidingEarth GeoJSON lookup, JSON output).
 - `src/shared/` — shared helpers and stats over already-resolved flights.
@@ -160,6 +162,38 @@ loads a track on demand for its preview or replay. Opening the 3D view
 loads locally hosted CesiumJS. Tile providers receive requests for the area
 in view on both maps.
 
+### Adding waypoints
+
+Send an **OziExplorer 1.1** `.wpt` document in **WGS 84** to the same Telegram
+bot you use for flight logs. The bot reports additions, merges and duplicates.
+It saves the parsed landmarks in `waypoints/catalog.json`, including ones that
+have no matching flights yet. Sending an updated file with the same name adds
+to the catalog. Telegram uploads need no filenames specific to a site.
+
+For a local import, copy the file into [`waypoints/`](./waypoints/) and restart
+the dev server. The data import step (`npm run data:local`) also saves these
+landmarks to the catalog.
+
+- Within **25 m**, overlapping markers merge even if the names differ.
+- From **25 m to 100 m**, the code, name or an alias must match. Matching
+  ignores capitalization, punctuation, accents and spaces.
+- Beyond **100 m**, even identical codes stay separate.
+
+The first position and code stay fixed. A descriptive name can replace a
+code-only label. Other distinct names and codes become aliases. The importer
+prefers matches with more shared labels, then the nearest location.
+
+The build matches waypoints within 10 km of any recorded fix, including
+flights that travel beyond the launch area.
+
+Matching flights show mint diamonds on the terrain by default. Zoom in for
+full names or out for short codes. Use **Display options → Map & trail →
+Waypoints** to hide them. The switch appears only on matching replays.
+
+The build publishes each matching flight's codes, descriptions and coordinates
+in `dist/waypoints/<takeoff-epoch-ms>.json`. Markers use ground height from
+the map. File altitudes do not change the flight track or telemetry.
+
 ### Cesium ion (optional)
 
 The default is Esri satellite imagery over [Re:Earth terrain](https://terrain.reearth.land/).
@@ -225,12 +259,14 @@ Run `npm test` for the ingestion, calculation, sorting and record tests.
 
 ## Capture (Telegram)
 
-Send a `.igc` as a document to your bot — even offline, Telegram queues it and
-uploads when the phone regains signal. A scheduled workflow does the rest:
+Send an `.igc` or `.wpt` document to your bot. The scheduled workflow handles both.
 
 1. `.github/workflows/telegram.yml` polls the bot (~every 10 min, or manual dispatch),
-   runs `npm run telegram:poll`, and commits new files into `igc/`.
-2. If it committed anything, it explicitly dispatches `build.yml` (via
+   runs `npm run telegram:poll`, and commits new flights and waypoint changes.
+2. The workflow confirms handled updates after saving changes to GitHub.
+   Invalid waypoint documents are skipped in full and reported in chat.
+   Failed downloads stay queued for the next poll.
+3. If it committed anything, it explicitly dispatches `build.yml` (via
    `gh workflow run`), which parses, builds, and deploys, then replies in the
    chat with the deploy result. (A plain `git push` with the default
    `GITHUB_TOKEN` would *not* trigger `build.yml`'s `on: push` — GitHub
@@ -241,7 +277,7 @@ uploads when the phone regains signal. A scheduled workflow does the rest:
 Required secrets (repo **and** local `.env`):
 
 - `TELEGRAM_BOT_TOKEN` — bot token from @BotFather.
-- `TELEGRAM_CHAT_ID` — the only chat the bot accepts `.igc` files from.
+- `TELEGRAM_CHAT_ID` — the only chat the bot accepts `.igc` and `.wpt` files from.
 
 Optional secret:
 
@@ -252,8 +288,7 @@ Optional secret:
   capture, commit, or build — the committed `igc/` file stays the source of
   truth for this repo. Leave the secret unset to skip mirroring entirely.
 
-The bot must use polling (no webhook set on it). The build reads only from the
-committed `igc/` folder — no Google Drive dependency.
+The bot uses polling. Only flights are mirrored to we-fly.cloud.
 
 ## Import from Google Drive (optional, one-shot)
 

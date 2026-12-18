@@ -40,6 +40,8 @@ The pipeline produces static JSON artifacts consumed by a read-only SPA.
 
 - Support `--drive` mode (Google Drive service account) and `--local` mode.
 - Process files independently; one bad file must not abort the run.
+- Accept OziExplorer 1.1 WGS 84 `.wpt` documents from the configured Telegram chat and retain landmarks across uploads and builds, including unmatched locations. Mirror only flight logs to we-fly.cloud.
+- Merge waypoints within 25 m, or within 100 m when a normalized name, code or alias matches. Preserve the original position and code, retain alternate labels and report additions, merges and duplicates.
 - Skip logs shorter than 1 minute as invalid.
 - Mark flights shorter than 8 minutes as `isSledder`.
 - Prevent known test-fixture paths from being ingested.
@@ -160,6 +162,7 @@ Exclude flights at SIV sites from personal records and Top 10 rankings for every
 - on-demand full-viewport 3D replay with free orbit, full-route view, keyboard playback and seeking, floating flight summary and telemetry bars, and a synchronized altitude and lift chart,
 - an initial paused view following the pilot with progressive imagery and terrain, configurable Chase (default) and Free camera modes, click-to-seek on the visible path and display-only GPS smoothing and terrain corrections,
 - a five-minute trail by default with a Full option extending back to takeoff, keyboard shortcuts for Trail only and Display options and a reset for saved Chase preferences,
+- optional terrain markers in 3D replay for OziExplorer 1.1 WGS 84 waypoints within 10 km of any recorded fix, with distance-based labels and a visibility switch,
 - a flat satellite preview in expanded rows with a direct link to the full-page 3D map and interactive chart, optional browser fullscreen, a configurable trail-only view and a collapsible mobile timeline,
 - local takeoff dates and flight times with time zone in expanded details,
 - exclusive upper duration limits and an optional SIV exclusion for links from records.
@@ -179,7 +182,7 @@ Exclude flights at SIV sites from personal records and Top 10 rankings for every
 ## 6. CI/CD Requirements
 
 - GitHub Actions must run data generation and SPA build on push/manual dispatch.
-- Workflow must commit updated `public/data/flights.json` and `public/data/sites.json` when changed.
+- Workflow must commit updated `public/data/flights.json`, `public/data/sites.json` and `waypoints/catalog.json` when changed. Telegram capture must persist changes before acknowledging uploads.
 - Required secrets:
   - `GDRIVE_SERVICE_ACCOUNT`
   - `GDRIVE_FOLDER_ID`

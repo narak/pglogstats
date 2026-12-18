@@ -66,6 +66,7 @@ define the palette, type and gradients for every route, including Recharts.
 - In Chase, let the marker circle around a moving thermal center. Default to a 150 m pan radius and a 60 s centered average. Tighten the radius as the pilot zooms in and allow direct tracking with panning off.
 - Draw the path, marker, curtain and shadow from the same time-indexed display geometry. Keep the 40,000-vertex path budget across sections and prioritize detail nearest the camera. The chart, statistics and 2D preview always use the screened recordings.
 - Start with Trail only enabled and 5 min selected. Keep the future route hidden until the pilot turns off Trail only. The trail, curtain and shadow share a duration, with Full extending back to takeoff. Keep playback controls visible when collapsing the timeline.
+- Show nearby waypoints as mint diamonds anchored to terrain. Favor full names up close and short codes farther away. Reserve space for the pilot and suppress overlapping labels. Offer the Waypoints switch only for flights with matches.
 - Keep keyboard commands local to replay and preserve native form controls. Preserve the camera and playback position across browser fullscreen changes.
 - Multi-select filters (checkbox dropdown pattern) for mobile usability.
 - Active filters shown as removable chips.
@@ -101,6 +102,10 @@ define the palette, type and gradients for every route, including Recharts.
   truth for the build. Flight dedup is by takeoff timestamp in `cli/index.ts`, so
   re-capturing the same log is idempotent. Google Drive is not a build dependency;
   `npm run sync:drive` is only a manual importer for pulling old logs into `igc/`.
+- The Telegram poller and local import share the waypoint matcher. Keep the permanent
+  catalog in `waypoints/catalog.json`, retain alternate labels there, and publish
+  only matching primary labels and coordinates to replay. In CI, acknowledge
+  Telegram updates after the capture commit reaches the remote.
 
 ---
 

@@ -9,6 +9,7 @@ type Scene = Awaited<ReturnType<typeof openScene>>;
 
 interface Props extends Pick<AppData, 'windowSeconds' | 'setWindowSeconds'> {
   settings: RefObject<HTMLDialogElement>;
+  flightId: string;
   track: Track;
   current: Sample;
   pilot: string;
@@ -24,7 +25,7 @@ interface Props extends Pick<AppData, 'windowSeconds' | 'setWindowSeconds'> {
   toggleFullscreen: () => void;
 }
 
-export function Viewport({ settings, track, current, pilot, fullscreen, toggleFullscreen, mode,
+export function Viewport({ settings, flightId, track, current, pilot, fullscreen, toggleFullscreen, mode,
   speed, seekId, seek, toggleOverview, windowSeconds, setWindowSeconds, showInfo, toggleInfo, trailOnly }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
@@ -34,20 +35,22 @@ export function Viewport({ settings, track, current, pilot, fullscreen, toggleFu
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState('');
   const [warning, setWarning] = useState('');
+  const waypointUrl = __WAYPOINT_IDS__.includes(flightId)
+    ? `${import.meta.env.BASE_URL}waypoints/${Date.parse(flightId)}.json` : undefined;
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     openScene(host.current!, label.current!, track, signal, message => {
       if (!signal.aborted) setWarning(message);
-    }, setStatus, seek).then(result => {
+    }, setStatus, seek, waypointUrl).then(result => {
       if (!signal.aborted) setScene(result);
     }).catch(() => {
       if (!signal.aborted) setFailed(true);
       controller.abort();
     });
     return () => controller.abort();
-  }, [track, attempt, seek]);
+  }, [track, attempt, seek, waypointUrl]);
 
   useEffect(() => {
     scene?.configure(options);
@@ -104,6 +107,7 @@ export function Viewport({ settings, track, current, pilot, fullscreen, toggleFu
       </div>}
     </div>
     <DisplayOptions dialog={settings} options={options} setOptions={setOptions}
+      hasWaypoints={!!waypointUrl}
       windowSeconds={windowSeconds} setWindowSeconds={setWindowSeconds} speed={speed} setChase={scene?.setChase}
       status={status || (failed ? 'Unavailable' : 'Loading Cesium…')} warning={warning} />
   </>;

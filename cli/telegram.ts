@@ -1,24 +1,12 @@
-// Telegram capture CLI (offline-friendly ingestion).
-//
-//   tsx cli/telegram.ts        poll the bot for new .igc documents
-//
-// Flow: read pending updates via getUpdates, accept .igc documents sent from
-// the allowed chat only, download each into ./igc, then confirm the updates so
-// they are not re-processed. The caller (GitHub Action) commits any new files
-// in ./igc, which triggers the build. Dedup of flights happens downstream in
-// cli/index.ts (by takeoff timestamp), so re-saving the same .igc is safe.
-//
-// Each newly-saved file is also mirrored to we-fly.cloud (best-effort) if
-// WE_FLY_CLOUD is set. A mirror failure is logged but never blocks the local
-// capture — the committed igc/ file is the source of truth for this repo.
+// Telegram capture accepts flight logs and OziExplorer waypoints from one chat.
+// CI defers acknowledgment until the files have been pushed to the repository.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
+import { parseWaypoints, updateWaypointCatalog, WaypointFormatError } from './waypoints';
 
 dotenv.config();
-
-const IGC_DIR = path.resolve('igc');
 
 interface TgDocument {
   file_id: string;
@@ -58,15 +46,14 @@ async function tgApi<T>(
   return json.result as T;
 }
 
-/** Sanitize an incoming file name into a safe, .igc-suffixed basename. */
-function safeIgcName(raw: string | undefined, fallback: string): string {
+function safeDocumentName(raw: string | undefined, fallback: string, suffix: string): string {
   const base = path.basename((raw ?? '').trim());
   const cleaned = base.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '');
   const name = cleaned || fallback;
-  return /\.igc$/i.test(name) ? name : `${name}.igc`;
+  return name.toLowerCase().endsWith(suffix) ? name : name + suffix;
 }
 
-async function downloadIgc(token: string, doc: TgDocument): Promise<string> {
+async function downloadDocument(token: string, doc: TgDocument): Promise<string> {
   const file = await tgApi<{ file_path: string }>(token, 'getFile', {
     file_id: doc.file_id,
   });
@@ -110,10 +97,13 @@ export async function uploadToWeFly(apiKey: string, name: string, content: strin
   return json.data;
 }
 
-async function main(): Promise<void> {
-  const token = requireEnv('TELEGRAM_BOT_TOKEN');
-  const allowedChatId = requireEnv('TELEGRAM_CHAT_ID');
-  const weFlyKey = process.env.WE_FLY_CLOUD;
+interface Receipt {
+  offset: number | null;
+  reply: string;
+}
+
+export async function captureTelegram(token: string, allowedChatId: string, weFlyKey?: string,
+  root = process.cwd()): Promise<Receipt> {
   if (!weFlyKey) {
     console.log('[we-fly] WE_FLY_CLOUD not set; skipping we-fly.cloud mirror.');
   }
@@ -125,9 +115,11 @@ async function main(): Promise<void> {
   updates.sort((a, b) => a.update_id - b.update_id);
   console.log(`[telegram] Fetched ${updates.length} pending update(s).`);
 
-  fs.mkdirSync(IGC_DIR, { recursive: true });
+  const igcDir = path.join(root, 'igc');
+  fs.mkdirSync(igcDir, { recursive: true });
 
   const saved: string[] = [];
+  const replies: string[] = [];
   // Advance the confirmation offset only past updates we fully handled, so a
   // transient download failure retries on the next poll instead of being lost.
   let confirmUpToId: number | null = null;
@@ -138,9 +130,9 @@ async function main(): Promise<void> {
     // acknowledged (confirmed) and ignored.
     const fromAllowed = msg?.chat && String(msg.chat.id) === allowedChatId;
     const doc = msg?.document;
-    const isIgc = doc && /\.igc$/i.test(doc.file_name ?? '');
+    const extension = path.extname(doc?.file_name?.trim() ?? '').toLowerCase();
 
-    if (!fromAllowed || !doc || !isIgc) {
+    if (!fromAllowed || !doc || (extension !== '.igc' && extension !== '.wpt')) {
       if (msg && !fromAllowed) {
         console.warn(`[telegram] Ignoring message from unauthorized chat ${msg.chat?.id}.`);
       }
@@ -149,9 +141,26 @@ async function main(): Promise<void> {
     }
 
     try {
-      const name = safeIgcName(doc.file_name, `flight-${msg?.date ?? doc.file_unique_id}`);
-      const content = await downloadIgc(token, doc);
-      fs.writeFileSync(path.join(IGC_DIR, name), content);
+      const name = safeDocumentName(doc.file_name, `upload-${msg?.date ?? doc.file_unique_id}`, extension);
+      const content = await downloadDocument(token, doc);
+      if (extension === '.wpt') {
+        // Parse the entire document before changing the catalog. An invalid
+        // upload must not block subsequent documents in the same poll.
+        try {
+          const points = parseWaypoints(content, name);
+          const stats = updateWaypointCatalog(path.join(root, 'waypoints'), points);
+          const summary = `${name} — ${stats.added} added, ${stats.merged} merged, ${stats.duplicates} duplicates. ${stats.total} waypoints saved.`;
+          replies.push(`📍 ${summary}`);
+          console.log(`[telegram] ${summary}`);
+        } catch (err) {
+          if (!(err instanceof WaypointFormatError)) throw err;
+          console.warn(`[telegram] Skipped waypoint file. ${err.message}`);
+          replies.push(`⚠️ Skipped waypoint file. ${err.message}`);
+        }
+        confirmUpToId = update.update_id;
+        continue;
+      }
+      fs.writeFileSync(path.join(igcDir, name), content);
       saved.push(name);
       console.log(`[telegram] Saved igc/${name}`);
       confirmUpToId = update.update_id;
@@ -174,21 +183,29 @@ async function main(): Promise<void> {
     }
   }
 
-  // Confirm handled updates so they are not returned again.
-  if (confirmUpToId != null) {
-    await tgApi(token, 'getUpdates', { offset: confirmUpToId + 1, timeout: 0 });
-    console.log(`[telegram] Confirmed updates up to ${confirmUpToId}.`);
-  }
+  if (saved.length) replies.unshift(`📥 Received ${saved.length} flight log(s) — ${saved.join(', ')}`);
+  return { offset: confirmUpToId == null ? null : confirmUpToId + 1, reply: replies.join('\n').slice(0, 4000) };
+}
 
-  if (saved.length > 0) {
-    const text = [
-      `📥 Received ${saved.length} flight log(s): ${saved.join(', ')}`,
-      `⏳ Build queued — the site will update shortly.`,
-    ].join('\n');
-    await tgApi(token, 'sendMessage', { chat_id: allowedChatId, text });
-  }
+export async function confirmTelegram(token: string, allowedChatId: string, { offset, reply }: Receipt) {
+  if (offset == null) return;
+  await tgApi(token, 'getUpdates', { offset, timeout: 0 });
+  console.log(`[telegram] Confirmed updates up to ${offset - 1}.`);
+  if (reply) await tgApi(token, 'sendMessage', { chat_id: allowedChatId, text: reply });
+}
 
-  console.log(`[telegram] Done. new=${saved.length}.`);
+async function main(): Promise<void> {
+  const token = requireEnv('TELEGRAM_BOT_TOKEN');
+  const chat = requireEnv('TELEGRAM_CHAT_ID');
+  const [mode, file] = process.argv.slice(2);
+  if (mode === '--confirm' && file) {
+    await confirmTelegram(token, chat, JSON.parse(fs.readFileSync(file, 'utf8')));
+    return;
+  }
+  if (mode && (mode !== '--defer-confirm' || !file)) throw new Error('Expected --defer-confirm FILE or --confirm FILE');
+  const receipt = await captureTelegram(token, chat, process.env.WE_FLY_CLOUD);
+  if (mode === '--defer-confirm') fs.writeFileSync(file, JSON.stringify(receipt));
+  else await confirmTelegram(token, chat, receipt);
 }
 
 // Only run when invoked directly (`tsx cli/telegram.ts`), not when other

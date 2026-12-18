@@ -12,6 +12,7 @@ export const toggles = {
   contours: '100 m contours',
   atmosphere: 'Atmosphere',
   pilotLabel: 'Pilot label',
+  waypoints: 'Waypoints',
 };
 
 export const defaults = {
@@ -27,6 +28,7 @@ export const defaults = {
   contours: false,
   atmosphere: true,
   pilotLabel: true,
+  waypoints: true,
 };
 export type Settings = typeof defaults;
 

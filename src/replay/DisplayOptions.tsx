@@ -8,6 +8,7 @@ import { toggles, type Settings } from './sceneTypes';
 interface Props extends Pick<AppData, 'windowSeconds' | 'setWindowSeconds'> {
   dialog: RefObject<HTMLDialogElement>;
   options: Settings;
+  hasWaypoints: boolean;
   setOptions: (options: Settings) => void;
   speed: number;
   setChase?: (value: ChaseSettings) => void;
@@ -18,7 +19,7 @@ interface Props extends Pick<AppData, 'windowSeconds' | 'setWindowSeconds'> {
 const tabs = ['Map & trail', 'Chase camera'];
 
 export const DisplayOptions = memo(function DisplayOptions({
-  dialog, options, setOptions, windowSeconds, setWindowSeconds, speed, setChase, status, warning,
+  dialog, options, setOptions, hasWaypoints, windowSeconds, setWindowSeconds, speed, setChase, status, warning,
 }: Props) {
   const [tab, setTab] = useState(0);
 
@@ -91,6 +92,7 @@ export const DisplayOptions = memo(function DisplayOptions({
             </select>
           </label>
           {switches('lighting', 'contours', 'atmosphere')}
+          {hasWaypoints && switches('waypoints')}
         </section>
       </div>
       <section className="path-options">

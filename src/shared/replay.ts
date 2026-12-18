@@ -2,6 +2,7 @@ import { haversineKm } from './domain';
 import type { RateWindow } from './types';
 
 export type TrackRow = [seconds: number, lat: number, lon: number, altitude: number];
+export type Waypoint = { code: string; name: string; lat: number; lon: number };
 export type Position = { t: number; lat: number; lng: number; alt: number };
 export type TrackPoint = Position & { distance: number };
 export type Track = ReturnType<typeof prepareTrack>;

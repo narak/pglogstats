@@ -16,6 +16,7 @@ import type { IgcSource } from './drive';
 import { IgcParseError, parseIgc, type ParsedFlight } from './igc';
 import { isSivSite, localSite, lookupNearestParaglidingSite } from './site-lookup';
 import { isIgnoredGearHint, matchGearCatalog } from './gear-catalog';
+import { updateWaypointCatalog } from './waypoints';
 import type { Flight, Gear, Site } from '../src/shared/types';
 
 dotenv.config();
@@ -329,6 +330,8 @@ async function main(): Promise<void> {
   fs.mkdirSync(args.outDir, { recursive: true });
   fs.writeFileSync(flightsFile, JSON.stringify(allFlights, null, 2));
   fs.writeFileSync(sitesFile, JSON.stringify(allSites, null, 2));
+  const { total } = updateWaypointCatalog('waypoints');
+  console.log(`Waypoint catalog contains ${total} landmarks.`);
 
   console.log(
     `Wrote ${allFlights.length} flight(s) (${newFlights.length} new, ${reprocessed} reprocessed, ${duplicates} duplicates, ${failed} failed).`,

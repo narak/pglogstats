@@ -1,0 +1,416 @@
+[
+  {
+    "code": "AJFP",
+    "name": "Andy Jackson Flight Park",
+    "lat": 34.193139,
+    "lon": -117.323845
+  },
+  {
+    "code": "ALTERN",
+    "name": "Altenator",
+    "lat": 34.501307,
+    "lon": -119.728343
+  },
+  {
+    "code": "ANTFRM",
+    "name": "Antenna Farm",
+    "lat": 34.466087,
+    "lon": -119.677847
+  },
+  {
+    "code": "ARIDO",
+    "name": "Monte Arido",
+    "lat": 34.539111,
+    "lon": -119.466756
+  },
+  {
+    "code": "BALD",
+    "name": "Bald Mountain",
+    "lat": 34.530961,
+    "lon": -120.09125
+  },
+  {
+    "code": "BCAST",
+    "name": "Broadcast Peak",
+    "lat": 34.525031,
+    "lon": -119.959078
+  },
+  {
+    "code": "BIGP",
+    "name": "Big Pine Mountain",
+    "lat": 34.697006,
+    "lon": -119.654756
+  },
+  {
+    "code": "BOYDS",
+    "name": "Boyds",
+    "lat": 34.459384,
+    "lon": -119.122315
+  },
+  {
+    "code": "CAMPK",
+    "name": "Camuesa Peak",
+    "lat": 34.546781,
+    "lon": -119.691567
+  },
+  {
+    "code": "CAMTN",
+    "name": "Cachuma Mountain",
+    "lat": 34.725886,
+    "lon": -119.900747
+  },
+  {
+    "code": "CASTLE",
+    "name": "Castle Ridge",
+    "lat": 34.463543,
+    "lon": -119.57008
+  },
+  {
+    "code": "CATHDL",
+    "name": "Cathedral",
+    "lat": 34.482907,
+    "lon": -119.714658
+  },
+  {
+    "code": "DRYLKR",
+    "name": "Dry Lakes Ridge",
+    "lat": 34.542931,
+    "lon": -119.268336
+  },
+  {
+    "code": "EBEACH",
+    "name": "East Beach",
+    "lat": 34.415581,
+    "lon": -119.675648
+  },
+  {
+    "code": "EJBOWL",
+    "name": "EJ Bowl",
+    "lat": 34.494406,
+    "lon": -119.703032
+  },
+  {
+    "code": "ELCAP",
+    "name": "El Capitan",
+    "lat": 34.458493,
+    "lon": -120.023032
+  },
+  {
+    "code": "ELINGS",
+    "name": "Elings",
+    "lat": 34.409189,
+    "lon": -119.735124
+  },
+  {
+    "code": "FIG",
+    "name": "Figueroa Mountain",
+    "lat": 34.743033,
+    "lon": -119.9851
+  },
+  {
+    "code": "FILMO",
+    "name": "Fillmore",
+    "lat": 34.395264,
+    "lon": -118.913967
+  },
+  {
+    "code": "GAVI",
+    "name": "Gaviota",
+    "lat": 34.471191,
+    "lon": -120.214574
+  },
+  {
+    "code": "GRASS",
+    "name": "Grass Mountain",
+    "lat": 34.762208,
+    "lon": -120.041997
+  },
+  {
+    "code": "HAPPY",
+    "name": "Happy Canyon",
+    "lat": 34.679153,
+    "lon": -119.921069
+  },
+  {
+    "code": "HINES",
+    "name": "Hines Peak",
+    "lat": 34.510214,
+    "lon": -119.075767
+  },
+  {
+    "code": "IZAPK",
+    "name": "Santa Ynez Peak",
+    "lat": 34.526753,
+    "lon": -119.978494
+  },
+  {
+    "code": "JAMLK",
+    "name": "Jameson Lake",
+    "lat": 34.489986,
+    "lon": -119.502975
+  },
+  {
+    "code": "LACON",
+    "name": "La Conchita",
+    "lat": 34.366429,
+    "lon": -119.448565
+  },
+  {
+    "code": "LACUMB",
+    "name": "LA Cumbre",
+    "lat": 34.494905,
+    "lon": -119.713457
+  },
+  {
+    "code": "LOMAA",
+    "name": "Loma Alta",
+    "lat": 34.580811,
+    "lon": -119.829522
+  },
+  {
+    "code": "LPINE",
+    "name": "Little Pine Mountain",
+    "lat": 34.600011,
+    "lon": -119.738969
+  },
+  {
+    "code": "MAGICM",
+    "name": "Magic Mountain",
+    "lat": 34.423936,
+    "lon": -118.597556
+  },
+  {
+    "code": "MCKIN",
+    "name": "McKinley Mountain",
+    "lat": 34.702225,
+    "lon": -119.845528
+  },
+  {
+    "code": "MNTCTO",
+    "name": "Monticito Peak",
+    "lat": 34.470965,
+    "lon": -119.639264
+  },
+  {
+    "code": "MOUTH",
+    "name": "Lizards Mouth",
+    "lat": 34.502222,
+    "lon": -119.867836
+  },
+  {
+    "code": "NONAME",
+    "name": "No Name",
+    "lat": 34.497532,
+    "lon": -119.751139
+  },
+  {
+    "code": "NOONPK",
+    "name": "Noon Peak",
+    "lat": 34.461439,
+    "lon": -119.473724
+  },
+  {
+    "code": "NORDPK",
+    "name": "Nordoff Peak",
+    "lat": 34.49805,
+    "lon": -119.242113
+  },
+  {
+    "code": "OAT",
+    "name": "Oat Mountain",
+    "lat": 34.439397,
+    "lon": -118.901267
+  },
+  {
+    "code": "OLDMM",
+    "name": "Old Man Mountain",
+    "lat": 34.516853,
+    "lon": -119.453158
+  },
+  {
+    "code": "PADARO",
+    "name": "Padaro Beach",
+    "lat": 34.409226,
+    "lon": -119.552492
+  },
+  {
+    "code": "PARKRS",
+    "name": "Parkers",
+    "lat": 34.462301,
+    "lon": -119.66879
+  },
+  {
+    "code": "PARMA",
+    "name": "Parma Park",
+    "lat": 34.447464,
+    "lon": -119.687633
+  },
+  {
+    "code": "PINE",
+    "name": "Pine Mountain",
+    "lat": 34.635725,
+    "lon": -119.305753
+  },
+  {
+    "code": "PLOW",
+    "name": "Plowshare",
+    "lat": 35.049906,
+    "lon": -120.040975
+  },
+  {
+    "code": "PTDCAV",
+    "name": "Painted Cave",
+    "lat": 34.505653,
+    "lon": -119.79286
+  },
+  {
+    "code": "PWRLNS",
+    "name": "Powerlines Carp",
+    "lat": 34.465734,
+    "lon": -119.494358
+  },
+  {
+    "code": "PYRAMD",
+    "name": "Pyramid",
+    "lat": 34.485141,
+    "lon": -119.257228
+  },
+  {
+    "code": "REFUGE",
+    "name": "Refugio",
+    "lat": 34.463377,
+    "lon": -120.070136
+  },
+  {
+    "code": "ROBINS",
+    "name": "Robins LZ",
+    "lat": 34.465883,
+    "lon": -119.728201
+  },
+  {
+    "code": "ROMERO",
+    "name": "Romero Roadcut",
+    "lat": 34.465294,
+    "lon": -119.601469
+  },
+  {
+    "code": "RR",
+    "name": "Roberts Roust",
+    "lat": 34.480783,
+    "lon": -119.694972
+  },
+  {
+    "code": "SAGE",
+    "name": "Sage Hill",
+    "lat": 34.556592,
+    "lon": -119.797908
+  },
+  {
+    "code": "SEBOWL",
+    "name": "Southeast Bowl",
+    "lat": 34.543989,
+    "lon": -119.741142
+  },
+  {
+    "code": "SHADOW",
+    "name": "Shadow",
+    "lat": 34.471504,
+    "lon": -119.653115
+  },
+  {
+    "code": "SISTER",
+    "name": "Three Sisters",
+    "lat": 34.605231,
+    "lon": -119.463425
+  },
+  {
+    "code": "SKYPRT",
+    "name": "Skyport Eliminator",
+    "lat": 34.481076,
+    "lon": -119.684509
+  },
+  {
+    "code": "SNWDAD",
+    "name": "Snowballs Daddy",
+    "lat": 34.46528,
+    "lon": -119.513447
+  },
+  {
+    "code": "SPPEAK",
+    "name": "Santa Paula Peak",
+    "lat": 34.440319,
+    "lon": -119.009579
+  },
+  {
+    "code": "SULPH",
+    "name": "Sulphur Mountain",
+    "lat": 34.409617,
+    "lon": -119.203531
+  },
+  {
+    "code": "THE-T",
+    "name": "The T",
+    "lat": 34.457777,
+    "lon": -119.766789
+  },
+  {
+    "code": "THERMF",
+    "name": "Thermal Factory",
+    "lat": 34.475973,
+    "lon": -119.676334
+  },
+  {
+    "code": "THORN",
+    "name": "Thorn Point",
+    "lat": 34.606322,
+    "lon": -119.127606
+  },
+  {
+    "code": "TOPATO",
+    "name": "Topa Topa Bluffs",
+    "lat": 34.487284,
+    "lon": -119.103858
+  },
+  {
+    "code": "TWNPKS",
+    "name": "Twin Peaks",
+    "lat": 34.481066,
+    "lon": -119.178238
+  },
+  {
+    "code": "VIOLA",
+    "name": "Viola Fields",
+    "lat": 34.386466,
+    "lon": -119.496461
+  },
+  {
+    "code": "VOR",
+    "name": "Very high freq Omnidirectional Range",
+    "lat": 34.501952,
+    "lon": -119.768586
+  },
+  {
+    "code": "WBOWL",
+    "name": "West Bowl",
+    "lat": 34.48581,
+    "lon": -119.739671
+  },
+  {
+    "code": "WHTLDG",
+    "name": "Whiteledge",
+    "lat": 34.469902,
+    "lon": -119.39192
+  },
+  {
+    "code": "TORO",
+    "name": "TORO",
+    "lat": 34.427685,
+    "lon": -119.551944
+  },
+  {
+    "code": "TTIT",
+    "name": "Tunnel Tit",
+    "lat": 34.477204,
+    "lon": -119.697422
+  }
+]

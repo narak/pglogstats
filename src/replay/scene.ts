@@ -1,11 +1,12 @@
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import type { Cartesian3, Viewer, ImageryLayer, TerrainProvider } from 'cesium';
-import type { Sample, Track, TrackPoint } from '../shared/replay';
+import type { Sample, Track, TrackPoint, Waypoint } from '../shared/replay';
 import { createCesiumPath } from './path';
 import { createCesiumGroundTrack } from './ground';
 import { defaultReplaySpeed, defaults, replayFrameRate, type CameraMode, type Cesium, type Settings } from './sceneTypes';
 import { aboveTerrain, displayFixes, smoothTrack, type Floor } from '../shared/visualTrack';
 import { createReplayCamera } from './camera';
+import { createWaypointLayer } from './waypoints';
 
 async function terrain(C: Cesium) {
   const options = { requestVertexNormals: true };
@@ -43,7 +44,7 @@ async function sampleFloor(C: Cesium, provider: TerrainProvider, points: TrackPo
 
 export async function openScene(host: HTMLElement, label: HTMLElement, track: Track,
   signal: AbortSignal, notify: (message: string) => void, status: (message: string) => void,
-  seek: (time: number) => void) {
+  seek: (time: number) => void, waypointUrl?: string) {
   const base = new URL(import.meta.env.BASE_URL + 'cesium/', document.baseURI).href;
   Object.assign(window, { CESIUM_BASE_URL: base });
   const C: Cesium = await import(/* @vite-ignore */ base + 'index.js');
@@ -66,14 +67,14 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
   const controls = createControls(C, viewer, track, label, signal, seek);
   let imagery: ImageryLayer | undefined;
   let settings = defaults;
-  let terrainName = 'Loading terrain…', terrainWarning = '', imageryWarning = '';
+  let terrainName = 'Loading terrain…', terrainWarning = '', imageryWarning = '', waypointWarning = '';
 
   function showLayers() {
     streets.show = settings.surface === 'streets' || (settings.surface === 'satellite' && !imagery);
     if (imagery) imagery.show = settings.surface === 'satellite';
     const surface = streets.show ? 'Streets' : imagery?.show ? 'Satellite' : 'Relief';
     status(surface + ' · ' + terrainName);
-    notify([terrainWarning, settings.surface === 'satellite' && imageryWarning].filter(Boolean).join(' '));
+    notify([terrainWarning, settings.surface === 'satellite' && imageryWarning, waypointWarning].filter(Boolean).join(' '));
     viewer.scene.requestRender();
   }
 
@@ -81,6 +82,18 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
   // preserving camera input, playback time and any layer selection.
   controls.configure(settings);
   showLayers();
+  if (waypointUrl) {
+    void fetch(waypointUrl, { signal }).then(response => {
+      if (!response.ok) throw new Error('Missing waypoints');
+      return response.json();
+    }).then(points => {
+      if (!signal.aborted) controls.setWaypoints(points);
+    }).catch(() => {
+      if (signal.aborted) return;
+      waypointWarning = 'Waypoints unavailable.';
+      showLayers();
+    });
+  }
   void terrain(C).then(ground => {
     if (signal.aborted) return;
     terrainName = ground.name;
@@ -135,6 +148,7 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
   const smooth = smoothTrack(raw);
   const path = createCesiumPath(C, scene, raw, amber);
   const trail = createCesiumGroundTrack(C, scene, raw, amber);
+  let waypoints: ReturnType<typeof createWaypointLayer> | undefined;
   const orbit = createReplayCamera(C, viewer, smooth, path.positionAt, signal, (x, y, slop) => {
     const time = path.timeAtPixel(x, y, slop);
     if (time !== undefined) seek(time - track.start);
@@ -195,6 +209,7 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
       redraw = false;
     }
     settling = !!orbit.update(target, time, mode, speed, seekId);
+    waypoints?.update(target, settings.waypoints);
   });
   scene.postRender.addEventListener(() => {
     const xy = C.SceneTransforms.worldToWindowCoordinates(scene, target);
@@ -207,6 +222,10 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
     points: smooth,
     zoom: orbit.zoom,
     setChase: orbit.setChase,
+    setWaypoints(points: Waypoint[]) {
+      waypoints = createWaypointLayer(C, scene, points, theme);
+      scene.requestRender();
+    },
     setFloor(next: Floor) {
       floor = next;
       corrected = undefined;
