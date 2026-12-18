@@ -46,11 +46,11 @@ expanded row with the filters and sort order intact. Flights without a matching
 recording retain their summary.
 
 The viewer starts paused at takeoff with **32×** playback selected.
-**Trail only** starts on with **Full**
-length, so the path grows from takeoff as you play or seek. Press **T** or
-use the trail button beside the keyboard icon to reveal the entire route.
-**Display options → Trail length** also offers durations from 10 seconds to
-5 minutes. The ground shadow and altitude curtain share this setting.
+**Trail only** starts on and shows the last **5 minutes** of flight.
+Under **Display options → Trail length**, choose a shorter trail or select
+**Full** to show the path from takeoff to the pilot. The ground shadow and
+altitude curtain share this setting. Press **T** or use the trail button
+beside the keyboard icon to reveal the entire route.
 
 The camera follows the pilot from the moment the replay opens. The
 highlighted **Follow pilot** crosshair on the right shows that tracking

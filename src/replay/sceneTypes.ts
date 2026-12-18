@@ -17,7 +17,7 @@ export const toggles = {
 export const defaults = {
   surface: 'satellite',
   scale: 1,
-  trailSeconds: Infinity,
+  trailSeconds: 300,
   smooth: true,
   floor: true,
   adaptiveDensity: true,

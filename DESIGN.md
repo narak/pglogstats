@@ -65,7 +65,7 @@ define the palette, type and gradients for every route, including Recharts.
 - Separate Map & trail and Chase camera controls into tabs. Keep the tabs and close button visible on short screens. Allow the pilot to tune panning, turn speed, threshold, smoothing, heading window, minimum movement and straightness without restarting replay.
 - In Chase, let the marker circle around a moving thermal center. Default to a 150 m pan radius and a 60 s centered average. Tighten the radius as the pilot zooms in and allow direct tracking with panning off.
 - Draw the path, marker, curtain and shadow from the same time-indexed display geometry. Keep the 40,000-vertex path budget across sections and prioritize detail nearest the camera. The chart, statistics and 2D preview always use the screened recordings.
-- Start with Trail only enabled and Full length selected. Keep the future route hidden until the pilot turns off Trail only. The trail, curtain and shadow share a duration, with Full extending back to takeoff. Keep playback controls visible when collapsing the timeline.
+- Start with Trail only enabled and 5 min selected. Keep the future route hidden until the pilot turns off Trail only. The trail, curtain and shadow share a duration, with Full extending back to takeoff. Keep playback controls visible when collapsing the timeline.
 - Keep keyboard commands local to replay and preserve native form controls. Preserve the camera and playback position across browser fullscreen changes.
 - Multi-select filters (checkbox dropdown pattern) for mobile usability.
 - Active filters shown as removable chips.
