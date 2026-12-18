@@ -4,7 +4,7 @@ import { parseIgc } from '../cli/igc';
 import { projectPreview } from '../src/shared/preview';
 import { trackRows } from '../cli/replay';
 import { cesiumPathSamples } from '../src/shared/visualTrack';
-import { clock, prepareTrack, sample, segment } from '../src/shared/replay';
+import { clock, prepareTrack, sample, segment, withLiftWindow } from '../src/shared/replay';
 
 test('replay uses screened fixes, skips duplicate times and excludes IGC headers across midnight', () => {
   const { fixes } = parseIgc([
@@ -20,7 +20,7 @@ test('replay uses screened fixes, skips duplicate times and excludes IGC headers
 });
 
 test('time interpolation, heading and motion are stable at both ends and across the date line', () => {
-  const track = prepareTrack([[0, 0, 179.999, 100], [10, 0, -179.999, 115]]);
+  const track = withLiftWindow(prepareTrack([[0, 0, 179.999, 100], [10, 0, -179.999, 115]]), 10);
   assert.equal(sample(track, -1).alt, 100);
   assert.equal(sample(track, 100).alt, 115);
   const p = sample(track, 5);
@@ -30,6 +30,30 @@ test('time interpolation, heading and motion are stable at both ends and across 
   assert.equal(p.climb, 1.5);
   assert.ok(Math.abs(p.speed - 80.06) < 0.01);
   assert.equal(clock(8120.9), '02:15:20');
+});
+
+test('lift windows average altitude over elapsed time and align the curve and cursor at midpoints', () => {
+  const track = prepareTrack([[0, 0, 0, 100], [5, 0, 0, 120], [10, 0, 0, 100], [15, 0, 0, 120]]);
+  const short = withLiftWindow(track, 5);
+  const long = withLiftWindow(track, 10);
+  assert.equal(sample(short, 2.5).climb, 4);
+  assert.equal(sample(short, 5).climb, 0);
+  assert.equal(sample(short, 7.5).climb, -4);
+  assert.equal(sample(long, 7.5).climb, 0);
+  assert.equal(sample(long, 7.5).alt, sample(short, 7.5).alt);
+  assert.equal(long.points, track.points);
+});
+
+test('lift uses actual fix spacing, holds edge averages and handles flights shorter than the window', () => {
+  const track = prepareTrack([[3, 0, 0, 100], [6, 0, 0, 118], [15, 0, 0, 124], [18, 0, 0, 106]]);
+  const replay = withLiftWindow(track, 10);
+  assert.deepEqual(replay.lift, [
+    { t: 3, climb: 2 }, { t: 9, climb: 2 }, { t: 12, climb: -1 }, { t: 18, climb: -1 },
+  ]);
+  const whole = withLiftWindow(track, 60);
+  assert.equal(whole.window, 15);
+  assert.equal(sample(whole, 0).climb, 0.4);
+  assert.equal(sample(whole, 15).climb, 0.4);
 });
 
 test('stationary fixes and recording gaps stay intact when smoothing the 3D track', () => {

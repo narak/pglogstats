@@ -2,12 +2,14 @@ import type { BoundingSphere, Cartesian3, Polyline, PolylineCollection, Scene } 
 import { segment, type TrackPoint, type Position } from '../shared/replay';
 import { cesiumPathSamples, clamp, MAX_VERTICES, SECTION_SIZE, subdivisions } from '../shared/visualTrack';
 import type { Cesium } from './sceneTypes';
+import { clipTrail } from '../shared/trail';
 
 export type PathSection = { samples: Position[]; positions: Cartesian3[] };
 type Section = {
   first: number;
   last: number;
   line: Polyline;
+  corners: number[];
   fixes: Cartesian3[];
   bounds: BoundingSphere;
   spacing?: number;
@@ -20,6 +22,7 @@ type Section = {
 export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], color: string) {
   let points = source;
   const sections: Section[] = [];
+  let visibleStart = points[0].t, visibleEnd = points[points.length - 1].t;
   let scale: number, adaptive: boolean, lastCamera: Cartesian3 | undefined;
   let collection!: PolylineCollection;
   for (let first = 0; first < points.length - 1; first += SECTION_SIZE) {
@@ -27,14 +30,31 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
     if (sections.length % 4 === 0) collection = scene.primitives.add(new C.PolylineCollection());
     const line = collection.add({
       width: 4,
-      material: C.Material.fromType('PolylineOutline', {
-        color: C.Color.fromCssColorString(color),
-        outlineColor: C.Color.fromCssColorString('#171b18'),
-        outlineWidth: 1.3,
+      material: new C.Material({
+        fabric: {
+          type: 'ReplayPath',
+          uniforms: { trailStart: 0, trailEnd: 1 },
+          materials: {
+            stroke: {
+              type: 'PolylineOutline',
+              uniforms: {
+                color: C.Color.fromCssColorString(color),
+                outlineColor: C.Color.fromCssColorString('#171b18'),
+                outlineWidth: 1.3,
+              },
+            },
+          },
+          source: `
+            czm_material czm_getMaterial(czm_materialInput materialInput) {
+              float along = materialInput.st.s;
+              if (along < trailStart || along > trailEnd) discard;
+              return stroke;
+            }`,
+        },
       }),
     });
     const last = Math.min(first + SECTION_SIZE, points.length - 1);
-    sections.push({ first, last, line, fixes: [], bounds: new C.BoundingSphere(),
+    sections.push({ first, last, line, fixes: [], corners: [], bounds: new C.BoundingSphere(),
       requested: 0, distance: Infinity, costs: new Map(), current: { samples: [], positions: [] } });
   }
 
@@ -54,6 +74,10 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
 
   function position(p: Position) {
     return C.Cartesian3.fromDegrees(p.lng, p.lat, p.alt * scale);
+  }
+
+  function clip({ line, current, corners }: Section) {
+    line.show = clipTrail(line.material.uniforms, current.samples, corners, visibleStart, visibleEnd);
   }
 
   function update(camera: Cartesian3) {
@@ -81,6 +105,17 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
       section.spacing = spacing;
       section.current = { samples, positions };
       section.line.positions = positions;
+      // Cesium collapses consecutive duplicate positions, but stationary
+      // fixes still consume time. Map them to the same vertex on the line.
+      let vertex = 0, previous = positions[0];
+      section.corners = positions.map(p => {
+        if (!C.Cartesian3.equalsEpsilon(previous, p, C.Math.EPSILON10)) {
+          previous = p;
+          vertex++;
+        }
+        return vertex;
+      });
+      clip(section);
       changed = true;
     }
     return changed;
@@ -96,7 +131,8 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
     const pixel = new C.Cartesian2();
     const delta = new C.Cartesian3();
     let best = Infinity, depth = Infinity, time: number | undefined;
-    for (const { current } of sections) {
+    for (const { current, line } of sections) {
+      if (!line.show) continue;
       let ax = 0, ay = 0, az = -1;
       for (let i = 0; i < current.positions.length; i++) {
         const p = current.positions[i];
@@ -106,9 +142,12 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
           az = -1;
           continue;
         }
-        if (az > 0) {
+        if (az > 0 && current.samples[i].t > visibleStart && current.samples[i - 1].t < visibleEnd) {
+          const start = current.samples[i - 1].t;
+          const duration = current.samples[i].t - start;
           const dx = pixel.x - ax, dy = pixel.y - ay;
-          const u = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+          const u = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1),
+            Math.max(0, (visibleStart - start) / duration), Math.min(1, (visibleEnd - start) / duration));
           const d = Math.hypot(ax + dx * u - x, ay + dy * u - y);
           const range = az + (z - az) * u;
           // A quantized screen distance keeps the depth tie-break local
@@ -117,8 +156,7 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
           if (range < limit && d <= tolerance && (tenths < best || (tenths === best && range < depth))) {
             best = tenths;
             depth = range;
-            const a = current.samples[i - 1];
-            time = a.t + (current.samples[i].t - a.t) * u;
+            time = start + duration * u;
           }
         }
         ax = pixel.x;
@@ -157,6 +195,12 @@ export function createCesiumPath(C: Cesium, scene: Scene, source: TrackPoint[], 
       update(scene.camera.positionWC);
     },
     update, timeAtPixel,
+    showInterval(start: number, end: number) {
+      if (start === visibleStart && end === visibleEnd) return;
+      visibleStart = start;
+      visibleEnd = end;
+      for (const section of sections) clip(section);
+    },
     positionAt(time: number) {
       const section = sections[Math.floor(segment(points, time) / SECTION_SIZE)].current;
       const { samples, positions } = section;

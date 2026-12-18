@@ -1,5 +1,5 @@
 import { useMemo, useState, type PointerEvent } from 'react';
-import { clock, sample, type Sample, type Track } from '../shared/replay';
+import { clock, sample, type Sample, type ReplayTrack } from '../shared/replay';
 import { fmtInt, fmtNum } from '../lib/format';
 
 function ceiling(value: number) {
@@ -8,25 +8,25 @@ function ceiling(value: number) {
 }
 
 // Keep the two full-resolution paths fixed while the cursor moves.
-function profile(track: Track) {
+function profile(track: ReplayTrack) {
   let low = 0, high = 0, lift = 1;
   for (const p of track.points) {
     low = Math.min(low, p.alt);
     high = Math.max(high, p.alt);
-    lift = Math.max(lift, Math.abs(p.climb));
   }
+  for (const p of track.lift) lift = Math.max(lift, Math.abs(p.climb));
   const step = ceiling((high - low) / 4);
   const min = Math.floor(low / step) * step;
   const max = Math.max(min + step, Math.ceil(high / step) * step);
   const limit = ceiling(lift);
   const altitudeY = (alt: number) => 100 * (max - alt) / (max - min);
   const liftY = (rate: number) => 50 - 50 * rate / limit;
-  const path = (y: (p: Track['points'][number]) => number) => 'M' + track.points.map(p =>
+  const path = <P extends { t: number }>(points: P[], y: (p: P) => number) => 'M' + points.map(p =>
     (1000 * (p.t - track.start) / track.duration).toFixed(2) + ',' + y(p).toFixed(2)).join(' ');
-  const altitude = path(p => altitudeY(p.alt));
-  const climb = path(p => liftY(p.climb));
+  const altitude = path(track.points, p => altitudeY(p.alt));
+  const climb = path(track.lift, p => liftY(p.climb));
   const labels = Array.from({ length: 1 + (max - min) / step }, (_, i) => min + i * step);
-  return { altitudeY, liftY, plot: <>
+  return <>
     {labels.map(alt => <div className="profile-grid" key={alt} style={{ top: altitudeY(alt) + '%' }}>
       <span>{fmtInt(alt)}</span>
     </div>)}
@@ -48,17 +48,17 @@ function profile(track: Track) {
     </svg>
     <div className="profile-times">{Array.from({ length: 7 }, (_, i) =>
       <span key={i}>{clock(track.duration * i / 6)}</span>)}</div>
-  </> };
+  </>;
 }
 
 interface Props {
-  track: Track;
+  track: ReplayTrack;
   current: Sample;
   seek: (seconds: number) => void;
 }
 
 export function Profile({ track, current, seek }: Props) {
-  const { plot, altitudeY, liftY } = useMemo(() => profile(track), [track]);
+  const plot = useMemo(() => profile(track), [track]);
   const [hover, setHover] = useState<number | null>(null);
   const elapsed = current.t - track.start;
   const pointerTime = (e: PointerEvent) => {
@@ -67,7 +67,7 @@ export function Profile({ track, current, seek }: Props) {
   };
   const preview = hover === null ? null : sample(track, hover);
   return (
-    <div className="profile-plot" role="slider" aria-label="Seek by altitude and lift" tabIndex={0}
+    <div className="profile-plot" id="replay-timeline" role="slider" aria-label="Seek by altitude and lift" tabIndex={0}
       aria-valuemin={0} aria-valuemax={track.duration} aria-valuenow={Math.round(elapsed)}
       aria-valuetext={clock(elapsed)}
       onPointerDown={e => {
@@ -81,10 +81,7 @@ export function Profile({ track, current, seek }: Props) {
       }}
       onPointerLeave={() => setHover(null)}>
       {plot}
-      <div className="profile-cursor" style={{ left: elapsed / track.duration * 100 + '%' }}>
-        <i style={{ top: altitudeY(current.alt) + '%' }}/>
-        <i style={{ top: liftY(current.climb) + '%' }}/>
-      </div>
+      <div className="profile-cursor" style={{ left: elapsed / track.duration * 100 + '%' }}/>
       {hover !== null && preview && <div className="profile-preview" style={{ left: 100 * hover / track.duration + '%' }}>
         <span style={hover > track.duration / 2 ? { right: 6 } : { left: 6 }}>
           {clock(hover)} · {fmtInt(preview.alt)} m · {fmtNum(preview.climb)} m/s

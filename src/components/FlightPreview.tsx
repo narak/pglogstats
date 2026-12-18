@@ -5,10 +5,9 @@ import { projectPreview } from '../shared/preview';
 interface Props {
   id: string;
   href: string;
-  enterFullscreen: () => void;
 }
 
-export function FlightPreview({ id, href, enterFullscreen }: Props) {
+export function FlightPreview({ id, href }: Props) {
   const { track, error } = useTrack(id);
   const map = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
@@ -41,9 +40,7 @@ export function FlightPreview({ id, href, enterFullscreen }: Props) {
         <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noreferrer">Esri World Imagery</a>
       </> : <span className="muted">{error ? 'Track unavailable' : 'Loading track…'}</span>}
     </div>
-    <a className="replay-link" href={href} onClick={event => {
-      if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) enterFullscreen();
-    }}>
+    <a className="replay-link" href={href}>
       <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
         <path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5" />
         <path d="M8 6.5l5 3.5-5 3.5z" fill="currentColor" />

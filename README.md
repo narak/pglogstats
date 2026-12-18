@@ -39,33 +39,79 @@ npm run dev
 
 On **Flights**, expand a row to see the route on a satellite map. The green
 marker shows takeoff and the purple marker shows landing. **View 3D replay**
-and the play icon beside the date open the same full-window player. Both
-request browser fullscreen when supported. Exiting browser fullscreen keeps
+and the play icon beside the date open the same full-page player. Use the
+fullscreen button or **F** to enter browser fullscreen. Exiting fullscreen keeps
 the map, graph and playback position intact. The back arrow returns to the
 expanded row with the filters and sort order intact. Flights without a matching
 recording retain their summary.
 
-The viewer starts paused with the whole route in view. Play, drag the chart
-or tap the flight path to focus on the pilot. **Fit entire flight** switches
-back to the overview. Tap again to return to the pilot.
+The viewer starts paused at takeoff with **32×** playback selected.
+**Trail only** starts on with **Full**
+length, so the path grows from takeoff as you play or seek. Press **T** or
+use the trail button beside the keyboard icon to reveal the entire route.
+**Display options → Trail length** also offers durations from 10 seconds to
+5 minutes. The ground shadow and altitude curtain share this setting.
 
+The camera follows the pilot from the moment the replay opens. The
+highlighted **Follow pilot** crosshair on the right shows that tracking
+is active. Click it to fit the flight and explore the terrain. Playing,
+pausing and seeking keep your chosen view. Click the crosshair again or
+pick a camera mode to resume following.
+
+Use **Flight data** below the settings button or press **I** to hide or show
+the summary and telemetry. On mobile, the chevron beside the keyboard icon
+collapses the timeline while keeping the playback controls available.
+
+- **Chase** starts behind the pilot looking along the averaged course
+  when a clear heading is available. It eases into turns, steadies the view
+  through thermals and widens the view at faster playback speeds. Drag to
+  adjust the viewing angle. Manual zoom overrides speed-based zoom.
 - **Free** follows the pilot with your chosen orientation. Drag to orbit,
   scroll or pinch to zoom.
-- **SkyViz** follows the direction of travel, steadies the view through
-  thermals and widens the view at faster playback speeds. Dragging sets an
-  offset from the automatic heading. Manual zoom overrides speed-based zoom.
 
-The route appears before terrain and satellite imagery finish loading. The
-sliders icon opens display options. **Reduce GPS jitter** softens alternating
+Open **Display options → Chase camera** to adjust panning and turns. Changes
+apply immediately and are saved in this browser when storage is available.
+Chase averages positions before and after the current time so the pilot can
+circle while the camera follows the drift of the thermal. Zooming in limits
+the pan radius to 10% of the camera range. Set **Pan radius** to **Off** for
+direct tracking. The marker and instruments always follow the flight.
+
+With panning enabled, **Auto** heading also checks for circling over half
+the pan window at low speeds. A fixed heading window uses only its own interval.
+
+**Faster catch-up** helps Chase face forward after a reversal. When the camera
+is more than 60° off the accepted course, the turn limit rises gradually,
+reaching 30°/s at 90°. Chase eases back to the normal limit as it lines up.
+Turn this option off for a strict maximum at every angle. It has no effect
+if your normal limit is already 30°/s or higher.
+
+**Reset Chase defaults** restores the following values.
+
+| Setting | Default | Range |
+| --- | --- | --- |
+| Pan radius | 150 m | Off or 5–300 m from the averaged center |
+| Pan window | 60 s | 10–120 s of flight time |
+| Heading threshold | 30° | 0–45° from the last accepted course |
+| Maximum turn speed | 5°/s | 5–45° per real second for normal turns |
+| Turn smoothing | 0.5 s | 0.05–0.8 s, higher for gentler turns |
+| Heading window | Auto (45 s at 32×) | 1–120 s, or Auto for 8–70 s based on playback speed |
+| Minimum movement | 70 m | 0–100 m of displacement across the window |
+| Minimum straightness | 65% | 0–100% straight-line distance divided by distance flown |
+| Faster catch-up | On | On or off |
+
+The sliders icon or **O** opens display options. **Map & trail** groups flight
+path, terrain and track rendering settings. **Reduce GPS jitter** softens alternating
 horizontal GPS errors. **Keep track above terrain** uses sampled terrain to
 raise the rendered route near the surface. Terrain resolution varies, so
 the drawing cannot establish actual ground clearance. These corrections
 affect only the 3D view.
 
-The marker uses the glider model when available. The chart and floating
-telemetry bar use recorded
-altitude (GPS with a barometric fallback) and a short motion window around
-each fix. The flight log's selectable lift window applies to peak rates.
+The marker uses the glider model when available. The altitude trace uses
+recorded GPS altitude with a barometric fallback. **Display options → Lift
+window** changes the averaging interval shared with the flight log. The lift
+curve, hover preview and telemetry show the same vertical speed. Each average
+is plotted at the midpoint of its interval. The ends use the nearest full
+average, and flights shorter than the window use the whole flight.
 
 ### Replay keyboard shortcuts
 
@@ -77,10 +123,30 @@ each fix. The flight log's selectable lift window applies to peak rates.
 | Home / End | Jump to takeoff or landing |
 | 0 through 9 | Jump to 0% through 90% |
 | ↓ / ↑ | Decrease or increase playback speed |
+| T | Switch between trail only and the full route |
 | I | Toggle the flight summary and telemetry bars |
 | F | Toggle browser fullscreen where supported |
+| O | Open display options |
 | ? | Show the shortcuts |
 | Escape | Close the dialog, exit browser fullscreen or return to Flights |
+
+### Free roam
+
+These controls apply when **Follow pilot** is off. Hold movement
+keys together to combine actions. Pan and zoom scale with viewing distance
+and work while playback is paused.
+
+| Control | Action |
+| --- | --- |
+| Left drag or W A S D | Pan across the terrain |
+| Right or middle drag | Orbit and tilt around the center of the view |
+| Shift + left drag | Look around from the current position |
+| Wheel or pinch | Zoom at the pointer |
+| Q / E | Orbit left or right |
+| R / V | Tilt up or down |
+| + / − | Zoom in or out |
+| Shift with movement keys | Move twice as fast |
+| H | Refit the flight without following the pilot |
 
 ### Replay data
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { FlightPreview } from '../components/FlightPreview';
 import { EmptyState, Measure } from '../components/primitives';
 import { fmtDate, fmtDuration, fmtFeet, fmtFtPerMin, fmtHours, fmtNum, fmtTime } from '../lib/format';
@@ -11,7 +11,6 @@ import type { DerivedFlight } from '../shared/types';
 
 interface Props {
   data: AppData;
-  enterFullscreen: () => void;
   route: HashRoute;
   navigate: (path: string, query?: URLSearchParams) => void;
 }
@@ -28,7 +27,7 @@ const capabilityOptions = [
   { value: 'Unknown', label: 'None listed' },
 ];
 
-export function FlightLog({ data, route, navigate, enterFullscreen }: Props) {
+export function FlightLog({ data, route, navigate }: Props) {
   const { derived } = data;
   const q = route.query;
   const selectedLifts = q.getAll('lift');
@@ -52,7 +51,7 @@ export function FlightLog({ data, route, navigate, enterFullscreen }: Props) {
   const col = sortCols.find((key) => key === q.get('sort')) ?? 'date';
   const order = q.get('dir');
   const dir = order === 'asc' || order === 'desc' ? order : defaultDirection(col);
-  const [expanded, setExpanded] = useState<string | null>(q.get('flight'));
+  const expanded = q.get('flight');
 
   const setFilter = (key: string, value: string | null) => {
     const next = new URLSearchParams(q);
@@ -297,9 +296,8 @@ export function FlightLog({ data, route, navigate, enterFullscreen }: Props) {
                     f={f}
                     open={open}
                     seconds={data.windowSeconds}
-                    enterFullscreen={enterFullscreen}
-                    replayHref={replayIds.has(f.flight.id) ? replayHref(q, f.flight.id) : undefined}
-                    onToggle={() => setExpanded(open ? null : f.flight.id)}
+                    replayHref={replayIds.has(f.flight.id) ? `#/flights/replay?${flightQuery(q, f.flight.id)}` : undefined}
+                    onToggle={() => navigate('/flights', flightQuery(q, open ? null : f.flight.id))}
                   />
                 );
               })}
@@ -311,10 +309,11 @@ export function FlightLog({ data, route, navigate, enterFullscreen }: Props) {
   );
 }
 
-function replayHref(query: URLSearchParams, id: string) {
+function flightQuery(query: URLSearchParams, id: string | null) {
   const next = new URLSearchParams(query);
-  next.set('flight', id);
-  return `#/flights/replay?${next}`;
+  if (id === null) next.delete('flight');
+  else next.set('flight', id);
+  return next;
 }
 
 function FlightRow({
@@ -323,14 +322,12 @@ function FlightRow({
   seconds,
   onToggle,
   replayHref,
-  enterFullscreen,
 }: {
   f: DerivedFlight;
   open: boolean;
   seconds: number;
   onToggle: () => void;
   replayHref?: string;
-  enterFullscreen: () => void;
 }) {
   const fl = f.flight;
   const site = (
@@ -353,10 +350,7 @@ function FlightRow({
               )}
             </button>
             {replayHref && (
-              <a className="flight-play" href={replayHref} title="3D replay" onClick={e => {
-                e.stopPropagation();
-                if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) enterFullscreen();
-              }}
+              <a className="flight-play" href={replayHref} title="3D replay" onClick={e => e.stopPropagation()}
                 aria-label={`Replay ${fmtDate(f.day)} flight at ${fmtTime(fl.takeoffTime, f.site?.timeZone)}`}>
                 <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
                   <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor"/>
@@ -416,7 +410,7 @@ function FlightRow({
                   </span>
                 </div>
               </div>
-              {replayHref && <FlightPreview id={fl.id} href={replayHref} enterFullscreen={enterFullscreen} />}
+              {replayHref && <FlightPreview id={fl.id} href={replayHref} />}
             </div>
           </td>
         </tr>

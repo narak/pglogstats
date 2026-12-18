@@ -136,7 +136,7 @@ Array of unique site objects containing:
 
 No Gear route.
 
-All views share a segmented lift window menu with the calculation explained behind an info button. Default to 10 seconds and remember the selection in the browser when storage is available. Missing readings display as a dash, sort last and are excluded from records.
+The dashboard, flight log and analytics share a segmented lift window menu with the calculation explained behind an info button. Replay uses the same setting under Display options for the lift curve, cursor and telemetry. Default to 10 seconds and remember the selection in the browser when storage is available. Missing readings display as a dash, sort last and are excluded from records.
 
 Exclude flights at SIV sites from personal records and Top 10 rankings for every window. Keep all flights in the log, totals and activity charts. Show the SIV label and link to the filtered log from the record and ranking views.
 
@@ -158,8 +158,9 @@ Exclude flights at SIV sites from personal records and Top 10 rankings for every
 - filter chips and URL query persistence for filters and sort order,
 - expandable row details including source filename and key metrics,
 - on-demand full-viewport 3D replay with free orbit, full-route view, keyboard playback and seeking, floating flight summary and telemetry bars, and a synchronized altitude and lift chart,
-- immediate overview with progressive imagery and terrain, Free and SkyViz camera modes, click-to-seek on the visible path and display-only GPS smoothing and terrain corrections,
-- a flat satellite preview in expanded rows with a direct link to the fullscreen 3D map and interactive chart,
+- an initial paused view following the pilot with progressive imagery and terrain, configurable Chase (default) and Free camera modes, click-to-seek on the visible path and display-only GPS smoothing and terrain corrections,
+- full trail from takeoff to the current position by default, keyboard shortcuts for Trail only and Display options and a reset for saved Chase preferences,
+- a flat satellite preview in expanded rows with a direct link to the full-page 3D map and interactive chart, optional browser fullscreen, a configurable trail-only view and a collapsible mobile timeline,
 - local takeoff dates and flight times with time zone in expanded details,
 - exclusive upper duration limits and an optional SIV exclusion for links from records.
 

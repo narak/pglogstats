@@ -1,5 +1,6 @@
 import type { Color, GroundPolylinePrimitive, Primitive, Scene, Cartesian3, MaterialAppearance } from 'cesium';
-import { segment, type Track, type Position } from '../shared/replay';
+import { segment, type TrackPoint } from '../shared/replay';
+import { clipTrail } from '../shared/trail';
 import type { Cesium } from './sceneTypes';
 import type { createCesiumPath, PathSection } from './path';
 
@@ -12,10 +13,8 @@ type Section = {
   curtain?: Primitive;
 };
 
-// Cesium builds each section once. The two material uniforms move the visible
-// 30-second window, including fractional fixes during playback and scrubbing.
-export function createCesiumGroundTrack(C: Cesium, scene: Scene, flight: Track, color: string) {
-  const { points } = flight;
+// Move the visible interval without rebuilding the terrain geometry.
+export function createCesiumGroundTrack(C: Cesium, scene: Scene, points: TrackPoint[], color: string) {
   const sections = new Map<number, Section>();
   let route: ReturnType<typeof createCesiumPath>, showShadow: boolean, showCurtain: boolean;
 
@@ -101,25 +100,11 @@ export function createCesiumGroundTrack(C: Cesium, scene: Scene, flight: Track, 
     sections.delete(section.first);
   }
 
-  function cursor(samples: Position[], time: number) {
-    const index = segment(samples, time);
-    const fraction = (time - samples[index].t) / (samples[index + 1].t - samples[index].t);
-    return index + fraction;
-  }
-
-  function fractionAlong(values: number[], offset: number) {
-    if (offset <= 0) return 0;
-    if (offset >= values.length - 1) return 1;
-    const i = Math.floor(offset);
-    return (values[i] + (values[i + 1] - values[i]) * (offset - i)) / values[values.length - 1];
-  }
-
-  function clip(primitive: Primitive | GroundPolylinePrimitive | undefined, values: number[], start: number, end: number) {
+  function clip(primitive: Primitive | GroundPolylinePrimitive | undefined, source: PathSection,
+    values: number[], start: number, end: number) {
     if (!primitive) return;
     const uniforms = (primitive.appearance as MaterialAppearance).material.uniforms;
-    uniforms.trailStart = fractionAlong(values, start);
-    uniforms.trailEnd = fractionAlong(values, end);
-    primitive.show = uniforms.trailEnd > uniforms.trailStart;
+    primitive.show = clipTrail(uniforms, source.samples, values, start, end);
   }
 
   return {
@@ -131,10 +116,9 @@ export function createCesiumGroundTrack(C: Cesium, scene: Scene, flight: Track, 
       showCurtain = curtain;
       scene.globe.depthTestAgainstTerrain = true;
     },
-    update(time: number) {
+    update(startTime: number, time: number) {
       if (!showShadow && !showCurtain) return;
       const { sectionSize } = route;
-      const startTime = Math.max(flight.start, time - 30);
       const first = Math.floor(segment(points, startTime) / sectionSize) * sectionSize;
       // Prepare the next section ahead of the pilot for asynchronous tessellation.
       const last = Math.min(points.length - 2, segment(points, time) + 12);
@@ -147,10 +131,8 @@ export function createCesiumGroundTrack(C: Cesium, scene: Scene, flight: Track, 
         if (previous && previous.source !== source) removeSection(previous);
         if (!sections.has(i)) sections.set(i, buildSection(i, source));
         const section = sections.get(i)!;
-        const start = cursor(source.samples, startTime);
-        const end = cursor(source.samples, time);
-        clip(section.shadow, section.distances, start, end);
-        clip(section.curtain, section.corners, start, end);
+        clip(section.shadow, source, section.distances, startTime, time);
+        clip(section.curtain, source, section.corners, startTime, time);
       }
     },
   };

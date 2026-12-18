@@ -3,7 +3,7 @@ import type { Cartesian3, Viewer, ImageryLayer, TerrainProvider } from 'cesium';
 import type { Sample, Track, TrackPoint } from '../shared/replay';
 import { createCesiumPath } from './path';
 import { createCesiumGroundTrack } from './ground';
-import { defaults, replayFrameRate, type CameraMode, type Cesium, type Settings } from './sceneTypes';
+import { defaultReplaySpeed, defaults, replayFrameRate, type CameraMode, type Cesium, type Settings } from './sceneTypes';
 import { aboveTerrain, displayFixes, smoothTrack, type Floor } from '../shared/visualTrack';
 import { createReplayCamera } from './camera';
 
@@ -114,6 +114,7 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
   });
   return {
     zoom: controls.zoom,
+    setChase: controls.setChase,
     update: controls.update,
     configure(next: Settings) {
       if (next === settings) return;
@@ -133,8 +134,8 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
   const raw = displayFixes(track.points);
   const smooth = smoothTrack(raw);
   const path = createCesiumPath(C, scene, raw, amber);
-  const trail = createCesiumGroundTrack(C, scene, { ...track, points: raw }, amber);
-  const orbit = createReplayCamera(C, viewer, smooth, signal, (x, y, slop) => {
+  const trail = createCesiumGroundTrack(C, scene, raw, amber);
+  const orbit = createReplayCamera(C, viewer, smooth, path.positionAt, signal, (x, y, slop) => {
     const time = path.timeAtPixel(x, y, slop);
     if (time !== undefined) seek(time - track.start);
   });
@@ -152,8 +153,9 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
     color: C.Color.fromCssColorString(theme.getPropertyValue('--accent-secondary').trim()),
     disableDepthTestDistance: Infinity,
   });
-  let time = track.start, speed = 16, seekId = 0;
-  let mode: CameraMode = 'overview';
+  let time = track.start, speed = defaultReplaySpeed, seekId = 0;
+  let trailOnly = true;
+  let mode: CameraMode = 'chase';
   let target: Cartesian3;
   let settings = defaults;
   let floor: Floor = [];
@@ -187,7 +189,9 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
     if (path.update(camera.positionWC) || redraw) {
       target = path.positionAt(time);
       marker.position = target;
-      trail.update(time);
+      const start = Math.max(track.start, time - settings.trailSeconds);
+      path.showInterval(trailOnly ? start : track.start, trailOnly ? time : track.start + track.duration);
+      trail.update(start, time);
       redraw = false;
     }
     settling = !!orbit.update(target, time, mode, speed, seekId);
@@ -202,6 +206,7 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
   return {
     points: smooth,
     zoom: orbit.zoom,
+    setChase: orbit.setChase,
     setFloor(next: Floor) {
       floor = next;
       corrected = undefined;
@@ -216,7 +221,8 @@ function createControls(C: Cesium, viewer: Viewer, track: Track, label: HTMLElem
       if (scene.skyAtmosphere) scene.skyAtmosphere.show = options.atmosphere;
       globe.showGroundAtmosphere = options.atmosphere;
     },
-    update(p: Sample, nextMode: CameraMode, playbackSpeed: number, seekVersion: number) {
+    update(p: Sample, nextMode: CameraMode, playbackSpeed: number, seekVersion: number, onlyTrail: boolean) {
+      trailOnly = onlyTrail;
       time = p.t;
       mode = nextMode;
       speed = playbackSpeed;

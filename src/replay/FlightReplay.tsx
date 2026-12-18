@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AppData } from '../lib/useData';
 import type { DerivedFlight } from '../shared/types';
-import { clock, sample, type Sample, type Track } from '../shared/replay';
+import { clock, sample, withLiftWindow, type Sample, type Track } from '../shared/replay';
 import { fmtDate, fmtInt, fmtNum, fmtTime } from '../lib/format';
 import { useTrack } from '../lib/useTrack';
 import { Viewport } from './Viewport';
 import { Profile } from './Profile';
-import { replayFrameRate, type CameraMode } from './sceneTypes';
+import { defaultReplaySpeed, replayFrameRate, type CameraMode } from './sceneTypes';
 import { Shortcuts } from './Shortcuts';
 import './replay.css';
 
-interface ScreenProps {
+interface ScreenProps extends Pick<AppData, 'windowSeconds' | 'setWindowSeconds'> {
   fullscreen: boolean;
   toggleFullscreen: () => void;
   backHref: string;
@@ -28,17 +29,22 @@ export default function FlightReplay({ flight, ...screen }: ScreenProps & { flig
 
 const speeds = [1, 2, 4, 8, 16, 32, 64, 128];
 
-function Player({ track, flight, backHref, fullscreen, toggleFullscreen }: ScreenProps & { track: Track; flight: DerivedFlight }) {
+function Player({ track, flight, backHref, fullscreen, toggleFullscreen, windowSeconds, setWindowSeconds }:
+  ScreenProps & { track: Track; flight: DerivedFlight }) {
   const [elapsed, setElapsed] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(16);
+  const [speed, setSpeed] = useState(defaultReplaySpeed);
   const [showInfo, setShowInfo] = useState(true);
-  const [follow, setFollow] = useState<Exclude<CameraMode, 'overview'>>('free');
-  const [overview, setOverview] = useState(true);
+  const [trailOnly, setTrailOnly] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
+  const [follow, setFollow] = useState<Exclude<CameraMode, 'overview'>>('chase');
+  const [roaming, setRoaming] = useState(false);
   const [seekId, setSeekId] = useState(0);
+  const settings = useRef<HTMLDialogElement>(null);
   const cursor = useRef(0);
   const { duration } = track;
-  const current = sample(track, elapsed);
+  const replay = useMemo(() => withLiftWindow(track, windowSeconds), [track, windowSeconds]);
+  const current = sample(replay, elapsed);
 
   const advance = useCallback((time: number) => {
     cursor.current = Math.min(duration, Math.max(0, time));
@@ -46,16 +52,15 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen }: Scree
   }, [duration]);
   const seek = useCallback((time: number) => {
     advance(time);
-    setOverview(false);
     setSeekId(n => n + 1);
   }, [advance]);
   const skip = useCallback((delta: number) => seek(cursor.current + delta), [seek]);
   const togglePlay = useCallback(() => {
     if (cursor.current === duration) seek(0);
-    if (!playing) setOverview(false);
     setPlaying(value => !value);
-  }, [duration, seek, playing]);
+  }, [duration, seek]);
   const toggleInfo = useCallback(() => setShowInfo(value => !value), []);
+  const toggleTrail = useCallback(() => setTrailOnly(value => !value), []);
   const changeSpeed = useCallback((direction: number) => {
     setSpeed(value => speeds[speeds.indexOf(value) + direction] ?? value);
   }, []);
@@ -88,13 +93,16 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen }: Scree
         </a>
         {showInfo && <Summary flight={flight} fixes={track.points.length} />}
       </div>
-      <Viewport track={track} current={current} pilot={flight.gear?.model || 'Pilot'}
-        mode={overview ? 'overview' : follow} toggleOverview={() => setOverview(value => !value)}
+      <Viewport settings={settings} track={track} current={current} pilot={flight.gear?.model || 'Pilot'}
+        showInfo={showInfo} toggleInfo={toggleInfo} trailOnly={trailOnly}
+        mode={roaming ? 'overview' : follow}
+        toggleOverview={() => setRoaming(value => !value)}
         speed={speed} seekId={seekId} seek={seek}
+        windowSeconds={windowSeconds} setWindowSeconds={setWindowSeconds}
         fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />
-      {showInfo && <Telemetry current={current} takeoff={flight.flight.takeoffTime} />}
+      {showInfo && <Telemetry current={current} takeoff={flight.flight.takeoffTime} seconds={replay.window} />}
     </section>
-    <section className="profile" aria-label="Altitude and lift">
+    <section className={collapsed ? 'profile collapsed' : 'profile'} aria-label="Altitude and lift">
       <div className="playback">
         <button className="play-toggle" aria-label={playing ? 'Pause' : 'Play'}
           title={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={togglePlay}>
@@ -107,24 +115,31 @@ function Player({ track, flight, backHref, fullscreen, toggleFullscreen }: Scree
           {speeds.map(n => <option key={n} value={n}>{n}×</option>)}
         </select>
         <div className="camera-switch" role="group" aria-label="Camera mode">
-          {(['free', 'skyviz'] as const).map(mode => (
-            <button key={mode} aria-pressed={follow === mode}
+          {(['chase', 'free'] as const).map(mode => (
+            <button key={mode} aria-pressed={!roaming && follow === mode}
               title={mode === 'free' ? 'Orbit the pilot manually' : 'Follow the flight direction and adjust the view by dragging'}
-              onClick={() => { setFollow(mode); setOverview(false); }}>
-              {mode === 'free' ? 'Free' : 'SkyViz'}
+              onClick={() => { setFollow(mode); setRoaming(false); }}>
+              {mode === 'free' ? 'Free' : 'Chase'}
             </button>
           ))}
         </div>
-        <div className="profile-key"><span>Altitude (m)</span><span>Lift (m/s)</span></div>
-        <button className="replay-tool" aria-label="Flight data" aria-pressed={showInfo} onClick={toggleInfo}
-          title={showInfo ? 'Hide flight data (I)' : 'Show flight data (I)'}>
+        <button className="replay-tool" aria-label="Trail only" aria-pressed={trailOnly}
+          title={trailOnly ? 'Show full flight path (T)' : 'Show only the trail behind the pilot (T)'}
+          onClick={toggleTrail}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>
+            <path d="M3 19h1m3 0h2m3 0h4a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h5"/>
+            <circle cx="18" cy="5" r="2.5" fill="currentColor"/>
           </svg>
         </button>
-        <Shortcuts {...{ duration, seek, skip, togglePlay, changeSpeed, toggleFullscreen, toggleInfo, backHref }} />
+        <Shortcuts {...{ duration, seek, skip, togglePlay, changeSpeed, toggleFullscreen, toggleInfo, toggleTrail, settings, backHref }} />
+        <button className="replay-tool timeline-toggle" aria-controls="replay-timeline" aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand timeline' : 'Collapse timeline'} onClick={() => setCollapsed(value => !value)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={collapsed ? 'M5 16l7-7 7 7' : 'M5 8l7 7 7-7'}/>
+          </svg>
+        </button>
       </div>
-      <Profile track={track} current={current} seek={seek} />
+      <Profile track={replay} current={current} seek={seek} />
     </section>
   </>;
 }
@@ -146,13 +161,17 @@ function Summary({ flight: f, fixes }: { flight: DerivedFlight; fixes: number })
   </section>;
 }
 
-function Telemetry({ current: p, takeoff }: { current: Sample; takeoff: string }) {
+function formatClimb(rate: number) {
+  return (rate > 0 ? '+' : '') + fmtNum(rate) + ' m/s';
+}
+
+function Telemetry({ current: p, takeoff, seconds }: { current: Sample; takeoff: string; seconds: number }) {
   const utc = new Date(Date.parse(takeoff) + p.t * 1000).toISOString().slice(11, 19);
   const direction = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(p.heading / 45) % 8];
   return <dl className="replay-metrics telemetry" aria-label="Telemetry">
     <div><dt>Altitude</dt><dd>{fmtInt(p.alt)} m</dd></div>
     <div><dt>Ground speed</dt><dd>{fmtNum(p.speed)} km/h</dd></div>
-    <div><dt>Vertical speed</dt><dd>{p.climb > 0 && '+'}{fmtNum(p.climb)} m/s</dd></div>
+    <div><dt>Lift · {seconds} s</dt><dd>{formatClimb(p.climb)}</dd></div>
     <div><dt>Heading</dt><dd>{Math.round(p.heading) % 360}° {direction}</dd></div>
     <div><dt>Time (UTC)</dt><dd>{utc}</dd></div>
     <div><dt>Position</dt><dd>{Math.abs(p.lat).toFixed(4)}°{p.lat < 0 ? 'S' : 'N'} {Math.abs(p.lng).toFixed(4)}°{p.lng < 0 ? 'W' : 'E'}</dd></div>

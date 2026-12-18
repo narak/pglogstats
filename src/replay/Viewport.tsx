@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
+import type { AppData } from '../lib/useData';
 import type { Sample, Track } from '../shared/replay';
 import { openScene } from './scene';
-import { defaults, toggles, type CameraMode } from './sceneTypes';
+import { defaults, type CameraMode } from './sceneTypes';
+import { DisplayOptions } from './DisplayOptions';
 
 type Scene = Awaited<ReturnType<typeof openScene>>;
 
-interface Props {
+interface Props extends Pick<AppData, 'windowSeconds' | 'setWindowSeconds'> {
+  settings: RefObject<HTMLDialogElement>;
   track: Track;
   current: Sample;
   pilot: string;
@@ -14,21 +17,23 @@ interface Props {
   seekId: number;
   seek: (time: number) => void;
   toggleOverview: () => void;
+  showInfo: boolean;
+  toggleInfo: () => void;
+  trailOnly: boolean;
   fullscreen: boolean;
   toggleFullscreen: () => void;
 }
 
-export function Viewport({ track, current, pilot, fullscreen, toggleFullscreen, mode,
-  speed, seekId, seek, toggleOverview }: Props) {
+export function Viewport({ settings, track, current, pilot, fullscreen, toggleFullscreen, mode,
+  speed, seekId, seek, toggleOverview, windowSeconds, setWindowSeconds, showInfo, toggleInfo, trailOnly }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
-  const settings = useRef<HTMLDialogElement>(null);
+  const [options, setOptions] = useState(defaults);
   const [scene, setScene] = useState<Scene>();
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState('');
   const [warning, setWarning] = useState('');
-  const [options, setOptions] = useState(defaults);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,14 +53,16 @@ export function Viewport({ track, current, pilot, fullscreen, toggleFullscreen, 
     scene?.configure(options);
   }, [scene, options]);
   useEffect(() => {
-    scene?.update(current, mode, speed, seekId);
-  }, [scene, current, mode, speed, seekId]);
+    scene?.update(current, mode, speed, seekId, trailOnly);
+  }, [scene, current, mode, speed, seekId, trailOnly]);
 
   const screenLabel = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
-  const viewLabel = mode === 'overview' ? 'Return to pilot' : 'Fit entire flight';
+  const following = mode !== 'overview';
+  const viewLabel = following ? 'Following pilot · Fit entire flight' : 'Return to pilot';
   return <>
     <div className="replay-map">
-      <div className="globe" ref={host} aria-label="3D map. Click the flight path to seek." />
+      <div className="globe" ref={host} data-roaming={mode === 'overview'}
+        aria-label="3D map. Click the flight path to seek. Press ? for camera controls." />
       <div ref={label} className="pilot-tag" hidden={!options.pilotLabel || !scene}>{pilot}</div>
       <div className="camera-tools">
         {document.fullscreenEnabled && <button aria-label={screenLabel} title={screenLabel + ' (F)'} onClick={toggleFullscreen}>
@@ -68,15 +75,24 @@ export function Viewport({ track, current, pilot, fullscreen, toggleFullscreen, 
         {scene && <>
           <button aria-label="Zoom in" onClick={() => scene.zoom(0.7)}>+</button>
           <button aria-label="Zoom out" onClick={() => scene.zoom(1 / 0.7)}>−</button>
-          <button aria-label={viewLabel} title={viewLabel} aria-pressed={mode === 'overview'}
+          <button aria-label="Follow pilot" title={viewLabel} aria-pressed={following}
             onClick={toggleOverview}>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4"/><circle cx="10" cy="10" r="2"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/>
+              <circle cx="12" cy="12" r="3" fill={following ? 'currentColor' : 'none'}/>
+            </svg>
           </button>
         </>}
-        <button aria-label="Display options" title="Display options" onClick={() => settings.current?.showModal()}>
+        <button aria-label="Display options" title="Display options (O)" onClick={() => settings.current?.showModal()}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10" />
             <circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>
+          </svg>
+        </button>
+        <button aria-label="Flight data" aria-pressed={showInfo} onClick={toggleInfo}
+          title={showInfo ? 'Hide flight data (I)' : 'Show flight data (I)'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/>
           </svg>
         </button>
       </div>
@@ -87,35 +103,8 @@ export function Viewport({ track, current, pilot, fullscreen, toggleFullscreen, 
         </> : 'Loading 3D view…'}
       </div>}
     </div>
-    <dialog className="replay-dialog map-options" aria-label="Display options" ref={settings}>
-      <header><h2>Display options</h2>
-        <button onClick={() => settings.current?.close()} aria-label="Close display options">×</button>
-      </header>
-      <p className="muted">{status || (failed ? 'Unavailable' : 'Loading Cesium…')}</p>
-      {warning && <p className="map-warning" role="status">{warning}</p>}
-      <div>
-        <label>Surface
-          <select value={options.surface} onChange={e => setOptions({ ...options, surface: e.target.value })}>
-            <option value="satellite">Satellite imagery</option>
-            <option value="streets">Streets</option>
-            <option value="plain">Relief only</option>
-          </select>
-        </label>
-        <label>Height
-          <select value={options.scale} onChange={e => setOptions({ ...options, scale: +e.target.value })}>
-            <option value="1">True scale</option>
-            <option value="1.5">1.5×</option>
-            <option value="2">2×</option>
-          </select>
-        </label>
-        {(Object.keys(toggles) as (keyof typeof toggles)[]).map(key => (
-          <label key={key}>
-            <input type="checkbox" checked={options[key]}
-              onChange={e => setOptions({ ...options, [key]: e.target.checked })} />
-            {toggles[key]}
-          </label>
-        ))}
-      </div>
-    </dialog>
+    <DisplayOptions dialog={settings} options={options} setOptions={setOptions}
+      windowSeconds={windowSeconds} setWindowSeconds={setWindowSeconds} speed={speed} setChase={scene?.setChase}
+      status={status || (failed ? 'Unavailable' : 'Loading Cesium…')} warning={warning} />
   </>;
 }

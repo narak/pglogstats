@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+import { roamHelp } from './roam';
 
 interface Props {
   duration: number;
@@ -8,6 +9,8 @@ interface Props {
   changeSpeed: (direction: number) => void;
   toggleFullscreen: () => void;
   toggleInfo: () => void;
+  toggleTrail: () => void;
+  settings: RefObject<HTMLDialogElement>;
   backHref: string;
 }
 
@@ -20,12 +23,14 @@ const shortcuts = [
   ['0 – 9', 'Jump to 0% – 90%'],
   ['↓ / ↑', 'Slower or faster'],
   ['I', 'Hide or show flight data'],
+  ['T', 'Trail only or full route'],
+  ['O', 'Open display options'],
   ['F', 'Toggle browser fullscreen'],
   ['?', 'Show keyboard shortcuts'],
   ['Esc', 'Close dialog, exit fullscreen or return to log'],
 ];
 
-export function Shortcuts({ duration, seek, skip, togglePlay, changeSpeed, toggleFullscreen, toggleInfo, backHref }: Props) {
+export function Shortcuts({ duration, seek, skip, togglePlay, changeSpeed, toggleFullscreen, toggleInfo, toggleTrail, settings, backHref }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -36,7 +41,7 @@ export function Shortcuts({ duration, seek, skip, togglePlay, changeSpeed, toggl
       if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, select, textarea'))) return;
       const key = event.key.toLowerCase();
       if (key === ' ' && target instanceof HTMLButtonElement) return;
-      if (event.repeat && [' ', 'k', 'f', 'i', '?', 'escape'].includes(key)) {
+      if (event.repeat && [' ', 'k', 'f', 'i', 't', 'o', '?', 'escape'].includes(key)) {
         event.preventDefault();
         return;
       }
@@ -53,6 +58,8 @@ export function Shortcuts({ duration, seek, skip, togglePlay, changeSpeed, toggl
         case 'arrowup': changeSpeed(1); break;
         case 'f': toggleFullscreen(); break;
         case 'i': toggleInfo(); break;
+        case 't': toggleTrail(); break;
+        case 'o': settings.current?.showModal(); break;
         case '?': dialog.current?.showModal(); break;
         case 'escape':
           if (document.fullscreenElement) return;
@@ -66,7 +73,7 @@ export function Shortcuts({ duration, seek, skip, togglePlay, changeSpeed, toggl
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [duration, seek, skip, togglePlay, changeSpeed, toggleFullscreen, toggleInfo, backHref]);
+  }, [duration, seek, skip, togglePlay, changeSpeed, toggleFullscreen, toggleInfo, toggleTrail, settings, backHref]);
 
   return <>
     <button className="replay-tool" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"
@@ -82,6 +89,11 @@ export function Shortcuts({ duration, seek, skip, togglePlay, changeSpeed, toggl
       </header>
       <dl className="shortcut-list">
         {shortcuts.map(([keys, label]) => <div key={keys}><dt>{label}</dt><dd><kbd>{keys}</kbd></dd></div>)}
+      </dl>
+      <h3>Free roam</h3>
+      <p className="muted">Turn off Follow pilot with the crosshair button to explore the map.</p>
+      <dl className="shortcut-list">
+        {roamHelp.map(([keys, label]) => <div key={keys}><dt>{label}</dt><dd><kbd>{keys}</kbd></dd></div>)}
       </dl>
     </dialog>
   </>;

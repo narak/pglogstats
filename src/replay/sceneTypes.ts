@@ -1,12 +1,13 @@
 export type Cesium = typeof import('cesium');
-export type CameraMode = 'free' | 'skyviz' | 'overview';
+export type CameraMode = 'free' | 'chase' | 'overview';
+export const defaultReplaySpeed = 32;
 
 export const toggles = {
   smooth: 'Reduce GPS jitter',
   floor: 'Keep track above terrain',
   adaptiveDensity: 'Adaptive path density',
-  groundShadow: 'Ground shadow (30 s)',
-  curtain: 'Altitude curtain (30 s)',
+  groundShadow: 'Ground shadow',
+  curtain: 'Altitude curtain',
   lighting: 'Slope lighting',
   contours: '100 m contours',
   atmosphere: 'Atmosphere',
@@ -16,6 +17,7 @@ export const toggles = {
 export const defaults = {
   surface: 'satellite',
   scale: 1,
+  trailSeconds: Infinity,
   smooth: true,
   floor: true,
   adaptiveDensity: true,

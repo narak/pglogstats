@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Request fullscreen during the link click, before the lazy replay route mounts.
-// The replay fills the viewport even if native fullscreen is unavailable.
+// Browser fullscreen is opt-in and ends when leaving the replay.
 export function useReplayFullscreen(path: string) {
   const page = useRef<HTMLElement>(null);
   const [fullscreen, setFullscreen] = useState(false);

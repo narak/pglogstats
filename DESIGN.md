@@ -58,14 +58,18 @@ define the palette, type and gradients for every route, including Recharts.
 ### 4.2 Flight Log
 
 - Sortable table with expandable row details.
-- Use one full-viewport player for both the date cell play icon and the expanded row button. The right 30% of an expanded row shows a north-up satellite preview with an amber path. Stack the preview above the metrics on narrow screens.
+- Both replay links open the full-page player. Browser fullscreen is optional. The right 30% of an expanded row shows a north-up satellite preview with an amber path. Stack the preview above the metrics on narrow screens.
 - Float the summary and live telemetry over the map, leaving the pilot visible between them. Allow both bars to be hidden. Keep playback and the interactive altitude and lift chart below the map, with amber for altitude and amethyst for lift and the pilot.
-- Open on the full route before map tiles finish loading. Play or seek acquires the pilot. Free retains manual orientation. SkyViz smooths the course and preserves manual heading offsets and zoom.
+- Center the pilot on the first paused frame. Highlight Follow pilot while tracking and turn it off during free roam. Keep free roam detached during playback and seeking until the user returns to the pilot. Free follows the pilot with manual orientation.
+- In Chase, default to a 30° heading threshold, a 5°/s normal turn limit and 0.5 s of turn smoothing. Enable faster catch-up by default to ease through large course changes at up to 30°/s. Let pilots switch it off to enforce their chosen limit throughout a turn.
+- Separate Map & trail and Chase camera controls into tabs. Keep the tabs and close button visible on short screens. Allow the pilot to tune panning, turn speed, threshold, smoothing, heading window, minimum movement and straightness without restarting replay.
+- In Chase, let the marker circle around a moving thermal center. Default to a 150 m pan radius and a 60 s centered average. Tighten the radius as the pilot zooms in and allow direct tracking with panning off.
 - Draw the path, marker, curtain and shadow from the same time-indexed display geometry. Keep the 40,000-vertex path budget across sections and prioritize detail nearest the camera. The chart, statistics and 2D preview always use the screened recordings.
+- Start with Trail only enabled and Full length selected. Keep the future route hidden until the pilot turns off Trail only. The trail, curtain and shadow share a duration, with Full extending back to takeoff. Keep playback controls visible when collapsing the timeline.
 - Keep keyboard commands local to replay and preserve native form controls. Preserve the camera and playback position across browser fullscreen changes.
 - Multi-select filters (checkbox dropdown pattern) for mobile usability.
 - Active filters shown as removable chips.
-- The URL query stores filters and sort order. Each column header sorts the flight log and a second click reverses the order. On narrow screens the date stays visible while the table scrolls horizontally.
+- The URL query stores the expanded flight, filters and sort order. Each column header sorts the flight log and a second click reverses the order. On narrow screens the date stays visible while the table scrolls horizontally.
 - The shared lift window uses a segmented menu. The info button reveals how lift and sink are calculated.
 
 ### 4.3 Analytics

@@ -1,21 +1,28 @@
 import type { BoundingSphere, Cartesian3, Viewer } from 'cesium';
-import { angleDelta, course, ease, followRange, rad } from '../shared/replayCamera';
+import {
+  angleDelta, chaseDefaults, chaseTurnRate, course, ease, followRange, panCenter, panHalfWindow, rad, type ChaseSettings,
+} from '../shared/replayCamera';
 import type { TrackPoint } from '../shared/replay';
 import { clamp } from '../shared/visualTrack';
 import type { CameraMode, Cesium } from './sceneTypes';
+import { createRoamControls } from './roam';
 
-export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint[], signal: AbortSignal,
+export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint[],
+  positionAt: (time: number) => Cartesian3, signal: AbortSignal,
   tap: (x: number, y: number, slop: number) => void) {
   const { camera, scene, canvas } = viewer;
   const controller = scene.screenSpaceCameraController;
   let sphere: BoundingSphere;
-  let mode: CameraMode = 'overview';
+  let mode: CameraMode | undefined;
+  let chase = chaseDefaults;
   let focus: Cartesian3 | undefined;
   let heading = -35 * rad, pitch = -25 * rad, range = 4000;
-  let bearing = heading, headingOffset = 0, desiredPitch = pitch, desiredRange = range;
+  let bearing = heading, desiredOffset = 0, desiredPitch = pitch, desiredRange = range;
   let manualZoom = false, lastFrame = 0, lastSeek = 0;
   let acquiring = false;
-  let skyOffset = 0, freeHeading: number | undefined;
+  let chaseOffset = 0, freeHeading: number | undefined;
+  let offset = 0, turnRate = 0;
+  const roam = createRoamControls(C, viewer, signal, () => fit(sphere));
 
   function fit(bounds: BoundingSphere) {
     sphere = bounds;
@@ -26,12 +33,9 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
   }
 
   function zoom(factor: number) {
-    if (mode === 'overview') {
-      camera.moveForward(C.Cartesian3.distance(camera.positionWC, sphere.center) * (1 - factor));
-    } else {
-      desiredRange = clamp(desiredRange * factor, 60, 100000);
-      manualZoom = true;
-    }
+    if (mode === 'overview') return roam.zoom(factor);
+    desiredRange = clamp(desiredRange * factor, 60, 100000);
+    manualZoom = true;
     scene.requestRender();
   }
 
@@ -47,7 +51,7 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
     if (e.button !== 0) return;
     const point = { x: e.clientX, y: e.clientY };
     pointers.set(e.pointerId, point);
-    origin = pointers.size === 1 ? point : undefined;
+    origin = pointers.size === 1 && !e.shiftKey && !e.ctrlKey ? point : undefined;
     canvas.setPointerCapture(e.pointerId);
   }, { signal });
   canvas.addEventListener('pointermove', e => {
@@ -58,7 +62,7 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
     if (origin && Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 6) origin = undefined;
     if (mode === 'overview') return;
     if (pointers.size === 1) {
-      headingOffset += (e.clientX - last.x) * 0.005;
+      desiredOffset += (e.clientX - last.x) * 0.005;
       desiredPitch = clamp(desiredPitch - (e.clientY - last.y) * 0.2 * rad, -89 * rad, -2 * rad);
       scene.requestRender();
     } else if (before && pinch()) zoom((before / pinch()) ** 0.6);
@@ -83,16 +87,38 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
     zoom(Math.exp(clamp(pixels * (e.ctrlKey ? 0.01 : 0.0018), -1, 1)));
   }, { passive: false, signal });
 
+  function chaseAim(target: Cartesian3, t: number, previous?: Cartesian3) {
+    const halfWindow = panHalfWindow(points, t, chase);
+    if (!halfWindow) return target;
+    const center = panCenter(positionAt, t, halfWindow);
+    const aim = C.Cartesian3.fromElements(center.x, center.y, center.z);
+    const radius = Math.min(chase.panRadiusMetres, range * 0.1);
+    // Absorb small movements of the thermal center. On a straight glide
+    // the mean coincides with the pilot, so this tolerance vanishes.
+    if (previous) {
+      const tolerance = Math.min(radius, C.Cartesian3.distance(aim, target)) * 0.1;
+      const drift = C.Cartesian3.distance(previous, aim);
+      if (drift <= tolerance) C.Cartesian3.clone(previous, aim);
+      else C.Cartesian3.lerp(aim, previous, tolerance / drift, aim);
+    }
+    const separation = C.Cartesian3.distance(aim, target);
+    if (separation > radius) C.Cartesian3.lerp(target, aim, radius / separation, aim);
+    return aim;
+  }
+
   function update(target: Cartesian3, t: number, next: CameraMode, speed: number, seek: number) {
     const now = performance.now();
     const dt = clamp((now - lastFrame) / 1000, 0.001, 0.08);
     lastFrame = now;
     const jump = lastSeek !== seek;
     lastSeek = seek;
+    const initial = mode === undefined;
     if (next !== mode) {
+      roam.stop();
       const previous = mode;
-      if (previous === 'skyviz') skyOffset = headingOffset;
-      if (previous === 'free') freeHeading = bearing + headingOffset;
+      if (previous === 'chase') chaseOffset = desiredOffset;
+      if (previous === 'free') freeHeading = bearing + desiredOffset;
+      turnRate = 0;
       mode = next;
       controller.enableInputs = mode === 'overview';
       if (mode === 'overview') {
@@ -100,56 +126,77 @@ export function createReplayCamera(C: Cesium, viewer: Viewer, points: TrackPoint
         fit(sphere);
         return;
       }
-      if (previous === 'overview') {
+      if (initial) {
+        focus = C.Cartesian3.clone(target);
+      } else if (previous === 'overview') {
         heading = camera.heading;
         pitch = camera.pitch;
         range = C.Cartesian3.distance(camera.positionWC, sphere.center);
         focus = C.Cartesian3.clone(sphere.center);
         acquiring = true;
-      }
+      } else heading += offset;
       if (mode === 'free') {
         bearing = freeHeading ?? heading;
-        headingOffset = 0;
+        desiredOffset = 0;
       } else {
-        bearing = course(points, t, speed, heading - skyOffset);
-        headingOffset = skyOffset;
+        desiredOffset = chaseOffset;
+        heading -= desiredOffset;
+        bearing = heading;
       }
+      offset = desiredOffset;
     }
-    if (mode === 'overview' || !focus) return;
+    if (mode === 'overview') return roam.update(dt);
+    if (!focus) return;
 
-    if (mode === 'skyviz') bearing = course(points, t, speed, bearing);
-    if (!manualZoom) desiredRange = mode === 'skyviz' ? followRange(speed) : 4000;
-    const delta = angleDelta(heading, bearing + headingOffset);
-    const distance = C.Cartesian3.distance(focus, target);
+    if (mode === 'chase') bearing = course(points, t, speed, bearing, chase);
+    if (!manualZoom) desiredRange = mode === 'chase' ? followRange(speed) : 4000;
+    if (initial) {
+      heading = bearing;
+      range = desiredRange;
+    }
+    const aim = mode === 'chase' ? chaseAim(target, t, jump || acquiring ? undefined : focus) : target;
+    const distance = C.Cartesian3.distance(focus, aim);
     if (jump || (!acquiring && distance > Math.max(range * 0.6, 250))) {
-      C.Cartesian3.clone(target, focus);
-      if (jump && mode === 'skyviz') heading = bearing + headingOffset;
+      C.Cartesian3.clone(aim, focus);
       acquiring = false;
     } else {
-      // Bound lag in screen space when time is compressed or the user zooms in.
-      const alpha = Math.max(ease(dt, acquiring ? 0.24 : 0.16), 1 - range * 0.13 / Math.max(distance, 1));
-      C.Cartesian3.lerp(focus, target, alpha, focus);
+      C.Cartesian3.lerp(focus, aim, ease(dt, acquiring ? 0.24 : 0.16), focus);
+      // Bound total lag relative to the actual marker, including pan smoothing.
+      const lag = C.Cartesian3.distance(focus, target);
+      if (lag > range * 0.13) C.Cartesian3.lerp(target, focus, range * 0.13 / lag, focus);
       if (distance < 2) acquiring = false;
     }
-    if (!(jump && mode === 'skyviz')) {
-      heading += delta * ease(dt, pointers.size || mode === 'free' ? 0.075 : 0.75);
+    // Seek position immediately, but keep steering smoothly. Dragging
+    // adjusts a separate orbit angle without speeding up automatic turns.
+    if (mode === 'chase') {
+      turnRate = chaseTurnRate(heading, bearing, turnRate, dt, chase);
+      heading += turnRate * dt;
+    } else {
+      heading += angleDelta(heading, bearing) * ease(dt, 0.075);
     }
+    offset += (desiredOffset - offset) * ease(dt, 0.075);
     pitch += (desiredPitch - pitch) * ease(dt, 0.09);
     range += (desiredRange - range) * ease(dt, acquiring ? 0.28 : 0.14);
-    camera.lookAt(focus, new C.HeadingPitchRange(heading, pitch, range));
+    camera.lookAt(focus, new C.HeadingPitchRange(heading + offset, pitch, range));
 
     // Check the lens position against loaded terrain (including a ridge behind
     // the pilot). Raise the lens without changing the requested orbit angle.
     const eye = camera.positionCartographic;
     const ground = scene.globe.getHeight(eye);
     if (ground != null && eye.height < ground + 30) {
-      const offset = C.Cartesian3.clone(camera.position);
-      offset.z += ground + 30 - eye.height;
-      camera.lookAt(focus, offset);
+      const eyeOffset = C.Cartesian3.clone(camera.position);
+      eyeOffset.z += ground + 30 - eye.height;
+      camera.lookAt(focus, eyeOffset);
     }
-    return distance > 0.2 || Math.abs(delta) > 0.0005 ||
+    return distance > 0.2 || Math.abs(angleDelta(heading, bearing)) > 0.0005 ||
+      Math.abs(turnRate) > 0.0005 || Math.abs(desiredOffset - offset) > 0.0005 ||
       Math.abs(pitch - desiredPitch) > 0.0005 || Math.abs(range - desiredRange) > 0.2;
   }
 
-  return { fit, update, zoom };
+  function setChase(settings: ChaseSettings) {
+    chase = settings;
+    scene.requestRender();
+  }
+
+  return { fit, update, zoom, setChase };
 }

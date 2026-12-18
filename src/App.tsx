@@ -22,12 +22,14 @@ export default function App() {
   const showSites = route.path === '/analytics' && route.query.get('view') === 'sites';
   const selectedFlight = route.query.get('flight');
   useEffect(() => {
-    if (state.status !== 'ready') return;
-    // Individual records can be well below the initial log viewport.
-    const row = selectedFlight && document.querySelector('.flight-row[aria-expanded="true"]');
-    if (row) row.scrollIntoView({ block: 'center' });
-    else if (!showSites) window.scrollTo(0, 0);
-  }, [route.path, selectedFlight, showSites, state.status]);
+    if (state.status === 'ready' && !showSites) window.scrollTo(0, 0);
+  }, [route.path, showSites, state.status]);
+
+  useEffect(() => {
+    if (state.status !== 'ready' || route.path !== '/flights' || !selectedFlight) return;
+    // Reveal linked flights without scrolling back to the top on collapse.
+    document.querySelector('.flight-row[aria-expanded="true"]')?.scrollIntoView({ block: 'center' });
+  }, [route.path, selectedFlight, state.status]);
 
   if (state.status === 'loading') {
     return <div className="center-screen">Loading flight data…</div>;
@@ -57,11 +59,12 @@ export default function App() {
         {path === '/flights/replay' ? (
           <Suspense fallback={<div className="empty">Loading replay…</div>}>
             <FlightReplay key={selectedFlight} flight={data.derived.find(f => f.flight.id === selectedFlight)}
+              windowSeconds={data.windowSeconds} setWindowSeconds={data.setWindowSeconds}
               fullscreen={fullscreen} toggleFullscreen={fullscreen ? exitFullscreen : enterFullscreen}
               backHref={`#/flights?${route.query}`} />
           </Suspense>
         ) : path.startsWith('/flights') && (
-          <FlightLog data={data} route={route} navigate={navigate} enterFullscreen={enterFullscreen} />
+          <FlightLog data={data} route={route} navigate={navigate} />
         )}
         {path.startsWith('/analytics') && (
           <Suspense fallback={<div className="empty">Loading analytics…</div>}>
