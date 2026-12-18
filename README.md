@@ -202,6 +202,11 @@ the map. File altitudes do not change the flight track or telemetry.
 ### Cesium ion (optional)
 
 The default is Esri satellite imagery over [Re:Earth terrain](https://terrain.reearth.land/).
+Both work without an ion token. If satellite images repeatedly fail to load,
+the replay shows streets and retries the satellite layer once. To try again
+without restarting playback, open **Display options → Map & trail** and
+switch **Surface** to **Streets**, then back to **Satellite imagery**.
+
 To enable Cesium World Terrain, create a dedicated [ion token](https://ion.cesium.com/tokens)
 with only `assets:read`, limited to World Terrain. Configure [Allowed URLs](https://cesium.com/learn/ion/cesium-ion-access-tokens/)
 for the deployed site and any local origins you use.

@@ -1,5 +1,5 @@
 import 'cesium/Build/Cesium/Widgets/widgets.css';
-import type { Cartesian3, Viewer, ImageryLayer, TerrainProvider } from 'cesium';
+import type { Cartesian3, Viewer, ImageryLayer, TerrainProvider, TileProviderError } from 'cesium';
 import type { Sample, Track, TrackPoint, Waypoint } from '../shared/replay';
 import { createCesiumPath } from './path';
 import { createCesiumGroundTrack } from './ground';
@@ -57,7 +57,11 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
     maximumRenderTimeChange: Infinity, showRenderLoopErrors: false,
     targetFrameRate: replayFrameRate(), msaaSamples: 4,
   });
-  signal.addEventListener('abort', () => viewer.destroy(), { once: true });
+  let retryTimer: number | undefined;
+  signal.addEventListener('abort', () => {
+    window.clearTimeout(retryTimer);
+    viewer.destroy();
+  }, { once: true });
   viewer.scene.postProcessStages.fxaa.enabled = true;
   viewer.scene.renderError.addEventListener(() => notify('3D rendering stopped. Reload to retry.'));
   const streets = viewer.imageryLayers.addImageryProvider(new C.OpenStreetMapImageryProvider({
@@ -108,30 +112,63 @@ export async function openScene(host: HTMLElement, label: HTMLElement, track: Tr
       if (!signal.aborted) notify('Track height correction unavailable.');
     });
   });
-  void C.ArcGisMapServerImageryProvider.fromUrl(
-    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer', {
+
+  function loadSatellite(canRetry = true) {
+    imageryWarning = '';
+    function unavailable() {
+      if (signal.aborted) return;
+      // A failed tile stays failed in Cesium's layer cache. Replace just this
+      // layer on retry so the pilot, camera and playback stay where they are.
+      if (imagery) viewer.imageryLayers.remove(imagery);
+      imagery = undefined;
+      if (canRetry && settings.surface === 'satellite') {
+        imageryWarning = 'Satellite imagery unavailable. Retrying…';
+        retryTimer = window.setTimeout(() => loadSatellite(false), 2500);
+      } else {
+        imageryWarning = 'Satellite imagery unavailable. Showing streets.';
+      }
+      showLayers();
+    }
+
+    const resource = new C.Resource({
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
+      retryAttempts: 1,
+      retryCallback: (_, error) => !signal.aborted && settings.surface === 'satellite'
+        && (!error?.statusCode || error.statusCode >= 500 || error.statusCode === 408),
+    });
+    void C.ArcGisMapServerImageryProvider.fromUrl(resource, {
       enablePickFeatures: false,
       credit: new C.Credit('<a href="https://goto.arcgisonline.com/maps/World_Imagery">Esri World Imagery</a>', true),
-    },
-  ).then(satellite => {
-    if (signal.aborted) return;
-    imagery = viewer.imageryLayers.addImageryProvider(satellite);
-    imagery.contrast = 1.06;
-    imagery.brightness = 1.08;
-    satellite.errorEvent.addEventListener(() => notify('Some satellite tiles could not load.'));
-    showLayers();
-  }).catch(() => {
-    if (signal.aborted) return;
-    imageryWarning = 'Satellite imagery unavailable. Showing streets.';
-    showLayers();
-  });
+    }).then(satellite => {
+      if (signal.aborted) return;
+      const layer = viewer.imageryLayers.addImageryProvider(satellite);
+      imagery = layer;
+      layer.contrast = 1.06;
+      layer.brightness = 1.08;
+      satellite.errorEvent.addEventListener((error: TileProviderError) => {
+        if (signal.aborted || layer !== imagery || !layer.show) return;
+        // Cesium starts at zero and resets the layer's counter on any success.
+        // Wait for a run of failures so an isolated gap keeps the rest visible.
+        const consecutiveFailures = error.timesRetried + 1;
+        if (consecutiveFailures >= 6) unavailable();
+      });
+      showLayers();
+    }, unavailable);
+  }
+  loadSatellite();
+
   return {
     zoom: controls.zoom,
     setChase: controls.setChase,
     update: controls.update,
     configure(next: Settings) {
       if (next === settings) return;
+      const surfaceChanged = settings.surface !== next.surface;
       settings = next;
+      if (surfaceChanged) {
+        window.clearTimeout(retryTimer);
+        if (settings.surface === 'satellite' && imageryWarning) loadSatellite();
+      }
       controls.configure(settings);
       showLayers();
     },
